@@ -42,7 +42,12 @@
     --shadow-card: 0 1px 2px rgb(38 52 40 / 5%), 0 18px 40px -28px rgb(38 52 40 / 45%);
     --shadow-pop: 0 2px 6px rgb(38 52 40 / 7%), 0 30px 60px -30px rgb(38 52 40 / 50%);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-nav: cubic-bezier(0.62, 0.02, 0.28, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  html {
+    scrollbar-gutter: stable;
   }
 
   html,
@@ -89,31 +94,67 @@
   }
 
   .navbar-zone {
-    transition: max-width 0.95s var(--ease-out);
+    transition: max-width 0.6s var(--ease-nav);
+    will-change: max-width;
+  }
+
+  .navbar-zone.is-compact {
+    transition-duration: 1.15s;
   }
 
   .navbar-shell {
     box-shadow: var(--shadow-card);
     transition:
-      padding 0.95s var(--ease-out),
+      padding 0.6s var(--ease-nav),
       background-color 0.6s var(--ease-out),
       box-shadow 0.6s var(--ease-out);
   }
 
+  .navbar-shell.is-compact {
+    transition-duration: 1.15s, 0.6s, 0.6s;
+  }
+
   .nav-links {
-    max-width: 460px;
-    overflow: hidden;
     transition:
-      opacity 0.5s var(--ease-out),
-      max-width 0.95s var(--ease-out),
-      margin-left 0.95s var(--ease-out);
+      opacity 0.28s var(--ease-nav),
+      transform 0.48s var(--ease-nav);
+  }
+
+  .nav-link {
+    color: var(--nav-fg-dim);
+    transition:
+      background-color 0.34s var(--ease-nav),
+      color 0.34s var(--ease-nav),
+      box-shadow 0.34s var(--ease-nav),
+      transform 0.34s var(--ease-nav);
+  }
+
+  .nav-link:hover {
+    background: var(--nav-hover);
+    color: var(--nav-fg);
+  }
+
+  .nav-link:active {
+    transform: scale(0.97);
+    transition-duration: 0.12s;
+  }
+
+  .nav-link.is-current {
+    background: var(--card);
+    color: var(--nav-fg);
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 2px rgb(38 52 40 / 9%),
+      0 8px 16px -10px rgb(38 52 40 / 55%);
   }
 
   .nav-links.is-hidden {
-    max-width: 0;
-    margin-left: -1rem;
     opacity: 0;
+    transform: translateX(14px);
     pointer-events: none;
+    transition:
+      opacity 0.42s var(--ease-nav),
+      transform 0.9s var(--ease-nav);
   }
 
   .hero-anim {
@@ -606,7 +647,8 @@
 
   .navbar-zone,
   .navbar-shell,
-  .nav-links {
+  .nav-links,
+  .nav-link {
     transition: none;
   }
 

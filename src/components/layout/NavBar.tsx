@@ -66,12 +66,12 @@ export function NavBar({ active = 'Home', collapsible = false }: NavBarProps) {
         onFocus={(event) => setPointerNear(event.target.matches(':focus-visible'))}
         onBlur={() => setPointerNear(false)}
         className={`navbar-zone -m-[5px] flex w-full justify-center p-[5px] ${
-          shrunk ? 'max-w-[302px] md:max-w-[238px]' : 'max-w-[1250px]'
+          shrunk ? 'is-compact max-w-[302px] md:max-w-[238px]' : 'max-w-[1250px]'
         }`}
       >
         <div
-          className={`navbar navbar-shell flex w-full items-center justify-between gap-4 rounded-full border border-[var(--nav-pill-line)] bg-[var(--nav-pill)] backdrop-blur-md ${
-            shrunk ? 'px-4 py-[12.5px]' : 'py-[12.5px] pl-5 pr-2.5'
+          className={`navbar navbar-shell relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-full border border-[var(--nav-pill-line)] bg-[var(--nav-pill)] backdrop-blur-md ${
+            shrunk ? 'is-compact px-4 py-[14.75px]' : 'py-[14.75px] pl-5 pr-2.5'
           }`}
         >
           <a href="#/" onClick={goHome} className="flex shrink-0 items-center gap-2.5">
@@ -81,16 +81,18 @@ export function NavBar({ active = 'Home', collapsible = false }: NavBarProps) {
             </span>
           </a>
 
-          <div className={`nav-links hidden items-center gap-1 md:flex ${shrunk ? 'is-hidden' : ''}`}>
+          <div
+            className={`nav-links absolute inset-y-0 right-[10px] hidden items-center gap-1 md:flex ${
+              shrunk ? 'is-hidden' : ''
+            }`}
+          >
             {LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={link.href === '#/' ? goHome : undefined}
-                className={`whitespace-nowrap rounded-full px-5 py-1.5 text-[14px] font-medium transition-colors hover:bg-[var(--nav-hover)] hover:text-[var(--nav-fg)] ${
-                  link.label === active
-                    ? 'bg-[var(--nav-hover)] text-[var(--nav-fg)]'
-                    : 'text-[var(--nav-fg-dim)]'
+                className={`nav-link whitespace-nowrap rounded-full px-5 py-1.5 text-[14px] font-medium ${
+                  link.label === active ? 'is-current' : ''
                 }`}
               >
                 {link.label}

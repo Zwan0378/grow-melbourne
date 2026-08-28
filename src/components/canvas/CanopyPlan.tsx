@@ -385,13 +385,26 @@ export function CanopyPlan({
       frame = requestAnimationFrame(draw)
     }
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          if (!frame) frame = requestAnimationFrame(draw)
+        } else {
+          cancelAnimationFrame(frame)
+          frame = 0
+        }
+      },
+      { threshold: 0.02 },
+    )
+    observer.observe(canvas)
+
     resize()
     if (prefersReducedMotion()) progress.current = 1
     window.addEventListener('resize', resize)
-    frame = requestAnimationFrame(draw)
 
     return () => {
       cancelAnimationFrame(frame)
+      observer.disconnect()
       window.removeEventListener('resize', resize)
     }
   }, [progress, seed, scan, origin, focal[0], focal[1]])

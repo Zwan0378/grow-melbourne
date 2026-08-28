@@ -428,13 +428,25 @@ export function HeroCanvas() {
       pointer.current.active = x >= 0 && y >= 0 && x <= bounds.width && y <= bounds.height
     }
 
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      deactivate()
+    }
+
+    const start = () => {
+      if (!frame && !document.hidden) frame = requestAnimationFrame(draw)
+    }
+
     const onVisibilityChange = () => {
-      if (document.hidden) deactivate()
+      if (document.hidden) stop()
+      else start()
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries[0].isIntersecting) deactivate()
+        if (entries[0].isIntersecting) start()
+        else stop()
       },
       { threshold: 0.05 },
     )
