@@ -3,9 +3,9 @@ import { ArrowRight, CircleAlert, Crosshair, Search } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
 import { NavBar } from '@/components/layout/NavBar'
-import { SUBURBS, SUBURB_NAME_COUNT } from '@/data/suburbs'
+import { SUBURB_NAME_COUNT } from '@/data/suburbs'
 import { prefersReducedMotion } from '@/utilities/motion'
-import { lookupSuburb } from '@/utilities/suburbSearch'
+import { lookupSuburb, suburbAt } from '@/utilities/suburbSearch'
 import { CityComparison } from '@/pages/home/CityComparison'
 import { CommunityGoal } from '@/pages/home/CommunityGoal'
 import { HeroCanvas } from '@/pages/home/HeroCanvas'
@@ -18,6 +18,7 @@ export function HomePage() {
   const [suburb, setSuburb] = useState<Suburb | null>(null)
   const [query, setQuery] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [locating, setLocating] = useState(false)
   const anchorRef = useRef<HTMLDivElement>(null)
 
   const showSuburb = (next: Suburb) => {
@@ -35,6 +36,25 @@ export function HomePage() {
           }),
         60,
       ),
+    )
+  }
+
+  const locate = () => {
+    setError(null)
+    setLocating(true)
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating(false)
+        const match = suburbAt(coords.latitude, coords.longitude)
+        if (match) return showSuburb(match)
+        setError('We could not match your location to a suburb we cover yet. Try typing it above.')
+      },
+      () => {
+        setLocating(false)
+        setError('We could not read your location. Allow location access, or type your suburb above.')
+      },
+      { timeout: 8000 },
     )
   }
 
@@ -142,11 +162,12 @@ export function HomePage() {
 
             <button
               type="button"
-              onClick={() => showSuburb(SUBURBS.find((s) => s.name === 'Clayton') ?? SUBURBS[0])}
-              className="mx-auto mt-5 flex items-center gap-2 text-[13.5px] text-[var(--ink-3)] transition-colors hover:text-[var(--leaf)]"
+              onClick={locate}
+              disabled={locating}
+              className="mx-auto mt-5 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-[14px] text-[var(--ink-2)] shadow-[var(--shadow-card)] transition-colors enabled:hover:border-[var(--leaf-line)] enabled:hover:text-[var(--leaf)] disabled:opacity-60"
             >
-              <Crosshair size={14} strokeWidth={1.75} />
-              Use my location instead
+              <Crosshair size={15} strokeWidth={1.75} />
+              {locating ? 'Finding your suburb…' : 'Use my location instead'}
             </button>
           </div>
 

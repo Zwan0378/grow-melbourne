@@ -1,6 +1,9 @@
 import { COUNCILS } from '@/data/councils'
+import { MAP_SUBURBS } from '@/data/mapSuburbs'
 import { MELBOURNE_POSTCODE_RANGES, SUBURBS } from '@/data/suburbs'
-import type { SuburbLookup } from '@/types'
+import type { Suburb, SuburbLookup } from '@/types'
+
+const NEAREST_LIMIT_KM = 12
 
 export function isMelbournePostcode(value: string): boolean {
   const code = Number(value)
@@ -40,4 +43,22 @@ export function lookupSuburb(input: string): SuburbLookup {
   }
 
   return { kind: 'unknown', query }
+}
+
+export function suburbAt(lat: number, lng: number): Suburb | null {
+  let nearest = MAP_SUBURBS[0]
+  let shortest = Infinity
+
+  for (const candidate of MAP_SUBURBS) {
+    const x = (candidate.lng - lng) * 88
+    const y = (candidate.lat - lat) * 111
+    const distance = Math.hypot(x, y)
+    if (distance < shortest) {
+      shortest = distance
+      nearest = candidate
+    }
+  }
+
+  if (shortest > NEAREST_LIMIT_KM) return null
+  return SUBURBS.find((suburb) => suburb.name === nearest.name) ?? null
 }
