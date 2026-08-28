@@ -7,7 +7,6 @@ import { NavBar } from '@/components/layout/NavBar'
 import { MAP_ITEMS } from '@/data/mapItems'
 import { MAP_SUBURBS } from '@/data/mapSuburbs'
 import { REPORT_REASONS } from '@/data/report'
-import { useDarkNavInk } from '@/hooks/useDarkNavInk'
 import { ReportSubmitted } from '@/pages/report/ReportSubmitted'
 import { StepDescribe } from '@/pages/report/StepDescribe'
 import { StepLocation } from '@/pages/report/StepLocation'
@@ -25,8 +24,6 @@ export function ReportPage() {
   const [description, setDescription] = useState('')
   const [contact, setContact] = useState('')
   const [reference, setReference] = useState<string | null>(null)
-
-  useDarkNavInk()
 
   const nearest = useMemo(() => {
     if (!point) return null
@@ -77,6 +74,32 @@ export function ReportPage() {
     )
   }
 
+  const advance = (
+    <button
+      type="button"
+      onClick={() => (step === 2 ? submit() : setStep((current) => current + 1))}
+      disabled={!canContinue}
+      className="flex items-center gap-2.5 rounded-full bg-[var(--leaf)] px-7 py-3 text-[15px] font-medium text-[var(--on-leaf)] transition-transform enabled:hover:scale-[1.02] disabled:opacity-40"
+    >
+      {step === 2 ? 'Submit report' : 'Continue'}
+      <ArrowRight size={15} strokeWidth={2} />
+    </button>
+  )
+
+  const actions = (
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <button
+        type="button"
+        onClick={() => setStep((current) => Math.max(0, current - 1))}
+        className="flex items-center gap-2 rounded-full border border-[rgba(192,90,52,.26)] bg-[rgba(192,90,52,.10)] px-6 py-3 text-[15px] text-[var(--heat)] transition-colors hover:border-[rgba(192,90,52,.5)] hover:bg-[rgba(192,90,52,.2)]"
+      >
+        <ArrowLeft size={15} strokeWidth={1.75} />
+        Back
+      </button>
+      {advance}
+    </div>
+  )
+
   return (
     <ReportShell>
       <section className="relative px-5 pb-6 pt-24 md:px-14 md:pt-28">
@@ -90,14 +113,11 @@ export function ReportPage() {
         />
 
         <div className="relative mx-auto max-w-[1080px]">
-          <p className="label">Report a location</p>
-          <h1 className="mt-4 max-w-[19ch] text-4xl font-semibold leading-[1.06] tracking-[-0.042em] md:text-[56px]">
-            Tell us where a tree <span className="hl">belongs</span>.
-          </h1>
-          <p className="mt-5 max-w-[58ch] text-[15.5px] leading-relaxed text-[var(--ink-2)]">
-            Three steps, about two minutes. Your report goes onto the same map your neighbours and
-            your council read.
-          </p>
+          {step === 0 && (
+            <h1 className="max-w-[19ch] text-4xl font-semibold leading-[1.06] tracking-[-0.042em] md:text-[56px]">
+              Tell us where a tree <span className="hl">belongs</span>.
+            </h1>
+          )}
 
           <ol className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-3">
             {STEPS.map((label, index) => (
@@ -147,6 +167,7 @@ export function ReportPage() {
               setPoint={setPoint}
               suburb={nearest?.name}
               duplicates={duplicates}
+              actions={<div className="flex justify-center">{advance}</div>}
             />
           )}
           {step === 1 && (
@@ -168,36 +189,7 @@ export function ReportPage() {
             />
           )}
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => setStep((current) => Math.max(0, current - 1))}
-              disabled={step === 0}
-              className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-6 py-3 text-[15px] text-[var(--ink-2)] transition-colors enabled:hover:border-[var(--leaf-line)] enabled:hover:text-[var(--leaf)] disabled:opacity-35"
-            >
-              <ArrowLeft size={15} strokeWidth={1.75} />
-              Back
-            </button>
-
-            <div className="flex items-center gap-4">
-              {!canContinue && (
-                <p className="text-[12.5px] text-[var(--ink-3)]">
-                  {step === 0
-                    ? 'Choose a point on the map to continue.'
-                    : 'Add a little more detail to continue.'}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={() => (step === 2 ? submit() : setStep((current) => current + 1))}
-                disabled={!canContinue}
-                className="flex items-center gap-2.5 rounded-full bg-[var(--leaf)] px-7 py-3 text-[15px] font-medium text-[var(--on-leaf)] transition-transform enabled:hover:scale-[1.02] disabled:opacity-40"
-              >
-                {step === 2 ? 'Submit report' : 'Continue'}
-                <ArrowRight size={15} strokeWidth={2} />
-              </button>
-            </div>
-          </div>
+          {step > 0 && <div className="mt-8">{actions}</div>}
         </div>
       </section>
 

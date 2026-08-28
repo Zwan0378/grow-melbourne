@@ -1,16 +1,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as L from 'leaflet'
-import { CalendarDays, Check, ChevronRight, Filter, MapPin, Search, X } from 'lucide-react'
+import { CalendarDays, Check, ChevronRight, ChevronUp, MapPin, Search, X } from 'lucide-react'
 
 import { NavBar } from '@/components/layout/NavBar'
 import { MAP_ITEMS, PRIORITY_COLOUR, PRIORITY_FILTERS } from '@/data/mapItems'
 import { MELBOURNE_CENTRE } from '@/data/mapSuburbs'
-import { useDarkNavInk } from '@/hooks/useDarkNavInk'
 import { markerIcon, TILE_ATTRIBUTION, TILE_URL } from '@/utilities/leaflet'
 import { prefersReducedMotion } from '@/utilities/motion'
 import { MarkerPopup } from '@/pages/explore/MarkerPopup'
 import { EventRegistrationDialog } from '@/pages/explore/EventRegistrationDialog'
 import type { MapItem, Priority } from '@/types'
+
+const NAV_BOTTOM = 92
+const PANEL_RIGHT = 384
+const CARD_LIFT = 146
+const CARD_MAX = 440
+
+function cardCentre(map: L.Map, item: MapItem, zoom: number) {
+  const size = map.getSize()
+  const targetX = (PANEL_RIGHT + size.x) / 2
+  const targetY = Math.max((NAV_BOTTOM + size.y - 12) / 2 + CARD_LIFT, NAV_BOTTOM + CARD_MAX + 26)
+
+  return map.unproject(
+    map
+      .project(L.latLng(item.lat, item.lng), zoom)
+      .subtract(L.point(targetX - size.x / 2, targetY - size.y / 2)),
+    zoom,
+  )
+}
 
 export function ExplorePage() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -25,9 +42,7 @@ export function ExplorePage() {
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null)
   const [registering, setRegistering] = useState<MapItem | null>(null)
   const [supported, setSupported] = useState<string[]>([])
-  const [panelOpen, setPanelOpen] = useState(true)
-
-  useDarkNavInk()
+  const [panelOpen, setPanelOpen] = useState(false)
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -90,8 +105,13 @@ export function ExplorePage() {
     const map = mapRef.current
     if (!map) return
     setSelected(item)
+
+    const wide = window.matchMedia('(min-width: 1024px)').matches
+    if (!wide) setPanelOpen(false)
+
+    const zoom = Math.max(map.getZoom(), 14)
     const reduced = prefersReducedMotion()
-    map.flyTo([item.lat, item.lng], Math.max(map.getZoom(), 14), {
+    map.flyTo(wide ? cardCentre(map, item, zoom) : [item.lat, item.lng], zoom, {
       duration: reduced ? 0 : 0.9,
       animate: !reduced,
     })
@@ -114,6 +134,12 @@ export function ExplorePage() {
     })
   }, [visible, selected, select])
 
+  const togglePanel = () => {
+    const next = !panelOpen
+    setPanelOpen(next)
+    if (next) setSelected(null)
+  }
+
   const counts = {
     events: visible.filter((item) => item.kind === 'event').length,
     requests: visible.filter((item) => item.kind === 'request').length,
@@ -125,25 +151,38 @@ export function ExplorePage() {
       <div ref={containerRef} className="absolute inset-0 z-0" />
 
       <aside
-        className={`panel-in absolute z-[500] flex flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--line)] shadow-[var(--shadow-pop)] backdrop-blur-xl transition-transform duration-500 ${
-          panelOpen ? '' : 'max-lg:translate-y-[calc(100%-58px)]'
-        } max-lg:inset-x-3 max-lg:bottom-3 max-lg:max-h-[62vh] lg:bottom-6 lg:left-6 lg:top-[92px] lg:w-[344px]`}
+        id="explore-panel"
+        className={`panel-in absolute z-[500] flex flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--line)] shadow-[var(--shadow-pop)] backdrop-blur-xl transition-[max-height] duration-500 ${
+          panelOpen ? 'max-lg:max-h-[62vh]' : 'max-lg:max-h-[56px]'
+        } max-lg:inset-x-3 max-lg:bottom-3 lg:bottom-6 lg:left-6 lg:top-[101px] lg:w-[344px]`}
         style={{ background: 'rgba(255,253,248,0.93)' }}
       >
-        <div className="shrink-0 border-b border-[var(--line)] px-5 pb-4 pt-5">
-          <div className="flex items-center justify-between">
-            <h1 className="text-[19px] font-semibold tracking-[-0.02em]">Where trees are needed</h1>
-            <button
-              type="button"
-              onClick={() => setPanelOpen((open) => !open)}
-              aria-label={panelOpen ? 'Collapse filters' : 'Expand filters'}
-              className="grid h-9 w-9 place-items-center rounded-full text-[var(--ink-3)] transition-colors hover:bg-[var(--sunk)] hover:text-[var(--ink)] lg:hidden"
-            >
-              <Filter size={15} strokeWidth={1.75} />
-            </button>
-          </div>
+        <button
+          type="button"
+          onClick={togglePanel}
+          aria-expanded={panelOpen}
+          aria-controls="explore-panel"
+          className="flex h-[56px] shrink-0 items-center justify-between gap-3 px-5 text-left lg:hidden"
+        >
+          <span className="text-[15.5px] font-semibold tracking-[-0.02em]">
+            Where trees are needed
+          </span>
+          <span className="flex items-center gap-2 text-[12.5px] text-[var(--ink-3)]">
+            {visible.length}
+            <ChevronUp
+              size={17}
+              strokeWidth={2}
+              className={`transition-transform duration-500 ${panelOpen ? 'rotate-180' : ''}`}
+            />
+          </span>
+        </button>
 
-          <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--ink-3)]">
+        <div className="shrink-0 border-b border-[var(--line)] px-5 pb-4 pt-5 max-lg:pt-0">
+          <h1 className="text-[19px] font-semibold tracking-[-0.02em] max-lg:hidden">
+            Where trees are needed
+          </h1>
+
+          <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--ink-3)] max-lg:mt-0">
             Planting events you can join, and locations residents have reported.
           </p>
 

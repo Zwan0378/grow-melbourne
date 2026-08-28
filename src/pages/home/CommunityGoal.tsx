@@ -1,21 +1,99 @@
+import { useLayoutEffect, useRef } from 'react'
+
+import { CanopyPlan } from '@/components/canvas/CanopyPlan'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { DATA_NOTES } from '@/data/councils'
-import { useCountUp } from '@/hooks/useCountUp'
 import { useReveal } from '@/hooks/useReveal'
-import { trackCardPointer, type StyleWithVars } from '@/utilities/motion'
+import { prefersReducedMotion, trackCardPointer, type StyleWithVars } from '@/utilities/motion'
+import { gsap } from '@/utilities/scroll'
 import type { Suburb } from '@/types'
 
 const RADIUS = 118
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+
+function tickAt(share: number) {
+  const angle = (share * 360 - 90) * (Math.PI / 180)
+  return {
+    x1: 150 + Math.cos(angle) * (RADIUS - 15),
+    y1: 150 + Math.sin(angle) * (RADIUS - 15),
+    x2: 150 + Math.cos(angle) * (RADIUS + 15),
+    y2: 150 + Math.sin(angle) * (RADIUS + 15),
+    lx: 150 + Math.cos(angle) * (RADIUS + 30),
+    ly: 150 + Math.sin(angle) * (RADIUS + 30) + 4,
+    anchor: (Math.cos(angle) < -0.2 ? 'end' : Math.cos(angle) > 0.2 ? 'start' : 'middle') as 'end' | 'start' | 'middle',
+  }
+}
 
 export function CommunityGoal({ suburb }: { suburb: Suburb }) {
   const council = suburb.council
-  const { ref, state, shown } = useReveal()
+  const { ref, state } = useReveal()
+  const coverage = useRef(0)
+  const arcRef = useRef<SVGCircleElement>(null)
+  const valueRef = useRef<SVGTextElement>(null)
+  const barRef = useRef<HTMLSpanElement>(null)
 
-  const circumference = 2 * Math.PI * RADIUS
   const todayShare = Math.min(1, suburb.canopy / suburb.goal)
   const projectedShare = Math.min(1, suburb.projected / suburb.goal)
-  const canopy = useCountUp(suburb.canopy, shown)
-  const projected = useCountUp(suburb.projected, shown)
+  const todayTick = tickAt(todayShare)
+  const projectedTick = tickAt(projectedShare)
+
+  useLayoutEffect(() => {
+    const paint = (p: number) => {
+      coverage.current = p
+      if (arcRef.current) {
+        arcRef.current.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - p)}`
+      }
+      if (valueRef.current) {
+        valueRef.current.textContent = `${(p * suburb.goal).toFixed(1)}%`
+      }
+      if (barRef.current) {
+        barRef.current.style.width = `${p * 100}%`
+      }
+    }
+
+    if (prefersReducedMotion()) {
+      paint(1)
+      return
+    }
+
+    paint(0)
+    const context = gsap.context(() => {
+      const state_ = { p: 0 }
+      const media = gsap.matchMedia()
+
+      media.add('(min-width: 768px) and (min-height: 700px)', () => {
+        gsap.to(state_, {
+          p: 1,
+          ease: 'none',
+          onUpdate: () => paint(state_.p),
+          scrollTrigger: {
+            trigger: ref.current,
+            start: 'top top',
+            end: '+=1500',
+            pin: true,
+            scrub: 0.7,
+            anticipatePin: 1,
+          },
+        })
+      })
+
+      media.add('(max-width: 767px), (max-height: 699px)', () => {
+        gsap.to(state_, {
+          p: 1,
+          ease: 'none',
+          onUpdate: () => paint(state_.p),
+          scrollTrigger: {
+            trigger: ref.current,
+            start: 'top 88%',
+            end: 'bottom 65%',
+            scrub: 0.7,
+          },
+        })
+      })
+    }, ref)
+
+    return () => context.revert()
+  }, [ref, suburb.goal])
 
   return (
     <section ref={ref} data-s={state} className="relative px-5 py-16 md:px-14 md:py-20">
@@ -24,6 +102,28 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
           className="card reveal relative overflow-hidden rounded-[var(--r-lg)] border border-[rgba(42,112,71,.2)] bg-[rgba(42,112,71,.05)] px-7 py-12 md:px-14 md:py-16"
           onMouseMove={trackCardPointer}
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.5]"
+            style={{
+              maskImage:
+                'radial-gradient(120% 100% at 50% 40%, black 30%, rgba(0,0,0,0.35) 66%, transparent 88%)',
+              WebkitMaskImage:
+                'radial-gradient(120% 100% at 50% 40%, black 30%, rgba(0,0,0,0.35) 66%, transparent 88%)',
+            }}
+          >
+            <CanopyPlan progress={coverage} scan origin="radial" seed={9721} className="h-full w-full" />
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 hidden lg:block"
+            style={{
+              background:
+                'linear-gradient(100deg, rgba(247,244,237,0) 30%, rgba(247,244,237,0.5) 48%, rgba(247,244,237,0.86) 62%)',
+            }}
+          />
+
           <span
             aria-hidden="true"
             className="breathe pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rounded-full"
@@ -36,9 +136,9 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
           <div className="relative grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr]">
             <div className="mx-auto">
               <svg
-                width="300"
-                height="300"
-                viewBox="0 0 300 300"
+                width="340"
+                height="286"
+                viewBox="-40 -10 380 320"
                 role="img"
                 aria-label={`${suburb.name} is at ${suburb.canopy} per cent canopy against a community goal of ${suburb.goal} per cent`}
               >
@@ -51,21 +151,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                   strokeWidth="20"
                 />
                 <circle
-                  className="arc"
-                  cx="150"
-                  cy="150"
-                  r={RADIUS}
-                  fill="none"
-                  stroke="rgba(62,154,99,.34)"
-                  strokeWidth="20"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={shown ? circumference * (1 - projectedShare) : circumference}
-                  transform="rotate(-90 150 150)"
-                  style={{ transitionDelay: '.35s' }}
-                />
-                <circle
-                  className="arc"
+                  ref={arcRef}
                   cx="150"
                   cy="150"
                   r={RADIUS}
@@ -73,18 +159,53 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                   stroke="var(--leaf)"
                   strokeWidth="20"
                   strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={shown ? circumference * (1 - todayShare) : circumference}
+                  strokeDasharray={CIRCUMFERENCE}
+                  strokeDashoffset={CIRCUMFERENCE}
                   transform="rotate(-90 150 150)"
                 />
+                <line
+                  x1={todayTick.x1}
+                  y1={todayTick.y1}
+                  x2={todayTick.x2}
+                  y2={todayTick.y2}
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                />
                 <text
+                  x={todayTick.lx}
+                  y={todayTick.ly}
+                  textAnchor={todayTick.anchor}
+                  fill="var(--ink-3)"
+                  style={{ font: '500 11px "JetBrains Mono", monospace', letterSpacing: '0.06em' }}
+                >
+                  today
+                </text>
+                <line
+                  x1={projectedTick.x1}
+                  y1={projectedTick.y1}
+                  x2={projectedTick.x2}
+                  y2={projectedTick.y2}
+                  stroke="rgba(42,112,71,.55)"
+                  strokeWidth="2"
+                />
+                <text
+                  x={projectedTick.lx}
+                  y={projectedTick.ly}
+                  textAnchor={projectedTick.anchor}
+                  fill="var(--ink-3)"
+                  style={{ font: '500 11px "JetBrains Mono", monospace', letterSpacing: '0.06em' }}
+                >
+                  approved
+                </text>
+                <text
+                  ref={valueRef}
                   x="150"
                   y="144"
                   textAnchor="middle"
                   fill="var(--ink)"
                   style={{ font: '600 54px Inter, sans-serif', letterSpacing: '-2.5px' }}
                 >
-                  {canopy}%
+                  0.0%
                 </text>
                 <text
                   x="150"
@@ -93,7 +214,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                   fill="var(--ink-3)"
                   style={{ font: '400 13px Inter, sans-serif' }}
                 >
-                  today, goal {suburb.goal}%
+                  canopy, goal {suburb.goal}%
                 </text>
               </svg>
             </div>
@@ -121,7 +242,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 <GoalStat
                   i={0}
                   term="If approved work is completed"
-                  value={`${projected}%`}
+                  value={`${suburb.projected}%`}
                   tone="var(--leaf)"
                   meta={`up ${(suburb.projected - suburb.canopy).toFixed(1)} points`}
                 />
@@ -141,24 +262,18 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 />
               </dl>
 
-              <div className="reveal mt-9" style={{ transitionDelay: '260ms' }}>
-                <div className="relative h-[14px] w-full rounded-full bg-[var(--sunk)]">
+              <div className="mt-9">
+                <div className="relative h-[14px] w-full overflow-hidden rounded-full bg-[var(--sunk)]">
                   <span
-                    className="barfill absolute inset-y-0 left-0"
-                    style={
-                      {
-                        width: `${(suburb.projected / suburb.goal) * 100}%`,
-                        background: 'rgba(62,154,99,.42)',
-                        '--i': 1,
-                      } as StyleWithVars
-                    }
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 rounded-full"
+                    style={{ width: `${projectedShare * 100}%`, background: 'rgba(62,154,99,.28)' }}
                   />
                   <span
-                    className="barfill absolute inset-y-0 left-0"
-                    style={{
-                      width: `${(suburb.canopy / suburb.goal) * 100}%`,
-                      background: 'var(--leaf)',
-                    }}
+                    ref={barRef}
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 rounded-full"
+                    style={{ width: '0%', background: 'var(--leaf)' }}
                   />
                 </div>
                 <div className="mt-2.5 flex justify-between text-[12px] text-[var(--ink-3)]">

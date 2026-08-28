@@ -88,31 +88,32 @@
     --nav-btn-fg: var(--on-leaf);
   }
 
-  .navbar::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.6s var(--ease-out);
-    background: rgb(247 244 237 / 82%);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 1px 0 var(--line-soft);
+  .navbar-zone {
+    transition: max-width 0.95s var(--ease-out);
   }
 
-  [data-navink='dark'] .navbar::after {
-    opacity: 1;
-  }
-
-  .navbar,
-  .navbar *,
-  .navbar svg {
+  .navbar-shell {
+    box-shadow: var(--shadow-card);
     transition:
-      color 0.55s var(--ease-out),
-      background-color 0.55s var(--ease-out),
-      border-color 0.55s var(--ease-out),
-      fill 0.55s var(--ease-out);
+      padding 0.95s var(--ease-out),
+      background-color 0.6s var(--ease-out),
+      box-shadow 0.6s var(--ease-out);
+  }
+
+  .nav-links {
+    max-width: 460px;
+    overflow: hidden;
+    transition:
+      opacity 0.5s var(--ease-out),
+      max-width 0.95s var(--ease-out),
+      margin-left 0.95s var(--ease-out);
+  }
+
+  .nav-links.is-hidden {
+    max-width: 0;
+    margin-left: -1rem;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .hero-anim {
@@ -229,11 +230,35 @@
   }
 
   .panel-in {
-    animation: panelIn 0.6s var(--ease-out) both;
+    animation: panelFade 0.5s var(--ease-out) backwards;
+  }
+
+  @media (min-width: 1024px) {
+    .panel-in {
+      animation: panelIn 0.6s var(--ease-out) backwards;
+    }
   }
 
   .pop-in {
     animation: popIn 0.34s var(--ease-spring) both;
+  }
+
+  .fade-up {
+    animation: fadeUp 0.34s var(--ease-out) both;
+  }
+
+  .menu-item {
+    animation: fadeUp 0.5s var(--ease-out) both;
+    transition: transform 0.18s var(--ease-out);
+  }
+
+  .menu-item:active {
+    transform: scale(0.985);
+  }
+
+  .menu-item.is-pressed {
+    animation: menuPulse 0.44s var(--ease-out) both;
+    color: var(--leaf);
   }
 
   .pop-up {
@@ -335,6 +360,15 @@
   }
 }
 
+@keyframes panelFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes panelIn {
   from {
     opacity: 0;
@@ -372,6 +406,32 @@
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menuPulse {
+  0% {
+    transform: none;
+  }
+  32% {
+    transform: scale(1.05);
+  }
+  62% {
+    transform: scale(0.982);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -544,10 +604,19 @@
     display: none;
   }
 
+  .navbar-zone,
+  .navbar-shell,
+  .nav-links {
+    transition: none;
+  }
+
   .breathe,
   .panel-in,
   .pop-in,
   .pop-up,
+  .fade-up,
+  .menu-item,
+  .menu-item.is-pressed,
   .sheet-in,
   .veil-in,
   .tick-in {

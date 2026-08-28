@@ -27,6 +27,7 @@ export function MarkerPopup({
 }: MarkerPopupProps) {
   const cardRef = useRef<HTMLDivElement>(null)
   const [below, setBelow] = useState(false)
+  const sheet = window.innerWidth < 1024
 
   const left = Math.min(Math.max(x, 182), window.innerWidth - 170 - 12)
   const full = marker.kind === 'event' && marker.taken >= marker.spots
@@ -39,12 +40,16 @@ export function MarkerPopup({
   return (
     <div
       ref={cardRef}
-      className={`${below ? 'pop-in' : 'pop-up'} absolute z-[600] w-[340px]`}
-      style={{ left, top: below ? y + 26 : y - 26 }}
+      className={
+        sheet
+          ? 'sheet-in fixed inset-x-3 bottom-[80px] z-[600] max-h-[54vh] overflow-auto'
+          : `${below ? 'pop-in' : 'pop-up'} absolute z-[600] w-[340px]`
+      }
+      style={sheet ? undefined : { left, top: below ? y + 26 : y - 26 }}
       role="dialog"
       aria-label={marker.title}
     >
-      {below && (
+      {!sheet && below && (
         <span
           aria-hidden="true"
           className="mx-auto block h-3 w-3 translate-y-1.5 rotate-45 border-l border-t border-[var(--line)] bg-[var(--card)]"

@@ -35,16 +35,15 @@ Hash routing, so the build runs on any static host.
 | `#/` | Suburb search, canopy figures, community canopy goal |
 | `#/explore` | Map of planting events and resident requests |
 | `#/report` | Three step form for reporting a location |
-| `#/login` `#/register` `#/forgot` | Account screens, nothing is stored |
 
 ## Project structure
 
 ```
 src/
-├── components/     auth/ layout/ ui/
+├── components/     layout/ ui/
 ├── data/           councils, suburbs, map items, form options
 ├── hooks/          useHashRoute, useReveal, useCountUp, useDarkNavInk
-├── pages/          home/ explore/ report/ account/
+├── pages/          home/ explore/ report/
 ├── types/          shared domain types
 ├── utilities/      suburb search, Leaflet helpers, motion helpers
 ├── App.tsx         router

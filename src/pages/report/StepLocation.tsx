@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import * as L from 'leaflet'
 import { MapPin, Search, TriangleAlert } from 'lucide-react'
 
@@ -13,9 +14,10 @@ interface StepLocationProps {
   setPoint: (point: LatLng) => void
   suburb?: string
   duplicates: MapItem[]
+  actions: ReactNode
 }
 
-export function StepLocation({ point, setPoint, suburb, duplicates }: StepLocationProps) {
+export function StepLocation({ point, setPoint, suburb, duplicates, actions }: StepLocationProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const pinRef = useRef<L.Marker | null>(null)
@@ -112,7 +114,7 @@ export function StepLocation({ point, setPoint, suburb, duplicates }: StepLocati
         </div>
       </Panel>
 
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4 lg:h-full">
         <Panel>
           <div className="p-7">
             <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Drop a pin</h2>
@@ -172,6 +174,8 @@ export function StepLocation({ point, setPoint, suburb, duplicates }: StepLocati
             </div>
           </Panel>
         )}
+
+        <div className="pt-1 lg:mt-auto lg:pt-0">{actions}</div>
       </div>
     </div>
   )

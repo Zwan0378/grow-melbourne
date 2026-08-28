@@ -116,9 +116,6 @@ export function StepDescribe({
             })}
           </ul>
 
-          <p className="mt-7 text-[11.5px] leading-relaxed text-[var(--ink-3)]">
-            Nothing you type here leaves your browser in this iteration.
-          </p>
         </div>
       </Panel>
     </div>

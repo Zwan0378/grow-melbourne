@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, CircleAlert, Crosshair, Search } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
@@ -19,27 +19,6 @@ export function HomePage() {
   const [query, setQuery] = useState('')
   const [error, setError] = useState<string | null>(null)
   const anchorRef = useRef<HTMLDivElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const content = contentRef.current
-    if (!content) return
-
-    const root = document.documentElement
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) root.setAttribute('data-navink', 'dark')
-        else root.removeAttribute('data-navink')
-      },
-      { rootMargin: '0px 0px -93% 0px', threshold: 0 },
-    )
-
-    observer.observe(content)
-    return () => {
-      observer.disconnect()
-      root.removeAttribute('data-navink')
-    }
-  }, [suburb])
 
   const showSuburb = (next: Suburb) => {
     setSuburb(next)
@@ -81,9 +60,9 @@ export function HomePage() {
 
   return (
     <div className="bg-[var(--paper)] text-[var(--ink)]">
-      <NavBar active="Home" />
+      <NavBar active="Home" collapsible={!!suburb} />
 
-      <section className="relative w-full overflow-hidden" style={{ height: '100dvh' }}>
+      <section className="relative w-full overflow-hidden">
         <HeroCanvas />
         <span
           aria-hidden="true"
@@ -98,11 +77,8 @@ export function HomePage() {
           }}
         />
 
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center px-5 pb-[6vh] text-center">
-          <p className="hero-anim hero-fade label" style={{ animationDelay: '0.15s' }}>
-            Melbourne canopy and heat
-          </p>
-          <h1 className="mt-5 text-[13vw] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-[8vw] md:text-[76px]">
+        <div className="relative z-50 flex min-h-[100dvh] flex-col items-center justify-center px-5 pb-[calc(6vh_-_37px)] pt-4 text-center">
+          <h1 className="text-[13vw] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-[8vw] md:text-[76px]">
             <span className="hero-anim hero-reveal block" style={{ animationDelay: '0.28s' }}>
               Shade is not
             </span>
@@ -157,7 +133,7 @@ export function HomePage() {
               <p
                 id="suburb-error"
                 role="alert"
-                className="pop-in mx-auto mt-3.5 flex max-w-[46ch] items-start gap-2 text-left text-[13.5px] leading-relaxed text-[var(--heat)]"
+                className="fade-up mx-auto mt-3.5 flex w-full max-w-[46ch] items-start gap-2 text-left text-[13.5px] leading-relaxed text-[var(--heat)]"
               >
                 <CircleAlert size={15} strokeWidth={2} className="mt-[3px] shrink-0" />
                 {error}
@@ -173,35 +149,32 @@ export function HomePage() {
               Use my location instead
             </button>
           </div>
+
+          {!suburb && (
+            <p
+              className="hero-anim hero-fade mt-[12vh] max-w-[44ch] text-[15.5px] leading-relaxed text-[var(--ink-3)]"
+              style={{ animationDelay: '1.15s' }}
+            >
+              Name a suburb above and its canopy, heat and shade figures open here, along with the
+              community canopy goal it is working towards.
+            </p>
+          )}
         </div>
       </section>
 
-      <div ref={contentRef}>
-        {suburb ? (
+      <div>
+        {suburb && (
           <>
-            <div ref={anchorRef} className="scroll-mt-[72px]" />
+            <div ref={anchorRef} className="scroll-mt-[81px]" />
             <SuburbSummary suburb={suburb} onSwap={() => setSuburb(null)} />
             <CityComparison suburb={suburb} />
             <CommunityGoal suburb={suburb} />
             <WhyCanopy />
             <NextSteps suburb={suburb} />
           </>
-        ) : (
-          <EmptyState />
         )}
         <Footer />
       </div>
-    </div>
-  )
-}
-
-function EmptyState() {
-  return (
-    <div className="px-5 py-24 text-center md:px-14">
-      <p className="mx-auto max-w-[44ch] text-[15.5px] leading-relaxed text-[var(--ink-3)]">
-        Name a suburb above and its canopy, heat and shade figures open here, along with the
-        community canopy goal it is working towards.
-      </p>
     </div>
   )
 }

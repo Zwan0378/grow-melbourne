@@ -1,5 +1,8 @@
-import { Menu } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Menu, X } from 'lucide-react'
 import { BrandMark } from '@/components/layout/BrandMark'
+import { MobileMenu } from '@/components/layout/MobileMenu'
+import { goHome } from '@/utilities/navigation'
 
 const LINKS = [
   { label: 'Home', href: '#/' },
@@ -9,40 +12,106 @@ const LINKS = [
 
 export type NavLabel = (typeof LINKS)[number]['label']
 
-export function NavBar({ active = 'Home' }: { active?: NavLabel }) {
-  return (
-    <nav className="navbar fixed top-0 left-0 right-0 z-[100] flex items-center justify-between p-4 sm:px-6 sm:py-5">
-      <a href="#/" className="flex items-center gap-2.5">
-        <BrandMark />
-        <span className="font-display text-[19px] text-[var(--nav-fg)]">Grow Melbourne</span>
-      </a>
+const COMPACT_AFTER = 64
 
-      <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--nav-pill-line)] bg-[var(--nav-pill)] p-1.5 backdrop-blur-md md:flex">
-        {LINKS.map((link) => (
-          <a
-            key={link.label}
-            href={link.href}
-            className={`rounded-full px-5 py-1.5 text-[14px] font-medium transition-colors hover:bg-[var(--nav-hover)] hover:text-[var(--nav-fg)] ${
-              link.label === active
-                ? 'bg-[var(--nav-hover)] text-[var(--nav-fg)]'
-                : 'text-[var(--nav-fg-dim)]'
-            }`}
-          >
-            {link.label}
+interface NavBarProps {
+  active?: NavLabel
+  collapsible?: boolean
+}
+
+export function NavBar({ active = 'Home', collapsible = false }: NavBarProps) {
+  const [open, setOpen] = useState(false)
+  const [compact, setCompact] = useState(false)
+  const [pointerNear, setPointerNear] = useState(false)
+
+  useEffect(() => {
+    if (!collapsible) {
+      setCompact(false)
+      return
+    }
+
+    const onScroll = () => setCompact(window.scrollY > COMPACT_AFTER)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [collapsible])
+
+  useEffect(() => {
+    if (!open) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const shrunk = compact && !open && !pointerNear
+
+  return (
+    <nav
+      className={`fixed inset-x-0 top-0 flex justify-center px-4 py-4 sm:px-6 sm:py-5 ${
+        open ? 'z-[1000]' : 'z-[850]'
+      }`}
+    >
+      <div
+        onPointerEnter={(event) => setPointerNear(event.pointerType === 'mouse')}
+        onPointerLeave={() => setPointerNear(false)}
+        onFocus={(event) => setPointerNear(event.target.matches(':focus-visible'))}
+        onBlur={() => setPointerNear(false)}
+        className={`navbar-zone -m-[5px] flex w-full justify-center p-[5px] ${
+          shrunk ? 'max-w-[302px] md:max-w-[238px]' : 'max-w-[1250px]'
+        }`}
+      >
+        <div
+          className={`navbar navbar-shell flex w-full items-center justify-between gap-4 rounded-full border border-[var(--nav-pill-line)] bg-[var(--nav-pill)] backdrop-blur-md ${
+            shrunk ? 'px-4 py-[12.5px]' : 'py-[12.5px] pl-5 pr-2.5'
+          }`}
+        >
+          <a href="#/" onClick={goHome} className="flex shrink-0 items-center gap-2.5">
+            <BrandMark />
+            <span className="font-display whitespace-nowrap text-[19px] text-[var(--nav-fg)]">
+              Grow Melbourne
+            </span>
           </a>
-        ))}
+
+          <div className={`nav-links hidden items-center gap-1 md:flex ${shrunk ? 'is-hidden' : ''}`}>
+            {LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={link.href === '#/' ? goHome : undefined}
+                className={`whitespace-nowrap rounded-full px-5 py-1.5 text-[14px] font-medium transition-colors hover:bg-[var(--nav-hover)] hover:text-[var(--nav-fg)] ${
+                  link.label === active
+                    ? 'bg-[var(--nav-hover)] text-[var(--nav-fg)]'
+                    : 'text-[var(--nav-fg-dim)]'
+                }`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover)] md:hidden"
+          >
+            {open ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
+          </button>
+        </div>
       </div>
 
-      <a
-        href="#/login"
-        className="hidden rounded-full bg-[var(--nav-btn-bg)] px-6 py-2.5 text-[14px] font-medium text-[var(--nav-btn-fg)] transition-transform hover:scale-[1.03] md:block"
-      >
-        Sign in
-      </a>
-
-      <button className="-mr-1 p-2 text-[var(--nav-fg)] md:hidden" aria-label="Open menu">
-        <Menu size={22} strokeWidth={1.75} />
-      </button>
+      {open && <MobileMenu links={LINKS} active={active} onSelect={() => setOpen(false)} />}
     </nav>
   )
 }

@@ -127,17 +127,23 @@ export function HeroCanvas() {
       trees = []
       particles = []
 
+      const narrow = width < 640
+      const columns = narrow ? 5 : 11
+      const columnStep = narrow ? 0.8 : 1.7
+      const rowScatter = narrow ? 0.055 : 0.02
+
       const rows = 4
       for (let row = 0; row < rows; row++) {
         const depth = row / (rows - 1)
         const baseY = height * (0.54 + depth * 0.42)
         const scale = 0.5 + depth * 0.85
-        const spacing = width / (11 - row * 1.7)
+        const spacing = width / (columns - row * columnStep)
+        const start = narrow ? -spacing * (0.4 + row * 0.23) : -spacing * 0.4
 
-        for (let x = -spacing * 0.4; x < width + spacing; x += spacing) {
+        for (let x = start; x < width + spacing; x += spacing) {
           trees.push({
             x: x + (rand() - 0.5) * spacing * 0.5,
-            y: baseY + (rand() - 0.5) * height * 0.02,
+            y: baseY + (rand() - 0.5) * height * rowScatter,
             s: scale * (0.84 + rand() * 0.38),
             energy: 0,
             crownR: 0,
