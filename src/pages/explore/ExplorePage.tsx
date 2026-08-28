@@ -5,7 +5,7 @@ import { CalendarDays, Check, ChevronRight, ChevronUp, MapPin, Search, X } from 
 import { NavBar } from '@/components/layout/NavBar'
 import { MAP_ITEMS, PRIORITY_COLOUR, PRIORITY_FILTERS } from '@/data/mapItems'
 import { MELBOURNE_CENTRE } from '@/data/mapSuburbs'
-import { markerIcon, TILE_ATTRIBUTION, TILE_URL } from '@/utilities/leaflet'
+import { markerIcon, MELBOURNE_BOUNDS, MIN_ZOOM, TILE_OPTIONS, TILE_URL } from '@/utilities/leaflet'
 import { prefersReducedMotion } from '@/utilities/motion'
 import { MarkerPopup } from '@/pages/explore/MarkerPopup'
 import { EventRegistrationDialog } from '@/pages/explore/EventRegistrationDialog'
@@ -15,17 +15,38 @@ const NAV_BOTTOM = 92
 const PANEL_RIGHT = 384
 const CARD_LIFT = 146
 const CARD_MAX = 440
+const PANEL_BAR = 68
+
+function offsetCentre(map: L.Map, point: L.LatLng, zoom: number, x: number, y: number) {
+  const size = map.getSize()
+  return map.unproject(
+    map.project(point, zoom).subtract(L.point(x - size.x / 2, y - size.y / 2)),
+    zoom,
+  )
+}
+
+function mapCentreX(map: L.Map) {
+  return (PANEL_RIGHT + map.getSize().x) / 2
+}
 
 function cardCentre(map: L.Map, item: MapItem, zoom: number) {
   const size = map.getSize()
-  const targetX = (PANEL_RIGHT + size.x) / 2
   const targetY = Math.max((NAV_BOTTOM + size.y - 12) / 2 + CARD_LIFT, NAV_BOTTOM + CARD_MAX + 26)
 
-  return map.unproject(
-    map
-      .project(L.latLng(item.lat, item.lng), zoom)
-      .subtract(L.point(targetX - size.x / 2, targetY - size.y / 2)),
+  return offsetCentre(map, L.latLng(item.lat, item.lng), zoom, mapCentreX(map), targetY)
+}
+
+function openingView(map: L.Map, zoom: number) {
+  const size = map.getSize()
+  const wide = window.matchMedia('(min-width: 1024px)').matches
+  const centre = L.latLng(MELBOURNE_CENTRE.lat, MELBOURNE_CENTRE.lng)
+
+  return offsetCentre(
+    map,
+    centre,
     zoom,
+    wide ? mapCentreX(map) : size.x / 2,
+    wide ? (NAV_BOTTOM + size.y) / 2 : (NAV_BOTTOM + size.y - PANEL_BAR) / 2,
   )
 }
 
@@ -65,11 +86,16 @@ export function ExplorePage() {
     const map = L.map(containerRef.current, {
       center: [MELBOURNE_CENTRE.lat, MELBOURNE_CENTRE.lng],
       zoom: 11,
+      minZoom: MIN_ZOOM,
+      maxBounds: MELBOURNE_BOUNDS,
+      maxBoundsViscosity: 1,
       zoomControl: false,
       attributionControl: true,
     })
 
-    L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map)
+    map.setView(openingView(map, map.getZoom()), map.getZoom(), { animate: false })
+
+    L.tileLayer(TILE_URL, TILE_OPTIONS).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
     markerLayerRef.current = L.layerGroup().addTo(map)
     mapRef.current = map

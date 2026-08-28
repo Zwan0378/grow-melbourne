@@ -6,7 +6,7 @@ import { MapPin, Search, TriangleAlert } from 'lucide-react'
 import { Panel } from '@/components/ui/Panel'
 import { MAP_ITEMS } from '@/data/mapItems'
 import { MAP_SUBURBS, MELBOURNE_CENTRE } from '@/data/mapSuburbs'
-import { dropIcon, TILE_ATTRIBUTION, TILE_URL } from '@/utilities/leaflet'
+import { dropIcon, MELBOURNE_BOUNDS, MIN_ZOOM, TILE_OPTIONS, TILE_URL } from '@/utilities/leaflet'
 import type { LatLng, MapItem } from '@/types'
 
 interface StepLocationProps {
@@ -29,10 +29,13 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
     const map = L.map(containerRef.current, {
       center: [MELBOURNE_CENTRE.lat, MELBOURNE_CENTRE.lng],
       zoom: 11,
+      minZoom: MIN_ZOOM,
+      maxBounds: MELBOURNE_BOUNDS,
+      maxBoundsViscosity: 1,
       zoomControl: false,
     })
 
-    L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION }).addTo(map)
+    L.tileLayer(TILE_URL, TILE_OPTIONS).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
 
     MAP_ITEMS.forEach((item) => {
