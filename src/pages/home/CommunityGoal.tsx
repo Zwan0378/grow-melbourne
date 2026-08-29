@@ -33,19 +33,22 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
   const stepRefs = useRef<(HTMLLIElement | null)[]>([])
   const plantedCount = useRef(-1)
 
-  const gap = Math.max(0.1, suburb.goal - suburb.canopy)
-  const perPoint = Math.max(
-    40,
-    Math.round(council.treesApproved / Math.max(0.4, suburb.projected - suburb.canopy)),
-  )
-  const treesNeeded = Math.round((gap * perPoint) / 10) * 10
+  const treesNeeded = suburb.treesNeeded
+  const perYear = suburb.perYear
   const todayShare = Math.min(1, suburb.canopy / suburb.goal)
 
+  const years = [1, 5, 10]
   const steps: Milestone[] = [
-    { at: 0.12, title: 'One street lined end to end', meta: `${Math.round(treesNeeded * 0.12)} trees` },
-    { at: 0.38, title: 'A school walking route shaded', meta: `${Math.round(treesNeeded * 0.38)} trees` },
-    { at: 0.7, title: 'Every park edge covered', meta: `${Math.round(treesNeeded * 0.7)} trees` },
-    { at: 1, title: `${suburb.name} reaches its ${suburb.goal}% goal`, meta: `${treesNeeded} trees` },
+    ...years.map((year) => ({
+      at: Math.min(0.92, (perYear * year) / treesNeeded),
+      title: year === 1 ? 'One year of planting at that pace' : `${year} years of planting`,
+      meta: `${(perYear * year).toLocaleString()} trees`,
+    })),
+    {
+      at: 1,
+      title: `${suburb.name} reaches ${suburb.goal}% in ${council.goalYear}`,
+      meta: `${treesNeeded.toLocaleString()} trees`,
+    },
   ]
 
   useLayoutEffect(() => {
@@ -211,7 +214,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                   fill="var(--ink-3)"
                   style={{ font: '400 12px Inter, sans-serif' }}
                 >
-                  canopy, goal {suburb.goal}%
+                  canopy, target {suburb.goal}% by {council.goalYear}
                 </text>
               </svg>
 
@@ -248,9 +251,14 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 </span>
               </h2>
               <p className="reveal mt-4 max-w-[50ch] text-[15px] leading-relaxed text-[var(--ink-2)]">
-                {suburb.name} sits at {suburb.canopy}% canopy and the community goal is {suburb.goal}%.
-                Closing that gap takes about {treesNeeded} trees. Every scroll plants some of them on
-                the street plan behind this card, so you can see what the gap actually looks like.
+                {suburb.name} sits at {suburb.canopy}% canopy against a {suburb.goal}% target for{' '}
+                {council.goalYear}. Closing that gap across{' '}
+                {suburb.canopyLevel === 'suburb'
+                  ? `${suburb.name}'s streets and yards`
+                  : `the City of ${council.name}`}{' '}
+                takes about {treesNeeded.toLocaleString()} trees — roughly{' '}
+                {perYear.toLocaleString()} a year from now until then. Every scroll plants some of
+                them on the street plan behind this card.
               </p>
 
               <ul className="mt-6 space-y-2">
@@ -285,13 +293,15 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 </div>
                 <div className="mt-2.5 flex justify-between text-[12px] text-[var(--ink-3)]">
                   <span>today {suburb.canopy}%</span>
-                  <span>goal {suburb.goal}%</span>
+                  <span>target {suburb.goal}%</span>
                 </div>
               </div>
 
               <p className="mt-5 text-[12px] leading-relaxed text-[var(--ink-3)]">
-                {council.approvedProjects} projects already approved in {council.name}, funding{' '}
-                {council.treesApproved} trees. {DATA_NOTES.goal}
+                {council.goalBasis === 'council'
+                  ? `The City of ${council.name} publishes a ${council.goal} per cent canopy target for ${council.goalYear}.`
+                  : `The City of ${council.name} has no published canopy target, so the ${council.goal} per cent target for the ${council.region.toLowerCase()} region stands in.`}{' '}
+                {DATA_NOTES.goal}
               </p>
             </div>
           </div>

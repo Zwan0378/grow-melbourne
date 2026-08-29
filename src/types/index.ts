@@ -6,6 +6,8 @@ export type RequestStatus = 'Submitted' | 'Under review' | 'Approved' | 'Complet
 
 export type CanopyLevel = 'suburb' | 'council'
 
+export type GoalBasis = 'council' | 'region'
+
 export interface LatLng {
   lat: number
   lng: number
@@ -17,8 +19,14 @@ export interface Council {
   formerName?: string
   region: string
   canopy: number
-  approvedProjects: number
-  treesApproved: number
+  heat: number
+  tall: number
+  goal: number
+  goalYear: number
+  goalBasis: GoalBasis
+  goalSource: string
+  trees: number
+  perYear: number
 }
 
 export interface Suburb {
@@ -29,9 +37,10 @@ export interface Suburb {
   canopyLevel: CanopyLevel
   heat: number
   band: HeatBand
-  shade: number
+  tall: number
   goal: number
-  projected: number
+  treesNeeded: number
+  perYear: number
   rank: number
   summary: string
 }

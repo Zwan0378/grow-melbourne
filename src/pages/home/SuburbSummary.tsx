@@ -15,7 +15,7 @@ export function SuburbSummary({ suburb, onSwap }: { suburb: Suburb; onSwap: () =
 
   const canopy = useCountUp(suburb.canopy, shown)
   const heat = useCountUp(Math.abs(suburb.heat), shown)
-  const shade = useCountUp(suburb.shade, shown, 0)
+  const tall = useCountUp(suburb.tall, shown)
 
   return (
     <section ref={ref} data-s={state} className="relative px-5 pb-16 pt-20 md:px-14 md:pt-24">
@@ -82,18 +82,18 @@ export function SuburbSummary({ suburb, onSwap }: { suburb: Suburb; onSwap: () =
           <StatCard
             i={1}
             label="Heat exposure"
-            tag="sample"
+            tag={suburb.canopyLevel === 'suburb' ? 'measured' : 'council'}
             value={`${suburb.heat > 0 ? '+' : '−'}${heat}°`}
             tone={bandColour(suburb.band)}
-            foot={`${suburb.band.toLowerCase()} against the metropolitan mean`}
+            foot={`${suburb.band.toLowerCase()} against the median Melbourne suburb`}
           />
           <StatCard
             i={2}
-            label="Shaded footpath"
-            tag="sample"
-            value={`${shade}%`}
+            label="Tall tree cover"
+            tag={suburb.canopyLevel === 'suburb' ? 'measured' : 'council'}
+            value={`${tall}%`}
             tone="var(--ink)"
-            foot="of the footpath network at 3pm in January"
+            foot="sits under trees over 15 metres, the ones that shade a street"
           />
         </div>
 
@@ -107,8 +107,9 @@ export function SuburbSummary({ suburb, onSwap }: { suburb: Suburb; onSwap: () =
           </p>
           <div className="mt-6 space-y-2 border-t border-[var(--line)] pt-5">
             <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.canopy}</p>
+            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.heat}</p>
+            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.tall}</p>
             <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.metro}</p>
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.derived}</p>
           </div>
         </div>
       </div>

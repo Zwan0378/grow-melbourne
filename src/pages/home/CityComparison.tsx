@@ -9,7 +9,7 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
   const council = suburb.council
   const { ref, state } = useReveal()
   const canopyGap = suburb.canopy - METRO.canopy
-  const shadeGap = suburb.shade - METRO.shade
+  const tallGap = suburb.tall - METRO.tall
   const below = canopyGap < 0
 
   return (
@@ -58,21 +58,28 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
             </div>
 
             <div className="mt-7 border-t border-[var(--line)] pt-6">
-              <p className="label">Shaded footpath, per cent of network</p>
+              <p className="label">Trees over 15 metres, per cent of area</p>
               <div className="mt-3">
                 <Bar
                   name={suburb.name}
-                  value={suburb.shade}
-                  colour={shadeGap < 0 ? 'var(--heat)' : 'var(--leaf-bright)'}
+                  value={suburb.tall}
+                  colour={tallGap < 0 ? 'var(--heat)' : 'var(--leaf-bright)'}
                   i={3}
-                  max={55}
+                  max={16}
+                />
+                <Bar
+                  name={`City of ${council.name}`}
+                  value={council.tall}
+                  colour="var(--leaf)"
+                  i={4}
+                  max={16}
                 />
                 <Bar
                   name="Melbourne average"
-                  value={METRO.shade}
+                  value={METRO.tall}
                   colour="var(--neutral)"
-                  i={4}
-                  max={55}
+                  i={5}
+                  max={16}
                 />
               </div>
             </div>
