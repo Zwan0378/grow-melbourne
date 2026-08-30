@@ -1,0 +1,467 @@
+{
+  "spots": [
+    {
+      "id": "spot_01",
+      "lat": -37.9206,
+      "lng": 145.1257,
+      "street": "Station approach, near the primary school",
+      "suburb": "Clayton",
+      "suburbKey": "clayton",
+      "council": "Monash",
+      "supports": 14,
+      "reports": [
+        {
+          "at": "2026-06-06T09:12:00Z",
+          "reason": "No shade on the footpath",
+          "text": null
+        },
+        {
+          "at": "2026-06-20T23:34:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Nothing to stand under while waiting to cross."
+        },
+        {
+          "at": "2026-07-05T13:56:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Two hundred metres of bare footpath between the shops and the crossing."
+        },
+        {
+          "at": "2026-07-20T04:18:00Z",
+          "reason": "No shade on the footpath",
+          "text": "The kerb outside the school has no trees at all, the walk home is unbearable in February."
+        },
+        {
+          "at": "2026-08-03T18:40:00Z",
+          "reason": "Playground or park needs shade",
+          "text": null
+        }
+      ]
+    },
+    {
+      "id": "spot_02",
+      "lat": -37.8289,
+      "lng": 144.6664,
+      "street": "Nature strip along the estate spine road",
+      "suburb": "Tarneit",
+      "suburbKey": "tarneit",
+      "council": "Wyndham",
+      "supports": 23,
+      "reports": [
+        {
+          "at": "2026-05-15T09:12:00Z",
+          "reason": "Empty nature strip",
+          "text": null
+        },
+        {
+          "at": "2026-05-27T22:46:40Z",
+          "reason": "Empty nature strip",
+          "text": null
+        },
+        {
+          "at": "2026-06-09T12:21:20Z",
+          "reason": "Empty nature strip",
+          "text": "The verge was mown for years but never planted."
+        },
+        {
+          "at": "2026-06-22T01:56:00Z",
+          "reason": "Empty nature strip",
+          "text": "Wide nature strip along the whole street with grass and nothing else."
+        },
+        {
+          "at": "2026-07-04T15:30:40Z",
+          "reason": "Empty nature strip",
+          "text": "Plenty of room for street trees on both sides."
+        },
+        {
+          "at": "2026-07-17T05:05:20Z",
+          "reason": "Empty nature strip",
+          "text": null
+        },
+        {
+          "at": "2026-07-29T18:40:00Z",
+          "reason": "No shade on the footpath",
+          "text": null
+        }
+      ]
+    },
+    {
+      "id": "spot_03",
+      "lat": -37.7786,
+      "lng": 144.8636,
+      "street": "Shopping strip footpath",
+      "suburb": "Braybrook",
+      "suburbKey": "braybrook",
+      "council": "Maribyrnong",
+      "supports": 6,
+      "reports": [
+        {
+          "at": "2026-05-04T09:12:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Nothing to stand under while waiting to cross."
+        },
+        {
+          "at": "2026-05-10T13:56:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Two hundred metres of bare footpath between the shops and the crossing."
+        },
+        {
+          "at": "2026-05-16T18:40:00Z",
+          "reason": "No shade on the footpath",
+          "text": "The kerb outside the school has no trees at all, the walk home is unbearable in February."
+        }
+      ]
+    },
+    {
+      "id": "spot_04",
+      "lat": -37.6765,
+      "lng": 144.9245,
+      "street": "Bus interchange forecourt",
+      "suburb": "Broadmeadows",
+      "suburbKey": "broadmeadows",
+      "council": "Hume",
+      "supports": 19,
+      "reports": [
+        {
+          "at": "2026-06-13T09:12:00Z",
+          "reason": "Bus stop or station approach",
+          "text": null
+        },
+        {
+          "at": "2026-06-16T15:53:36Z",
+          "reason": "Bus stop or station approach",
+          "text": null
+        },
+        {
+          "at": "2026-06-19T22:35:12Z",
+          "reason": "Bus stop or station approach",
+          "text": "The walk from the station to the shops is completely exposed."
+        },
+        {
+          "at": "2026-06-23T05:16:48Z",
+          "reason": "Bus stop or station approach",
+          "text": "No shelter and no trees at the stop, people wait in full sun."
+        },
+        {
+          "at": "2026-06-26T11:58:24Z",
+          "reason": "Bus stop or station approach",
+          "text": "Shade would make the interchange usable in summer."
+        },
+        {
+          "at": "2026-06-29T18:40:00Z",
+          "reason": "No shade on the footpath",
+          "text": null
+        }
+      ]
+    },
+    {
+      "id": "spot_05",
+      "lat": -37.977,
+      "lng": 145.22,
+      "street": "Civic square edge",
+      "suburb": "Dandenong",
+      "suburbKey": "dandenong",
+      "council": "Greater Dandenong",
+      "supports": 9,
+      "reports": [
+        {
+          "at": "2026-05-19T09:12:00Z",
+          "reason": "Playground or park needs shade",
+          "text": null
+        },
+        {
+          "at": "2026-06-03T04:21:20Z",
+          "reason": "Playground or park needs shade",
+          "text": "The playground equipment is too hot to touch after midday."
+        },
+        {
+          "at": "2026-06-17T23:30:40Z",
+          "reason": "Playground or park needs shade",
+          "text": "The park edge has trees but the play space has none."
+        },
+        {
+          "at": "2026-07-02T18:40:00Z",
+          "reason": "Tree removed and not replaced",
+          "text": "No shade anywhere near the play area, families leave by eleven."
+        }
+      ]
+    },
+    {
+      "id": "spot_06",
+      "lat": -37.7843,
+      "lng": 144.837,
+      "street": "Rail overpass approach",
+      "suburb": "Sunshine",
+      "suburbKey": "sunshine",
+      "council": "Brimbank",
+      "supports": 5,
+      "reports": [
+        {
+          "at": "2026-05-19T09:12:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Two hundred metres of bare footpath between the shops and the crossing."
+        },
+        {
+          "at": "2026-06-22T01:56:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Nothing to stand under while waiting to cross."
+        },
+        {
+          "at": "2026-07-25T18:40:00Z",
+          "reason": "No shade on the footpath",
+          "text": "The kerb outside the school has no trees at all, the walk home is unbearable in February."
+        }
+      ]
+    },
+    {
+      "id": "spot_07",
+      "lat": -37.7955,
+      "lng": 144.9045,
+      "street": "Market car park frontage",
+      "suburb": "Footscray",
+      "suburbKey": "footscray",
+      "council": "Maribyrnong",
+      "supports": 12,
+      "reports": [
+        {
+          "at": "2026-05-08T09:12:00Z",
+          "reason": "No shade on the footpath",
+          "text": null
+        },
+        {
+          "at": "2026-05-13T17:34:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Two hundred metres of bare footpath between the shops and the crossing."
+        },
+        {
+          "at": "2026-05-19T01:56:00Z",
+          "reason": "No shade on the footpath",
+          "text": null
+        },
+        {
+          "at": "2026-05-24T10:18:00Z",
+          "reason": "No shade on the footpath",
+          "text": "The kerb outside the school has no trees at all, the walk home is unbearable in February."
+        },
+        {
+          "at": "2026-05-29T18:40:00Z",
+          "reason": "Tree removed and not replaced",
+          "text": "Nothing to stand under while waiting to cross."
+        }
+      ]
+    },
+    {
+      "id": "spot_08",
+      "lat": -37.714,
+      "lng": 145.0125,
+      "street": "Playground on the reserve edge",
+      "suburb": "Reservoir",
+      "suburbKey": "reservoir",
+      "council": "Darebin",
+      "supports": 11,
+      "reports": [
+        {
+          "at": "2026-05-31T09:12:00Z",
+          "reason": "Playground or park needs shade",
+          "text": "The playground equipment is too hot to touch after midday."
+        },
+        {
+          "at": "2026-06-17T12:21:20Z",
+          "reason": "Playground or park needs shade",
+          "text": "The park edge has trees but the play space has none."
+        },
+        {
+          "at": "2026-07-04T15:30:40Z",
+          "reason": "Playground or park needs shade",
+          "text": null
+        },
+        {
+          "at": "2026-07-21T18:40:00Z",
+          "reason": "Empty nature strip",
+          "text": "No shade anywhere near the play area, families leave by eleven."
+        }
+      ]
+    },
+    {
+      "id": "spot_09",
+      "lat": -38.138,
+      "lng": 145.128,
+      "street": "Foreshore path entrance",
+      "suburb": "Frankston",
+      "suburbKey": "frankston",
+      "council": "Frankston",
+      "supports": 4,
+      "reports": [
+        {
+          "at": "2026-06-04T09:12:00Z",
+          "reason": "Tree removed and not replaced",
+          "text": "The stump is still there, the replacement never came."
+        },
+        {
+          "at": "2026-08-28T18:40:00Z",
+          "reason": "Tree removed and not replaced",
+          "text": "A large gum was removed two summers ago and nothing went back in."
+        }
+      ]
+    },
+    {
+      "id": "spot_10",
+      "lat": -37.8796,
+      "lng": 145.0296,
+      "street": "School walking route",
+      "suburb": "Caulfield",
+      "suburbKey": "caulfield",
+      "council": "Glen Eira",
+      "supports": 8,
+      "reports": [
+        {
+          "at": "2026-06-23T09:12:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Two hundred metres of bare footpath between the shops and the crossing."
+        },
+        {
+          "at": "2026-07-20T13:56:00Z",
+          "reason": "No shade on the footpath",
+          "text": "Nothing to stand under while waiting to cross."
+        },
+        {
+          "at": "2026-08-16T18:40:00Z",
+          "reason": "No shade on the footpath",
+          "text": "The kerb outside the school has no trees at all, the walk home is unbearable in February."
+        }
+      ]
+    },
+    {
+      "id": "spot_11",
+      "lat": -37.796,
+      "lng": 144.972,
+      "street": "Housing estate courtyard",
+      "suburb": "Carlton",
+      "suburbKey": "carlton",
+      "council": "Melbourne",
+      "supports": 16,
+      "reports": [
+        {
+          "at": "2026-06-24T09:12:00Z",
+          "reason": "Playground or park needs shade",
+          "text": null
+        },
+        {
+          "at": "2026-07-06T20:41:36Z",
+          "reason": "Playground or park needs shade",
+          "text": null
+        },
+        {
+          "at": "2026-07-19T08:11:12Z",
+          "reason": "Playground or park needs shade",
+          "text": "No shade anywhere near the play area, families leave by eleven."
+        },
+        {
+          "at": "2026-07-31T19:40:48Z",
+          "reason": "Playground or park needs shade",
+          "text": null
+        },
+        {
+          "at": "2026-08-13T07:10:24Z",
+          "reason": "Empty nature strip",
+          "text": "The playground equipment is too hot to touch after midday."
+        },
+        {
+          "at": "2026-08-25T18:40:00Z",
+          "reason": "Empty nature strip",
+          "text": "The park edge has trees but the play space has none."
+        }
+      ]
+    },
+    {
+      "id": "spot_12",
+      "lat": -37.896,
+      "lng": 144.665,
+      "street": "Station car park edge",
+      "suburb": "Werribee",
+      "suburbKey": "werribee",
+      "council": "Wyndham",
+      "supports": 7,
+      "reports": [
+        {
+          "at": "2026-05-14T09:12:00Z",
+          "reason": "Bus stop or station approach",
+          "text": null
+        },
+        {
+          "at": "2026-05-25T12:21:20Z",
+          "reason": "Bus stop or station approach",
+          "text": "The walk from the station to the shops is completely exposed."
+        },
+        {
+          "at": "2026-06-05T15:30:40Z",
+          "reason": "Bus stop or station approach",
+          "text": "No shelter and no trees at the stop, people wait in full sun."
+        },
+        {
+          "at": "2026-06-16T18:40:00Z",
+          "reason": "Playground or park needs shade",
+          "text": "Shade would make the interchange usable in summer."
+        }
+      ]
+    },
+    {
+      "id": "spot_13",
+      "lat": -37.596,
+      "lng": 144.945,
+      "street": "New estate boulevard",
+      "suburb": "Craigieburn",
+      "suburbKey": "craigieburn",
+      "council": "Hume",
+      "supports": 10,
+      "reports": [
+        {
+          "at": "2026-06-30T09:12:00Z",
+          "reason": "Empty nature strip",
+          "text": "Plenty of room for street trees on both sides."
+        },
+        {
+          "at": "2026-07-03T11:34:00Z",
+          "reason": "Empty nature strip",
+          "text": "Wide nature strip along the whole street with grass and nothing else."
+        },
+        {
+          "at": "2026-07-06T13:56:00Z",
+          "reason": "Empty nature strip",
+          "text": "The verge was mown for years but never planted."
+        },
+        {
+          "at": "2026-07-09T16:18:00Z",
+          "reason": "Empty nature strip",
+          "text": null
+        },
+        {
+          "at": "2026-07-12T18:40:00Z",
+          "reason": "No shade on the footpath",
+          "text": null
+        }
+      ]
+    },
+    {
+      "id": "spot_14",
+      "lat": -37.9442,
+      "lng": 145.1573,
+      "street": "Shopping centre approach",
+      "suburb": "Springvale",
+      "suburbKey": "springvale",
+      "council": "Greater Dandenong",
+      "supports": 3,
+      "reports": [
+        {
+          "at": "2026-05-31T09:12:00Z",
+          "reason": "Tree removed and not replaced",
+          "text": "Street lost three trees during roadworks."
+        },
+        {
+          "at": "2026-08-12T18:40:00Z",
+          "reason": "Tree removed and not replaced",
+          "text": "The stump is still there, the replacement never came."
+        }
+      ]
+    }
+  ]
+}
