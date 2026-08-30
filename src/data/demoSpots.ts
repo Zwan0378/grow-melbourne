@@ -6,7 +6,7 @@ import type { SpotDetail } from '@/types'
 
 export const DEMO_SPOTS: SpotDetail[] = [
   {
-    id: "spot_11",
+    id: "cell_-27970_84755",
     lat: -37.796,
     lng: 144.972,
     street: "Housing estate courtyard",
@@ -45,7 +45,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_01",
+    id: "cell_-28062_84845",
     lat: -37.9206,
     lng: 145.1257,
     street: "Station approach, near the primary school",
@@ -83,7 +83,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_06",
+    id: "cell_-27961_84676",
     lat: -37.7843,
     lng: 144.837,
     street: "Rail overpass approach",
@@ -119,7 +119,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_05",
+    id: "cell_-28103_84900",
     lat: -37.977,
     lng: 145.22,
     street: "Civic square edge",
@@ -155,7 +155,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_14",
+    id: "cell_-28079_84864",
     lat: -37.9442,
     lng: 145.1573,
     street: "Shopping centre approach",
@@ -191,7 +191,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_13",
+    id: "cell_-27822_84739",
     lat: -37.596,
     lng: 144.945,
     street: "New estate boulevard",
@@ -229,7 +229,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_08",
+    id: "cell_-27909_84779",
     lat: -37.714,
     lng: 145.0125,
     street: "Playground on the reserve edge",
@@ -266,7 +266,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_02",
+    id: "cell_-27994_84577",
     lat: -37.8289,
     lng: 144.6664,
     street: "Nature strip along the estate spine road",
@@ -303,7 +303,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_09",
+    id: "cell_-28223_84846",
     lat: -38.138,
     lng: 145.128,
     street: "Foreshore path entrance",
@@ -339,7 +339,7 @@ export const DEMO_SPOTS: SpotDetail[] = [
     ],
   },
   {
-    id: "spot_10",
+    id: "cell_-28031_84789",
     lat: -37.8796,
     lng: 145.0296,
     street: "School walking route",

@@ -8,8 +8,8 @@ become real reports (they carry text + timestamp), and the remaining reports are
 spread evenly between firstReportedAt and lastReportedAt. Reasons are dealt out
 from the reason histogram.
 
-Output: seed_reports.json  (grouped by spot; clustering/assignment is upstream)
-Run once; score_engine.py consumes the JSON from then on.
+Output: seed_reports.json  (a flat list of reports; the engine assigns each to a
+fixed 150 m grid cell). Run once; score_engine.py consumes the JSON from then on.
 """
 import json, re
 from datetime import datetime
@@ -35,7 +35,7 @@ def field(body, name, cast=str):
 text = DEMO.read_text(encoding="utf-8")
 blocks = re.findall(r"\{\s*id: '(spot_\d+)',(.*?)\n  \},", text, re.S)
 
-spots = []
+reports = []
 for sid, body in blocks:
     n = int(field(body, "reports", float))
     first, last = parse(field(body, "firstReportedAt")), parse(field(body, "lastReportedAt"))
@@ -64,13 +64,7 @@ for sid, body in blocks:
         taken.add(slot)
         text_at[slot] = t
 
-    reports = [
-        {"at": iso(ts), "reason": reason_pool[i % len(reason_pool)], "text": text_at[i]}
-        for i, ts in enumerate(stamps)
-    ]
-
-    spots.append({
-        "id": sid,
+    meta = {
         "lat": field(body, "lat", float),
         "lng": field(body, "lng", float),
         "street": field(body, "street"),
@@ -78,8 +72,10 @@ for sid, body in blocks:
         "suburbKey": field(body, "suburbKey"),
         "council": field(body, "council"),
         "supports": int(field(body, "supports", float)),  # deprecated Epic-4 field, passthrough
-        "reports": reports,
-    })
+    }
+    for i, ts in enumerate(stamps):
+        reports.append({**meta, "at": iso(ts),
+                        "reason": reason_pool[i % len(reason_pool)], "text": text_at[i]})
 
-OUT.write_text(json.dumps({"spots": spots}, indent=2), encoding="utf-8")
-print(f"wrote {OUT.name}: {len(spots)} spots, {sum(len(s['reports']) for s in spots)} reports")
+OUT.write_text(json.dumps({"reports": reports}, indent=2), encoding="utf-8")
+print(f"wrote {OUT.name}: {len(reports)} reports")

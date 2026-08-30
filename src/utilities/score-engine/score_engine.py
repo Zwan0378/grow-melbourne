@@ -23,7 +23,8 @@ Melbourne / council strategies); density + SEIFA IRSD = ABS 2021 (abs_suburb_enr
 
 Run:  py score_engine.py [--now YYYY-MM-DD] [--ttl-days 60]
 """
-import argparse, csv, json, re
+import argparse, csv, json, math, re
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -189,35 +190,48 @@ def main():
     councils = parse_councils()
     ctx = parse_suburbs(councils)
     envp = env_percentiles(ctx)
-    seed = json.loads((HERE / "seed_reports.json").read_text(encoding="utf-8"))["spots"]
+    seed = json.loads((HERE / "seed_reports.json").read_text(encoding="utf-8"))["reports"]
 
-    # decay + expiry
-    active = []
-    expired = []
-    for sp in seed:
-        rs = []
-        for r in sp["reports"]:
-            age = (now - datetime.strptime(r["at"], "%Y-%m-%dT%H:%M:%SZ")).days
-            w = max(0.0, min(1.0, 1 - age / ttl))
-            if w > 0:
-                rs.append({**r, "w": w})
-        if rs:
-            active.append((sp, rs, sum(r["w"] for r in rs)))
-        else:
-            expired.append(sp["suburb"])
+    # fixed 150 m grid: a report's cell is decided by its coordinate alone, so a
+    # spot keeps a stable identity as reports come and go (needed for decay/expiry).
+    CELL_M = 150.0
+    LAT_M = 111_000.0
+    LNG_M = 111_000.0 * math.cos(math.radians(-37.81))  # metres per degree lng at Melbourne
 
-    demand_pct = percentiles([d for _, _, d in active])
+    def cell_of(lat, lng):
+        return (math.floor(lat * LAT_M / CELL_M), math.floor(lng * LNG_M / CELL_M))
+
+    def mode(xs):
+        return Counter(xs).most_common(1)[0][0]
+
+    # decay every report, then bucket into fixed cells; a cell is a spot and it
+    # exists only while it still holds at least one non-expired report.
+    cells = {}
+    for r in seed:
+        age = (now - datetime.strptime(r["at"], "%Y-%m-%dT%H:%M:%SZ")).days
+        w = max(0.0, min(1.0, 1 - age / ttl))
+        cell = cells.setdefault(cell_of(r["lat"], r["lng"]), {"all": [], "active": []})
+        cell["all"].append(r)
+        if w > 0:
+            cell["active"].append({**r, "w": w})
+
+    active_cells = {k: v for k, v in cells.items() if v["active"]}
+    expired = [mode([r["suburb"] for r in v["all"]]) for k, v in cells.items() if not v["active"]]
+
+    demand_of = {k: sum(r["w"] for r in v["active"]) for k, v in active_cells.items()}
+    demand_pct = percentiles(list(demand_of.values()))
 
     spots = []
-    for sp, rs, demand in active:
-        sk = sp["suburbKey"]
+    for (gx, gy), v in active_cells.items():
+        rs = v["active"]
+        sk = mode([r["suburbKey"] for r in rs])
         c = ctx[sk]
         parts = {
             "canopyGap": round(envp["canopyGap"][sk]),
             "heat": round(envp["heat"][sk]),
             "density": round(envp["density"][sk]) if sk in envp["density"] else None,
             "disadvantage": round(envp["disadvantage"][sk]) if sk in envp["disadvantage"] else None,
-            "demand": round(demand_pct[demand]),
+            "demand": round(demand_pct[demand_of[(gx, gy)]]),
         }
         ats = sorted(r["at"] for r in rs)
         reasons = {}
@@ -225,9 +239,13 @@ def main():
             reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
         descs = sorted(({"text": r["text"], "at": r["at"]} for r in rs if r["text"]), key=lambda d: d["at"])
         spots.append({
-            "id": sp["id"], "lat": sp["lat"], "lng": sp["lng"], "street": sp["street"],
-            "suburb": sp["suburb"], "suburbKey": sk, "council": sp["council"],
-            "reports": len(rs), "supports": sp["supports"],
+            "id": f"cell_{gx}_{gy}",
+            "lat": round(sum(r["lat"] for r in rs) / len(rs), 5),
+            "lng": round(sum(r["lng"] for r in rs) / len(rs), 5),
+            "street": mode([r["street"] for r in rs]),
+            "suburb": mode([r["suburb"] for r in rs]),
+            "suburbKey": sk, "council": mode([r["council"] for r in rs]),
+            "reports": len(rs), "supports": max(r["supports"] for r in rs),
             "firstReportedAt": ats[0], "lastReportedAt": ats[-1],
             "reasons": dict(sorted(reasons.items(), key=lambda kv: -kv[1])),
             "score": weighted_score(parts), "scoreParts": parts,
