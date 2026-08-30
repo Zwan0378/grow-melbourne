@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
 
-export function useReveal(threshold = 0.18) {
+export function useReveal() {
   const ref = useRef<HTMLElement>(null)
   const [seen, setSeen] = useState(false)
   const reduced = prefersReducedMotion()
@@ -17,12 +17,12 @@ export function useReveal(threshold = 0.18) {
           observer.disconnect()
         }
       },
-      { threshold, rootMargin: '0px 0px -8% 0px' },
+      { threshold: 0.18, rootMargin: '0px 0px -8% 0px' },
     )
 
     observer.observe(element)
     return () => observer.disconnect()
-  }, [threshold, reduced])
+  }, [reduced])
 
   const shown = seen || reduced
   return { ref, shown, state: shown ? 'in' : 'out' } as const

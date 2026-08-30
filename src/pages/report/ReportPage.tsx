@@ -1,17 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
 import { NavBar } from '@/components/layout/NavBar'
-import { MAP_ITEMS } from '@/data/mapItems'
-import { MAP_SUBURBS } from '@/data/mapSuburbs'
 import { REPORT_REASONS } from '@/data/report'
+import { fetchSpots, submitReport } from '@/utilities/api'
+import { suburbAt, suburbKey } from '@/utilities/suburbSearch'
 import { ReportSubmitted } from '@/pages/report/ReportSubmitted'
 import { StepDescribe } from '@/pages/report/StepDescribe'
 import { StepLocation } from '@/pages/report/StepLocation'
 import { StepReview } from '@/pages/report/StepReview'
-import type { LatLng } from '@/types'
+import type { LatLng, Spot } from '@/types'
 
 const STEPS = ['Choose the location', 'Describe the problem', 'Check and send']
 const DUPLICATE_RADIUS_M = 150
@@ -22,38 +22,46 @@ export function ReportPage() {
   const [point, setPoint] = useState<LatLng | null>(null)
   const [reason, setReason] = useState(REPORT_REASONS[0])
   const [description, setDescription] = useState('')
-  const [contact, setContact] = useState('')
   const [reference, setReference] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [spots, setSpots] = useState<Spot[]>([])
 
-  const nearest = useMemo(() => {
-    if (!point) return null
-    let closest = MAP_SUBURBS[0]
-    let best = Infinity
-    for (const suburb of MAP_SUBURBS) {
-      const distance = (suburb.lat - point.lat) ** 2 + (suburb.lng - point.lng) ** 2
-      if (distance < best) {
-        best = distance
-        closest = suburb
-      }
-    }
-    return closest
-  }, [point])
+  const nearest = useMemo(() => (point ? suburbAt(point.lat, point.lng) : null), [point])
 
   const duplicates = useMemo(() => {
     if (!point) return []
-    return MAP_ITEMS.filter((item) => {
-      const x = (item.lng - point.lng) * 88_000
-      const y = (item.lat - point.lat) * 111_000
+    return spots.filter((spot) => {
+      const x = (spot.lng - point.lng) * 88_000
+      const y = (spot.lat - point.lat) * 111_000
       return Math.hypot(x, y) < DUPLICATE_RADIUS_M
     })
-  }, [point])
+  }, [point, spots])
+
+  useEffect(() => {
+    fetchSpots()
+      .then(setSpots)
+      .catch(() => {})
+  }, [])
 
   const canContinue =
-    step === 0 ? !!point : step === 1 ? description.trim().length > MIN_DESCRIPTION : true
+    step === 0 ? !!point && !!nearest : step === 1 ? description.trim().length > MIN_DESCRIPTION : true
 
   const submit = () => {
-    const digits = String(Math.abs(Math.round((point?.lat ?? 0) * 1e4)) % 1e4).padStart(4, '0')
-    setReference(`GM-${digits}`)
+    if (!point) return
+    setSending(true)
+    setFailed(false)
+    submitReport({
+      lat: point.lat,
+      lng: point.lng,
+      reason,
+      description: description.trim(),
+      suburbKey: nearest ? suburbKey(nearest.name) : '',
+      createdAt: new Date().toISOString(),
+    })
+      .then((result) => setReference(result.reference))
+      .catch(() => setFailed(true))
+      .finally(() => setSending(false))
   }
 
   if (reference) {
@@ -78,10 +86,10 @@ export function ReportPage() {
     <button
       type="button"
       onClick={() => (step === 2 ? submit() : setStep((current) => current + 1))}
-      disabled={!canContinue}
+      disabled={!canContinue || sending}
       className="flex items-center gap-2.5 rounded-full bg-[var(--leaf)] px-7 py-3 text-[15px] font-medium text-[var(--on-leaf)] transition-transform enabled:hover:scale-[1.02] disabled:opacity-40"
     >
-      {step === 2 ? 'Submit report' : 'Continue'}
+      {step === 2 ? (sending ? 'Sending' : 'Submit report') : 'Continue'}
       <ArrowRight size={15} strokeWidth={2} />
     </button>
   )
@@ -91,12 +99,19 @@ export function ReportPage() {
       <button
         type="button"
         onClick={() => setStep((current) => Math.max(0, current - 1))}
-        className="flex items-center gap-2 rounded-full border border-[rgba(192,90,52,.26)] bg-[rgba(192,90,52,.10)] px-6 py-3 text-[15px] text-[var(--heat)] transition-colors hover:border-[rgba(192,90,52,.5)] hover:bg-[rgba(192,90,52,.2)]"
+        className="flex items-center gap-2 rounded-full border border-[rgba(217,45,32,.26)] bg-[rgba(217,45,32,.10)] px-6 py-3 text-[15px] text-[var(--heat)] transition-colors hover:border-[rgba(217,45,32,.5)] hover:bg-[rgba(217,45,32,.2)]"
       >
         <ArrowLeft size={15} strokeWidth={1.75} />
         Back
       </button>
-      {advance}
+      <div className="flex items-center gap-4">
+        {failed && (
+          <p className="text-[12.5px] text-[var(--heat)]">
+            The report did not send. Try again in a moment.
+          </p>
+        )}
+        {advance}
+      </div>
     </div>
   )
 
@@ -184,8 +199,6 @@ export function ReportPage() {
               point={point}
               reason={reason}
               description={description}
-              contact={contact}
-              setContact={setContact}
             />
           )}
 

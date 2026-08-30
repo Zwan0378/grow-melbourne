@@ -24,11 +24,12 @@ export function ReportSubmitted({ reference, suburb, onAnother }: ReportSubmitte
         </span>
 
         <h1 className="mt-8 text-4xl font-semibold leading-[1.08] tracking-[-0.042em] md:text-[48px]">
-          Your report is <span className="hl">on the map</span>.
+          Your report <span className="hl">counts</span>.
         </h1>
-        <p className="mx-auto mt-5 max-w-[46ch] text-[15.5px] leading-relaxed text-[var(--ink-2)]">
-          It is visible to everyone looking at {suburb} and it has gone to the council with your
-          description.
+        <p className="mx-auto mt-5 max-w-[48ch] text-[15.5px] leading-relaxed text-[var(--ink-2)]">
+          Reports about the same place in {suburb} are grouped into one point on the map. Once a
+          point has several reports behind it, anyone can print the petition it feeds and take it to
+          the council.
         </p>
 
         <div className="mx-auto mt-8 inline-flex items-center gap-3 rounded-full border border-[var(--line)] bg-[var(--card)] px-6 py-3">

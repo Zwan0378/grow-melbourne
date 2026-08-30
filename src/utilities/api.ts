@@ -1,0 +1,53 @@
+import { DEMO_SPOTS } from '@/data/demoSpots'
+import type { ReportDraft, Spot, SpotDetail } from '@/types'
+
+const BASE = import.meta.env.VITE_API_BASE ?? ''
+
+export const LIVE_API = BASE.length > 0
+
+async function get<T>(path: string): Promise<T> {
+  const response = await fetch(`${BASE}${path}`)
+  if (!response.ok) throw new Error(`${path} returned ${response.status}`)
+  return response.json() as Promise<T>
+}
+
+async function post<T>(path: string, body?: unknown): Promise<T> {
+  const response = await fetch(`${BASE}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  const payload = await response.json()
+  if (!response.ok) throw new Error(payload?.message ?? `${path} returned ${response.status}`)
+  return payload as T
+}
+
+export async function fetchSpots(): Promise<Spot[]> {
+  if (!LIVE_API) return DEMO_SPOTS
+  return get<Spot[]>('/api/spots')
+}
+
+export async function fetchSpot(id: string): Promise<SpotDetail> {
+  if (!LIVE_API) {
+    const spot = DEMO_SPOTS.find((entry) => entry.id === id)
+    if (!spot) throw new Error(`Unknown spot ${id}`)
+    return spot
+  }
+  return get<SpotDetail>(`/api/spots/${id}`)
+}
+
+export async function submitReport(draft: ReportDraft): Promise<{ reference: string }> {
+  if (!LIVE_API) {
+    const digits = String(Math.abs(Math.round(draft.lat * 1e4)) % 1e4).padStart(4, '0')
+    return { reference: `GM-${digits}` }
+  }
+  return post<{ reference: string }>('/api/reports', draft)
+}
+
+export async function supportSpot(id: string): Promise<{ supports: number; alreadyCounted: boolean }> {
+  if (!LIVE_API) {
+    const spot = DEMO_SPOTS.find((entry) => entry.id === id)
+    return { supports: (spot?.supports ?? 0) + 1, alreadyCounted: false }
+  }
+  return post<{ supports: number; alreadyCounted: boolean }>(`/api/spots/${id}/support`)
+}

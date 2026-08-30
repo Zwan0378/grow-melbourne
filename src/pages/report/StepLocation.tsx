@@ -1,58 +1,63 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import * as L from 'leaflet'
+import { AttributionControl, MapLibreMap, Marker, NavigationControl } from 'maplibre-gl'
 import { MapPin, Search, TriangleAlert } from 'lucide-react'
 
 import { Panel } from '@/components/ui/Panel'
-import { MAP_ITEMS } from '@/data/mapItems'
-import { MAP_SUBURBS, MELBOURNE_CENTRE } from '@/data/mapSuburbs'
-import { dropIcon, MELBOURNE_BOUNDS, MIN_ZOOM, TILE_OPTIONS, TILE_URL } from '@/utilities/leaflet'
-import type { LatLng, MapItem } from '@/types'
+import { SUBURBS } from '@/data/suburbs'
+import {
+  dropElement,
+  MAP_ATTRIBUTION,
+  MAP_STYLE,
+  MAX_ZOOM,
+  MELBOURNE_BOUNDS,
+  MELBOURNE_CENTRE,
+  MIN_ZOOM,
+} from '@/utilities/map'
+import type { LatLng, Spot } from '@/types'
 
 interface StepLocationProps {
   point: LatLng | null
   setPoint: (point: LatLng) => void
   suburb?: string
-  duplicates: MapItem[]
+  duplicates: Spot[]
   actions: ReactNode
 }
 
 export function StepLocation({ point, setPoint, suburb, duplicates, actions }: StepLocationProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<L.Map | null>(null)
-  const pinRef = useRef<L.Marker | null>(null)
+  const mapRef = useRef<MapLibreMap | null>(null)
+  const pinRef = useRef<Marker | null>(null)
   const [jump, setJump] = useState('')
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
 
-    const map = L.map(containerRef.current, {
-      center: [MELBOURNE_CENTRE.lat, MELBOURNE_CENTRE.lng],
+    const map = new MapLibreMap({
+      container: containerRef.current,
+      style: MAP_STYLE,
+      center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
       zoom: 11,
       minZoom: MIN_ZOOM,
+      maxZoom: MAX_ZOOM,
       maxBounds: MELBOURNE_BOUNDS,
-      maxBoundsViscosity: 1,
-      zoomControl: false,
+      renderWorldCopies: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+      attributionControl: false,
     })
 
-    L.tileLayer(TILE_URL, TILE_OPTIONS).addTo(map)
-    L.control.zoom({ position: 'bottomright' }).addTo(map)
+    map.touchZoomRotate.disableRotation()
+    map.addControl(
+      new AttributionControl({ customAttribution: MAP_ATTRIBUTION, compact: true }),
+    )
+    map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
 
-    MAP_ITEMS.forEach((item) => {
-      L.circleMarker([item.lat, item.lng], {
-        radius: 6,
-        color: '#FFFDF8',
-        weight: 2,
-        fillColor: item.kind === 'event' ? '#2A7047' : '#C05A34',
-        fillOpacity: 0.9,
-      })
-        .addTo(map)
-        .bindTooltip(item.title, { direction: 'top', offset: [0, -8] })
-    })
-
-    map.on('click', (event) => setPoint({ lat: event.latlng.lat, lng: event.latlng.lng }))
+    const container = map.getContainer()
+    map.on('movestart', () => container.classList.add('is-moving'))
+    map.on('moveend', () => container.classList.remove('is-moving'))
+    map.on('click', (event) => setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng }))
     mapRef.current = map
-    setTimeout(() => map.invalidateSize(), 60)
 
     return () => {
       map.remove()
@@ -68,23 +73,27 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
       pinRef.current = null
     }
     if (point) {
-      pinRef.current = L.marker([point.lat, point.lng], { icon: dropIcon() }).addTo(map)
+      pinRef.current = new Marker({ element: dropElement(), anchor: 'bottom' })
+        .setLngLat([point.lng, point.lat])
+        .addTo(map)
     }
   }, [point])
 
   const flyToSuburb = () => {
     const needle = jump.trim().toLowerCase()
-    const match = MAP_SUBURBS.find(
-      (s) => s.name.toLowerCase().includes(needle) || s.postcode.includes(needle),
-    )
+    const match =
+      SUBURBS.find((s) => s.name.toLowerCase() === needle) ??
+      SUBURBS.find((s) => s.postcode === needle) ??
+      SUBURBS.find((s) => s.name.toLowerCase().startsWith(needle)) ??
+      SUBURBS.find((s) => s.name.toLowerCase().includes(needle))
     if (match && mapRef.current) {
-      mapRef.current.flyTo([match.lat, match.lng], 14, { duration: 0.9 })
+      mapRef.current.flyTo({ center: [match.lng, match.lat], zoom: 14, duration: 900 })
     }
   }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.38fr_0.62fr]">
-      <Panel className="overflow-hidden">
+      <Panel>
         <div className="relative overflow-hidden rounded-[var(--r-lg)]">
           <div ref={containerRef} className="h-[52vh] min-h-[380px] w-full" />
           <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] p-3">
@@ -126,8 +135,19 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
               a park edge, a school frontage.
             </p>
 
-            <div className="mt-5 rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--sunk)] p-4">
-              {point ? (
+            <div
+              className="mt-5 rounded-[var(--r-sm)] border p-4"
+              style={
+                point && !suburb
+                  ? { borderColor: 'rgba(138,97,4,.3)', background: 'rgba(242,183,5,.1)' }
+                  : { borderColor: 'var(--line)', background: 'var(--sunk)' }
+              }
+            >
+              {!point ? (
+                <p className="text-[13px] leading-relaxed text-[var(--ink-3)]">
+                  No point chosen yet.
+                </p>
+              ) : suburb ? (
                 <>
                   <p className="flex items-center gap-2 text-[13.5px] font-medium text-[var(--ink)]">
                     <MapPin size={14} strokeWidth={2} style={{ color: 'var(--leaf)' }} />
@@ -138,9 +158,22 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
                   </p>
                 </>
               ) : (
-                <p className="text-[13px] leading-relaxed text-[var(--ink-3)]">
-                  No point chosen yet.
-                </p>
+                <>
+                  <p
+                    className="flex items-center gap-2 text-[13.5px] font-medium"
+                    style={{ color: 'var(--warn-ink)' }}
+                  >
+                    <TriangleAlert size={14} strokeWidth={2} />
+                    Outside Greater Melbourne
+                  </p>
+                  <p className="mt-1.5 font-tech text-[12px] text-[var(--ink-3)]">
+                    {point.lat.toFixed(5)}, {point.lng.toFixed(5)}
+                  </p>
+                  <p className="mt-2 text-[12px] leading-relaxed text-[var(--ink-3)]">
+                    This site covers the Greater Melbourne area. Choose a point closer to a suburb we
+                    cover.
+                  </p>
+                </>
               )}
             </div>
 
@@ -152,27 +185,31 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
         </Panel>
 
         {duplicates.length > 0 && (
-          <Panel className="!border-[rgba(168,128,43,.34)] !bg-[rgba(168,128,43,.07)]">
+          <Panel className="!border-[rgba(138,97,4,.3)] !bg-[rgba(242,183,5,.1)]">
             <div className="p-6">
               <p
                 className="flex items-center gap-2 text-[13.5px] font-medium"
-                style={{ color: 'var(--warn)' }}
+                style={{ color: 'var(--warn-ink)' }}
               >
                 <TriangleAlert size={15} strokeWidth={2} />
                 Already reported here
               </p>
               <ul className="mt-3 space-y-2">
-                {duplicates.map((item) => (
-                  <li key={item.id} className="text-[13px] leading-snug text-[var(--ink-2)]">
-                    <span className="text-[var(--ink)]">{item.title}</span>
+                {duplicates.map((spot) => (
+                  <li key={spot.id} className="text-[13px] leading-snug text-[var(--ink-2)]">
+                    <span className="text-[var(--ink)]">
+                      {spot.reports} {spot.reports === 1 ? 'report' : 'reports'} already
+                    </span>
                     <br />
-                    <span className="text-[12px] text-[var(--ink-3)]">{item.street}</span>
+                    <span className="text-[12px] text-[var(--ink-3)]">
+                      {spot.street ?? `${spot.suburb} area`}
+                    </span>
                   </li>
                 ))}
               </ul>
               <p className="mt-3 text-[12px] leading-relaxed text-[var(--ink-3)]">
-                Supporting the existing request carries more weight than a second one. You can still
-                continue if yours is a different problem.
+                Adding your report to the same place makes the case stronger. Continue if yours is a
+                different problem.
               </p>
             </div>
           </Panel>

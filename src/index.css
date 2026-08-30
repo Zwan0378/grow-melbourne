@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-@import 'leaflet/dist/leaflet.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
 
 @tailwind base;
 @tailwind components;
@@ -12,12 +12,10 @@
     --hero-bot: #e9e3d2;
 
     --paper: #f7f4ed;
-    --paper-2: #f2eee4;
     --card: #fffdf8;
     --field: #fbf9f3;
     --sunk: rgb(38 52 40 / 4.5%);
     --line: rgb(38 52 40 / 11%);
-    --line-soft: rgb(38 52 40 / 6%);
 
     --ink: #1f2a22;
     --ink-2: #4a5a50;
@@ -31,13 +29,13 @@
     --canopy: #3e9a63;
     --canopy-deep: #215c3c;
 
-    --heat: #c05a34;
-    --warn: #a8802b;
+    --heat: #d92d20;
+    --warn: #f2b705;
+    --warn-ink: #8a6104;
     --neutral: #cbd0c2;
     --sun: rgb(240 196 110 / 50%);
 
     --r-lg: 28px;
-    --r-md: 22px;
     --r-sm: 16px;
     --shadow-card: 0 1px 2px rgb(38 52 40 / 5%), 0 18px 40px -28px rgb(38 52 40 / 45%);
     --shadow-pop: 0 2px 6px rgb(38 52 40 / 7%), 0 30px 60px -30px rgb(38 52 40 / 50%);
@@ -89,8 +87,6 @@
     --nav-pill: rgb(255 253 248 / 72%);
     --nav-pill-line: rgb(38 52 40 / 10%);
     --nav-hover: rgb(38 52 40 / 6%);
-    --nav-btn-bg: var(--leaf);
-    --nav-btn-fg: var(--on-leaf);
   }
 
   .navbar-zone {
@@ -500,63 +496,59 @@
   }
 }
 
-.leaflet-container {
+.maplibregl-map {
   background: #e9e4d6;
   font-family: Inter, sans-serif;
-  outline: none;
 }
 
-.leaflet-tile-pane {
-  filter: saturate(0.5) brightness(1.05) contrast(0.9) sepia(0.2);
+.maplibregl-canvas {
+  filter: saturate(0.82) brightness(1.02);
 }
 
-.leaflet-control-attribution {
+.maplibregl-ctrl-attrib {
   background: rgb(255 253 248 / 88%) !important;
   color: var(--ink-3) !important;
   font-size: 10.5px !important;
-  padding: 2px 8px !important;
 }
 
-.leaflet-control-attribution a {
+.maplibregl-ctrl-attrib a {
   color: var(--ink-2) !important;
 }
 
-.leaflet-control-zoom {
-  border: none !important;
-  box-shadow: var(--shadow-card) !important;
+.maplibregl-ctrl-group {
   border-radius: 14px !important;
+  box-shadow: var(--shadow-card) !important;
+  background: rgb(255 253 248 / 96%) !important;
 }
 
-.leaflet-control-zoom a {
-  background: rgb(255 253 248 / 96%) !important;
-  color: var(--ink) !important;
-  border: 1px solid var(--line) !important;
+.maplibregl-ctrl-group button {
   width: 36px !important;
   height: 36px !important;
-  line-height: 34px !important;
-  font-weight: 400 !important;
+  border-color: var(--line) !important;
 }
 
-.leaflet-control-zoom a:hover {
-  color: var(--leaf) !important;
-}
-
-.leaflet-control-zoom a:first-child {
+.maplibregl-ctrl-group button:first-child {
   border-radius: 14px 14px 0 0 !important;
 }
 
-.leaflet-control-zoom a:last-child {
+.maplibregl-ctrl-group button:last-child {
   border-radius: 0 0 14px 14px !important;
-  border-top: none !important;
 }
 
-.gm-pin-wrap,
-.gm-drop-wrap {
-  background: none !important;
-  border: none !important;
+.maplibregl-ctrl-group button:hover {
+  background: var(--sunk) !important;
 }
 
 .gm-pin {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.gm-pin-drop {
   position: relative;
   display: block;
   width: 34px;
@@ -583,13 +575,14 @@
   height: 34px;
   border-radius: 9999px;
   background: var(--tone);
-  color: #fffdf8;
+  color: var(--tone-ink);
   border: 2.5px solid rgb(255 253 248 / 95%);
   box-shadow: 0 8px 18px -8px rgb(38 52 40 / 70%);
   transition: transform 0.35s var(--ease-spring);
 }
 
-.gm-pin-wrap:hover .gm-pin-body {
+.gm-pin:hover .gm-pin-body,
+.gm-pin:focus-visible .gm-pin-body {
   transform: scale(1.16);
 }
 
@@ -597,7 +590,23 @@
   transform: scale(1.26);
 }
 
+.is-moving .gm-pin-pulse {
+  animation-play-state: paused;
+}
+
+.gm-pin-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
 .gm-drop {
+  display: block;
+  line-height: 0;
+}
+
+.gm-drop-body {
   display: grid;
   place-items: center;
   width: 42px;
@@ -669,8 +678,8 @@
     transform: translate(-50%, -100%);
   }
 
-  .gm-pin,
-  .gm-drop {
+  .gm-pin-drop,
+  .gm-drop-body {
     animation: none;
   }
 

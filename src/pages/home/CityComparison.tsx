@@ -89,8 +89,8 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
             className="card reveal flex flex-col justify-center rounded-[var(--r-lg)] border px-8 py-10 text-center"
             style={{
               transitionDelay: '140ms',
-              borderColor: below ? 'rgba(192,90,52,.28)' : 'rgba(42,112,71,.28)',
-              background: below ? 'rgba(192,90,52,.06)' : 'rgba(42,112,71,.06)',
+              borderColor: below ? 'rgba(217,45,32,.28)' : 'rgba(42,112,71,.28)',
+              background: below ? 'rgba(217,45,32,.06)' : 'rgba(42,112,71,.06)',
             }}
             onMouseMove={trackCardPointer}
           >

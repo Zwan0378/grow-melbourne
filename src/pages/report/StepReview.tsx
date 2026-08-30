@@ -6,8 +6,6 @@ interface StepReviewProps {
   point: LatLng
   reason: string
   description: string
-  contact: string
-  setContact: (contact: string) => void
 }
 
 export function StepReview({
@@ -15,8 +13,6 @@ export function StepReview({
   point,
   reason,
   description,
-  contact,
-  setContact,
 }: StepReviewProps) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
@@ -36,24 +32,14 @@ export function StepReview({
 
       <Panel>
         <div className="p-7">
-          <h2 className="text-[20px] font-semibold tracking-[-0.02em]">Stay informed</h2>
+          <h2 className="text-[20px] font-semibold tracking-[-0.02em]">What we store</h2>
           <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ink-2)]">
-            Optional. Leave an email and we will tell you when the status of this report changes.
+            The location you picked, the problem you chose and the sentence you wrote. Nothing about
+            you.
           </p>
-          <label htmlFor="contact" className="mt-5 block text-[13px] font-medium text-[var(--ink-2)]">
-            Email
-          </label>
-          <input
-            id="contact"
-            type="email"
-            value={contact}
-            onChange={(event) => setContact(event.target.value)}
-            placeholder="you@example.com"
-            className="field mt-2"
-          />
           <p className="mt-4 text-[11.5px] leading-relaxed text-[var(--ink-3)]">
-            Your report appears publicly with its location and description. Your email is never
-            shown.
+            Reports about the same place are grouped into one point on the map. Your description may
+            appear there and in the petition residents can print, so leave out names and addresses.
           </p>
         </div>
       </Panel>

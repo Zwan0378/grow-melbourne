@@ -1,9 +1,5 @@
 export type HeatBand = 'Very high' | 'High' | 'Moderate' | 'Low'
 
-export type Priority = 'High' | 'Medium' | 'Low'
-
-export type RequestStatus = 'Submitted' | 'Under review' | 'Approved' | 'Completed'
-
 export type CanopyLevel = 'suburb' | 'council'
 
 export type GoalBasis = 'council' | 'region'
@@ -29,7 +25,7 @@ export interface Council {
   perYear: number
 }
 
-export interface Suburb {
+export interface Suburb extends LatLng {
   name: string
   postcode: string
   council: Council
@@ -45,54 +41,57 @@ export interface Suburb {
   summary: string
 }
 
-export interface MapSuburb extends LatLng {
-  id: string
-  name: string
-  postcode: string
-  council: string
-  region: string
-  canopy: number
-  heat: number
-  band: HeatBand
-  shade: number
-  goal: number
-  projected: number
-  approvedProjects: number
-  treesApproved: number
-  summary: string
-}
-
-interface MapItemBase extends LatLng {
-  id: string
-  title: string
-  street: string
-  suburb: string
-  priority: Priority
-}
-
-export interface PlantingEvent extends MapItemBase {
-  kind: 'event'
-  date: string
-  time: string
-  organiser: string
-  spots: number
-  taken: number
-  species: string
-  note: string
-}
-
-export interface ResidentRequest extends MapItemBase {
-  kind: 'request'
-  status: RequestStatus
-  support: number
-  reported: string
-  description: string
-}
-
-export type MapItem = PlantingEvent | ResidentRequest
-
 export type SuburbLookup =
   | { kind: 'empty' }
   | { kind: 'found'; suburb: Suburb; siblings: Suburb[] }
   | { kind: 'outside'; query: string }
   | { kind: 'unknown'; query: string }
+
+export interface SpotScoreParts {
+  canopyGap: number
+  heat: number
+  density: number | null
+  disadvantage: number | null
+  demand: number
+}
+
+export interface SpotContext {
+  canopy: number
+  councilTarget: number
+  targetYear: number
+  uhiVsMedian: number
+  tall15mPlus: number
+  populationDensity: number | null
+  seifaIrsdDecile: number | null
+}
+
+export interface Spot {
+  id: string
+  lat: number
+  lng: number
+  street: string | null
+  suburb: string
+  suburbKey: string
+  council: string
+  reports: number
+  supports: number
+  firstReportedAt: string
+  lastReportedAt: string
+  reasons: Record<string, number>
+  score: number
+  scoreParts: SpotScoreParts
+  context: SpotContext
+}
+
+export interface SpotDetail extends Spot {
+  descriptions: { text: string; at: string }[]
+}
+
+export interface ReportDraft {
+  lat: number
+  lng: number
+  reason: string
+  description: string
+  suburbKey: string
+  createdAt: string
+}

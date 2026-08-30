@@ -152,7 +152,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 'radial-gradient(120% 100% at 50% 40%, black 30%, rgba(0,0,0,0.35) 66%, transparent 88%)',
             }}
           >
-            <CanopyPlan progress={coverage} scan origin="radial" seed={9721} className="h-full w-full" />
+            <CanopyPlan progress={coverage} seed={9721} className="h-full w-full" />
           </div>
 
           <span

@@ -124,7 +124,7 @@ export function HomePage() {
             <form
               onSubmit={handleSearch}
               className="flex items-center gap-2 rounded-full border bg-[rgba(255,253,248,.86)] py-2 pl-5 pr-2 shadow-[var(--shadow-card)] backdrop-blur-md transition-colors focus-within:border-[var(--leaf-line)]"
-              style={{ borderColor: error ? 'rgba(192,90,52,.5)' : 'var(--line)' }}
+              style={{ borderColor: error ? 'rgba(217,45,32,.5)' : 'var(--line)' }}
             >
               <Search size={18} strokeWidth={1.75} className="shrink-0 text-[var(--ink-3)]" />
               <input

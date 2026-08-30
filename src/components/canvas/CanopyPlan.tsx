@@ -13,6 +13,7 @@ const FOLIAGE: RGB[] = [
 
 const SHADOW: RGB = [38, 52, 40]
 const SPRITE_SIZE = 128
+const FOCAL: readonly [number, number] = [0.29, 0.5]
 const VARIANTS_PER_TONE = 4
 
 interface Crown {
@@ -93,21 +94,11 @@ function makeCrownSprite(tone: RGB, rand: () => number): HTMLCanvasElement {
 
 interface CanopyPlanProps {
   progress: { current: number }
-  seed?: number
-  scan?: boolean
-  origin?: 'sweep' | 'radial'
-  focal?: [number, number]
-  className?: string
+  seed: number
+  className: string
 }
 
-export function CanopyPlan({
-  progress,
-  seed = 20260828,
-  scan = false,
-  origin = 'sweep',
-  focal = [0.29, 0.5],
-  className = '',
-}: CanopyPlanProps) {
+export function CanopyPlan({ progress, seed, className }: CanopyPlanProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -309,9 +300,9 @@ export function CanopyPlan({
         push(rand() * width, rand() * height, 20 + rand() * 12)
       }
 
-      if (origin === 'radial') {
-        const fx = width * focal[0]
-        const fy = height * focal[1]
+      {
+        const fx = width * FOCAL[0]
+        const fy = height * FOCAL[1]
         const reach = Math.hypot(Math.max(fx, width - fx), Math.max(fy, height - fy))
         for (const crown of crowns) {
           crown.order = Math.hypot(crown.x - fx, crown.y - fy) / reach + (rand() - 0.5) * 0.1
@@ -356,9 +347,9 @@ export function CanopyPlan({
       }
       ctx.globalAlpha = 1
 
-      if (scan && origin === 'radial' && coverage > 0.008 && coverage < 0.992) {
-        const fx = width * focal[0]
-        const fy = height * focal[1]
+      if (coverage > 0.008 && coverage < 0.992) {
+        const fx = width * FOCAL[0]
+        const fy = height * FOCAL[1]
         const reach = Math.hypot(Math.max(fx, width - fx), Math.max(fy, height - fy))
         ctx.strokeStyle = 'rgba(42,112,71,0.28)'
         ctx.lineWidth = 1.2
@@ -367,47 +358,20 @@ export function CanopyPlan({
         ctx.stroke()
       }
 
-      if (scan && origin === 'sweep' && coverage > 0.008 && coverage < 0.992) {
-        const x = coverage * width
-        const gradient = ctx.createLinearGradient(x - 96, 0, x + 6, 0)
-        gradient.addColorStop(0, 'rgba(62,154,99,0)')
-        gradient.addColorStop(1, 'rgba(62,154,99,0.13)')
-        ctx.fillStyle = gradient
-        ctx.fillRect(x - 96, 0, 102, height)
-        ctx.strokeStyle = 'rgba(42,112,71,0.45)'
-        ctx.lineWidth = 1
-        ctx.beginPath()
-        ctx.moveTo(x, 0)
-        ctx.lineTo(x, height)
-        ctx.stroke()
-      }
 
       frame = requestAnimationFrame(draw)
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          if (!frame) frame = requestAnimationFrame(draw)
-        } else {
-          cancelAnimationFrame(frame)
-          frame = 0
-        }
-      },
-      { threshold: 0.02 },
-    )
-    observer.observe(canvas)
-
     resize()
     if (prefersReducedMotion()) progress.current = 1
     window.addEventListener('resize', resize)
+    frame = requestAnimationFrame(draw)
 
     return () => {
       cancelAnimationFrame(frame)
-      observer.disconnect()
       window.removeEventListener('resize', resize)
     }
-  }, [progress, seed, scan, origin, focal[0], focal[1]])
+  }, [progress, seed])
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />
 }
