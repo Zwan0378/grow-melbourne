@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
+import { makeRandom, type RGB } from '@/utilities/random'
 
 const HAZE: RGB = [132, 124, 104]
 const LEAF_LIT: RGB = [96, 178, 116]
@@ -14,8 +15,6 @@ const DECAY_RATE = 0.0009
 const HOLD_FRAMES = 420
 const DUST_COLOURS = ['rgba(126,116,96,0.30)', 'rgba(96,88,72,0.40)', 'rgba(146,136,116,0.22)']
 const FOREST_SEED = 20260820
-
-type RGB = readonly [number, number, number]
 
 type TreePhase = 0 | 1 | 2 | 3
 
@@ -46,14 +45,6 @@ interface Particle {
   delay: number
   lever: number
   lit: 0 | 1
-}
-
-function makeRandom(seed: number): () => number {
-  let state = seed >>> 0
-  return () => {
-    state = (state * 1664525 + 1013904223) >>> 0
-    return state / 4294967296
-  }
 }
 
 function makeSprite(rgb: RGB, size: number, alpha: number): HTMLCanvasElement {
@@ -299,9 +290,9 @@ export function HeroCanvas() {
 
       const styles = getComputedStyle(document.documentElement)
       const sky = backdropCtx.createLinearGradient(0, 0, 0, height)
-      sky.addColorStop(0, styles.getPropertyValue('--hero-top').trim() || '#F7F3E9')
-      sky.addColorStop(0.52, styles.getPropertyValue('--hero-mid').trim() || '#F1ECDE')
-      sky.addColorStop(1, styles.getPropertyValue('--hero-bot').trim() || '#E9E3D2')
+      sky.addColorStop(0, styles.getPropertyValue('--hero-top').trim())
+      sky.addColorStop(0.52, styles.getPropertyValue('--hero-mid').trim())
+      sky.addColorStop(1, styles.getPropertyValue('--hero-bot').trim())
       backdropCtx.fillStyle = sky
       backdropCtx.fillRect(0, 0, width, height)
 

@@ -40,7 +40,7 @@ const FORMER_NAMES: Record<string, string> = {
   'Merri-bek': 'Moreland',
 }
 
-export const METRO = { canopy: 16.4, tall: 4.5, heatBaseline: 7.9 } as const
+export const METRO = { canopy: 16.4, tall: 4.5 } as const
 
 export function heatBand(heat: number): HeatBand {
   if (heat >= 2) return 'Very high'

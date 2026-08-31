@@ -54,7 +54,7 @@ export function Footer() {
           <div>
             <p className={LABEL}>Privacy and accuracy</p>
             <p className={`mt-2 ${BODY}`}>
-              A report stores the location, the category and the description written by the resident.
+              A report stores the location and the category only. No written comments are collected.
               No account, name, email address or phone number is collected at any point. Figures
               describe the capture years named above and are published for community use, not as a
               council record.

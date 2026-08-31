@@ -2,9 +2,9 @@
 // Priority = 30 canopy gap / 25 heat / 15 density / 20 disadvantage / 10 demand,
 // each a 0-100 percentile; demand decays over a 60-day report TTL.
 
-import type { SpotDetail } from '@/types'
+import type { Spot } from '@/types'
 
-export const DEMO_SPOTS: SpotDetail[] = [
+export const DEMO_SPOTS: Spot[] = [
   {
     id: "cell_-27970_84755",
     lat: -37.796,
@@ -38,11 +38,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 9056,
       seifaIrsdDecile: 3,
     },
-    descriptions: [
-      { text: "No shade anywhere near the play area, families leave by eleven.", at: "2026-07-19T08:11:12Z" },
-      { text: "The playground equipment is too hot to touch after midday.", at: "2026-08-13T07:10:24Z" },
-      { text: "The park edge has trees but the play space has none.", at: "2026-08-25T18:40:00Z" }
-    ],
   },
   {
     id: "cell_-28062_84845",
@@ -77,10 +72,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 2428,
       seifaIrsdDecile: 3,
     },
-    descriptions: [
-      { text: "Two hundred metres of bare footpath between the shops and the crossing.", at: "2026-07-05T13:56:00Z" },
-      { text: "The kerb outside the school has no trees at all, the walk home is unbearable in February.", at: "2026-07-20T04:18:00Z" }
-    ],
   },
   {
     id: "cell_-27961_84676",
@@ -114,9 +105,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 1996,
       seifaIrsdDecile: 2,
     },
-    descriptions: [
-      { text: "The kerb outside the school has no trees at all, the walk home is unbearable in February.", at: "2026-07-25T18:40:00Z" }
-    ],
   },
   {
     id: "cell_-28103_84900",
@@ -150,9 +138,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 2647,
       seifaIrsdDecile: 1,
     },
-    descriptions: [
-      { text: "No shade anywhere near the play area, families leave by eleven.", at: "2026-07-02T18:40:00Z" }
-    ],
   },
   {
     id: "cell_-28079_84864",
@@ -186,9 +171,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 2000,
       seifaIrsdDecile: 1,
     },
-    descriptions: [
-      { text: "The stump is still there, the replacement never came.", at: "2026-08-12T18:40:00Z" }
-    ],
   },
   {
     id: "cell_-27822_84739",
@@ -223,10 +205,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 1839,
       seifaIrsdDecile: 2,
     },
-    descriptions: [
-      { text: "Wide nature strip along the whole street with grass and nothing else.", at: "2026-07-03T11:34:00Z" },
-      { text: "The verge was mown for years but never planted.", at: "2026-07-06T13:56:00Z" }
-    ],
   },
   {
     id: "cell_-27909_84779",
@@ -261,9 +239,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 2685,
       seifaIrsdDecile: 3,
     },
-    descriptions: [
-      { text: "No shade anywhere near the play area, families leave by eleven.", at: "2026-07-21T18:40:00Z" }
-    ],
   },
   {
     id: "cell_-27994_84577",
@@ -298,9 +273,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 1476,
       seifaIrsdDecile: 5,
     },
-    descriptions: [
-      { text: "Plenty of room for street trees on both sides.", at: "2026-07-04T15:30:40Z" }
-    ],
   },
   {
     id: "cell_-28223_84846",
@@ -334,9 +306,6 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 1887,
       seifaIrsdDecile: 3,
     },
-    descriptions: [
-      { text: "A large gum was removed two summers ago and nothing went back in.", at: "2026-08-28T18:40:00Z" }
-    ],
   },
   {
     id: "cell_-28031_84789",
@@ -370,9 +339,5 @@ export const DEMO_SPOTS: SpotDetail[] = [
       populationDensity: 3910,
       seifaIrsdDecile: 9,
     },
-    descriptions: [
-      { text: "Nothing to stand under while waiting to cross.", at: "2026-07-20T13:56:00Z" },
-      { text: "The kerb outside the school has no trees at all, the walk home is unbearable in February.", at: "2026-08-16T18:40:00Z" }
-    ],
   },
 ]

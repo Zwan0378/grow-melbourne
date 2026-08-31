@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+server/data/
+server/__pycache__/
+src/utilities/score-engine/__pycache__/

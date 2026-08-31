@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf'
 
-import type { SpotDetail } from '@/types'
+import { COUNCILS } from '@/data/councils'
+import type { Spot } from '@/types'
 
 const MARGIN = 52
 const WIDTH = 595
@@ -8,9 +9,18 @@ const BODY = WIDTH - MARGIN * 2
 
 const SOURCES = [
   'Tree canopy, tall trees and heat: Victorian Department of Transport and Planning, Metropolitan Melbourne Urban Heat Islands and Urban Vegetation 2018, mesh blocks intersected with ABS Suburbs and Localities 2021. CC BY 4.0.',
-  'Canopy target: the council’s published urban forest target where one exists, otherwise the regional target in Living Melbourne, Our Metropolitan Urban Forest, 2019, Table 2.',
   'Resident reports: submitted through growmelbourne.app. No personal information is collected, so the counts are reports received, not verified individuals.',
 ]
+
+function targetSource(councilName: string): string {
+  const council = COUNCILS.find((entry) => entry.name === councilName)
+  if (!council) {
+    return 'Canopy target: Living Melbourne, Our Metropolitan Urban Forest, 2019, Table 2.'
+  }
+  return council.goalBasis === 'council'
+    ? `Canopy target: the City of ${council.name}'s own published urban forest target, ${council.goalSource}`
+    : `Canopy target: the City of ${council.name} publishes none, so the ${council.region} regional target stands in. ${council.goalSource}`
+}
 
 function when(value: string) {
   return new Date(value).toLocaleDateString('en-AU', {
@@ -20,7 +30,7 @@ function when(value: string) {
   })
 }
 
-export function downloadPetition(spot: SpotDetail) {
+export function downloadPetition(spot: Spot) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
   const place = spot.street ?? `${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`
   let y = MARGIN
@@ -69,10 +79,6 @@ export function downloadPetition(spot: SpotDetail) {
     line(`${count} × ${reason}`, 11, 'normal', 0, 60)
   })
   y += 8
-  spot.descriptions.forEach((entry) => {
-    line(`“${entry.text}” — ${when(entry.at)}`, 10.5, 'normal', 4, 90)
-  })
-  y += 6
   rule()
 
   line('What the published data shows', 12, 'bold', 8)
@@ -131,7 +137,9 @@ export function downloadPetition(spot: SpotDetail) {
   y += 14
   rule()
   line('Sources', 11, 'bold', 6)
-  SOURCES.forEach((source) => line(source, 9, 'normal', 4, 110))
+  line(SOURCES[0], 9, 'normal', 4, 110)
+  line(targetSource(spot.council), 9, 'normal', 4, 110)
+  line(SOURCES[1], 9, 'normal', 4, 110)
 
   doc.save(`grow-melbourne-${spot.suburbKey}-${spot.id}.pdf`)
 }

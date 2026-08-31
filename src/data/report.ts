@@ -1,7 +1,11 @@
 export const REPORT_REASONS: readonly string[] = [
   'No shade on the footpath',
-  'Empty nature strip',
+  'School or childcare walking route',
+  'Shopping strip or high street',
   'Playground or park needs shade',
   'Bus stop or station approach',
+  'Car park with no canopy',
+  'Empty nature strip',
+  'Empty tree pit or stump',
   'Tree removed and not replaced',
 ]

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
-
-type RGB = readonly [number, number, number]
+import { makeRandom, type RGB } from '@/utilities/random'
 
 const FOLIAGE: RGB[] = [
   [104, 142, 92],
@@ -23,14 +22,6 @@ interface Crown {
   rotation: number
   sprite: number
   order: number
-}
-
-function makeRandom(seed: number): () => number {
-  let state = seed >>> 0
-  return () => {
-    state = (state * 1664525 + 1013904223) >>> 0
-    return state / 4294967296
-  }
 }
 
 function makeCrownSprite(tone: RGB, rand: () => number): HTMLCanvasElement {
@@ -109,6 +100,7 @@ export function CanopyPlan({ progress, seed, className }: CanopyPlanProps) {
     let width = 0
     let height = 0
     let frame = 0
+    let painted = -1
     let crowns: Crown[] = []
     let plan: HTMLCanvasElement | null = null
 
@@ -322,11 +314,17 @@ export function CanopyPlan({ progress, seed, className }: CanopyPlanProps) {
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      painted = -1
       buildPlan()
     }
 
     const draw = () => {
       const coverage = Math.max(0, Math.min(1, progress.current))
+      if (coverage === painted) {
+        frame = requestAnimationFrame(draw)
+        return
+      }
+      painted = coverage
       ctx.clearRect(0, 0, width, height)
       if (plan) ctx.drawImage(plan, 0, 0, width, height)
 
@@ -362,14 +360,40 @@ export function CanopyPlan({ progress, seed, className }: CanopyPlanProps) {
       frame = requestAnimationFrame(draw)
     }
 
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
+
+    const start = () => {
+      if (!frame && !document.hidden) frame = requestAnimationFrame(draw)
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stop()
+      else start()
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) start()
+        else stop()
+      },
+      { threshold: 0.05 },
+    )
+    observer.observe(canvas)
+
     resize()
     if (prefersReducedMotion()) progress.current = 1
     window.addEventListener('resize', resize)
+    document.addEventListener('visibilitychange', onVisibilityChange)
     frame = requestAnimationFrame(draw)
 
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      observer.disconnect()
     }
   }, [progress, seed])
 
