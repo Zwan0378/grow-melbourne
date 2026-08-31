@@ -1,7 +1,7 @@
-import { ArrowLeft, Download, Heart } from 'lucide-react'
+import { ArrowLeft, Check, Download, Heart, X } from 'lucide-react'
 
 import { scoreColour, scoreInk } from '@/utilities/map'
-import type { SpotDetail } from '@/types'
+import type { Spot } from '@/types'
 
 const WEIGHTS: Record<string, { label: string; weight: number }> = {
   canopyGap: { label: 'Canopy gap', weight: 0.3 },
@@ -20,13 +20,24 @@ function when(value: string) {
 }
 
 interface SpotDetailPanelProps {
-  spot: SpotDetail
+  spot: Spot
+  supported: boolean
+  supportFailed: boolean
   onBack: () => void
   onSupport: () => void
+  onUnsupport: () => void
   onDownload: () => void
 }
 
-export function SpotDetailPanel({ spot, onBack, onSupport, onDownload }: SpotDetailPanelProps) {
+export function SpotDetailPanel({
+  spot,
+  supported,
+  supportFailed,
+  onBack,
+  onSupport,
+  onUnsupport,
+  onDownload,
+}: SpotDetailPanelProps) {
   const { context } = spot
   const gap = Math.round((context.councilTarget - context.canopy) * 10) / 10
 
@@ -85,18 +96,6 @@ export function SpotDetailPanel({ spot, onBack, onSupport, onDownload }: SpotDet
           ))}
         </ul>
 
-        {spot.descriptions.length > 0 && (
-          <ul className="mt-4 space-y-2">
-            {spot.descriptions.map((entry) => (
-              <li
-                key={entry.at}
-                className="rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-[13px] leading-relaxed text-[var(--ink-2)]"
-              >
-                {entry.text}
-              </li>
-            ))}
-          </ul>
-        )}
 
         <p className="label mt-7">What the data shows</p>
         <dl className="mt-2 divide-y divide-[var(--line)]">
@@ -166,13 +165,38 @@ export function SpotDetailPanel({ spot, onBack, onSupport, onDownload }: SpotDet
           <Download size={15} strokeWidth={2} />
           Download the petition PDF
         </button>
-        <button
-          type="button"
-          onClick={onSupport}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] px-5 py-2.5 text-[14px] text-[var(--ink-2)] transition-colors hover:border-[var(--leaf-line)] hover:text-[var(--leaf)]"
-        >
-          <Heart size={14} strokeWidth={1.75} />I have the same problem here
-        </button>
+        {supported ? (
+          <div className="flex w-full items-center gap-2">
+            <div className="flex h-[42px] min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--leaf-line)] bg-[var(--leaf-soft)] px-5">
+              <Check size={14} strokeWidth={2.5} className="shrink-0 text-[var(--leaf)]" />
+              <span className="min-w-0 flex-1 truncate text-[13.5px] text-[var(--leaf)]">
+                Counted. Thanks for backing this.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onUnsupport}
+              aria-label="Undo my support"
+              title="Undo"
+              className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full border border-[rgba(217,45,32,.3)] bg-[var(--card)] text-[var(--heat)] transition-colors hover:border-[var(--heat)] hover:bg-[rgba(217,45,32,.1)]"
+            >
+              <X size={15} strokeWidth={2.5} />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onSupport}
+            className="flex h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] px-5 text-[14px] text-[var(--ink-2)] transition-colors hover:border-[var(--leaf-line)] hover:text-[var(--leaf)]"
+          >
+            <Heart size={14} strokeWidth={1.75} />I have the same problem here
+          </button>
+        )}
+        {supportFailed && (
+          <p className="text-center text-[12.5px] text-[var(--heat)]">
+            That did not reach the server. Try again in a moment.
+          </p>
+        )}
       </div>
     </>
   )

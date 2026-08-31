@@ -123,7 +123,7 @@ interface StatCardProps {
   tone: string
   foot: string
   i: number
-  tag: 'measured' | 'sample' | 'council'
+  tag: 'measured' | 'council'
 }
 
 function StatCard({ label, value, tone, foot, i, tag }: StatCardProps) {
@@ -136,12 +136,7 @@ function StatCard({ label, value, tone, foot, i, tag }: StatCardProps) {
       <div className="flex items-center justify-between gap-3">
         <p className="label">{label}</p>
         <span
-          className="rounded-full px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[.09em]"
-          style={
-            tag === 'sample'
-              ? { background: 'var(--sunk)', color: 'var(--ink-3)' }
-              : { background: 'var(--leaf-soft)', color: 'var(--leaf)' }
-          }
+          className="rounded-full bg-[var(--leaf-soft)] px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[.09em] text-[var(--leaf)]"
         >
           {tag}
         </span>

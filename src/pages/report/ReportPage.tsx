@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
 import { NavBar } from '@/components/layout/NavBar'
-import { REPORT_REASONS } from '@/data/report'
 import { fetchSpots, submitReport } from '@/utilities/api'
 import { suburbAt, suburbKey } from '@/utilities/suburbSearch'
 import { ReportSubmitted } from '@/pages/report/ReportSubmitted'
@@ -15,13 +14,11 @@ import type { LatLng, Spot } from '@/types'
 
 const STEPS = ['Choose the location', 'Describe the problem', 'Check and send']
 const DUPLICATE_RADIUS_M = 150
-const MIN_DESCRIPTION = 15
 
 export function ReportPage() {
   const [step, setStep] = useState(0)
   const [point, setPoint] = useState<LatLng | null>(null)
-  const [reason, setReason] = useState(REPORT_REASONS[0])
-  const [description, setDescription] = useState('')
+  const [reason, setReason] = useState('')
   const [reference, setReference] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -45,7 +42,7 @@ export function ReportPage() {
   }, [])
 
   const canContinue =
-    step === 0 ? !!point && !!nearest : step === 1 ? description.trim().length > MIN_DESCRIPTION : true
+    step === 0 ? !!point && !!nearest : step === 1 ? !!reason : true
 
   const submit = () => {
     if (!point) return
@@ -55,7 +52,6 @@ export function ReportPage() {
       lat: point.lat,
       lng: point.lng,
       reason,
-      description: description.trim(),
       suburbKey: nearest ? suburbKey(nearest.name) : '',
       createdAt: new Date().toISOString(),
     })
@@ -74,7 +70,7 @@ export function ReportPage() {
             setReference(null)
             setStep(0)
             setPoint(null)
-            setDescription('')
+            setReason('')
           }}
         />
         <Footer />
@@ -186,19 +182,13 @@ export function ReportPage() {
             />
           )}
           {step === 1 && (
-            <StepDescribe
-              reason={reason}
-              setReason={setReason}
-              description={description}
-              setDescription={setDescription}
-            />
+            <StepDescribe reason={reason} setReason={setReason} />
           )}
           {step === 2 && point && (
             <StepReview
               suburb={nearest?.name ?? ''}
               point={point}
               reason={reason}
-              description={description}
             />
           )}
 

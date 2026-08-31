@@ -19,10 +19,8 @@ export function lookupSuburb(input: string): SuburbLookup {
   if (!query) return { kind: 'empty' }
 
   if (/^\d{3,4}$/.test(query)) {
-    const matches = SUBURBS.filter((s) => s.postcode === query)
-    if (matches.length) {
-      return { kind: 'found', suburb: matches[0], siblings: matches.slice(1) }
-    }
+    const match = SUBURBS.find((s) => s.postcode === query)
+    if (match) return { kind: 'found', suburb: match }
     return isMelbournePostcode(query) ? { kind: 'unknown', query } : { kind: 'outside', query }
   }
 
@@ -32,17 +30,14 @@ export function lookupSuburb(input: string): SuburbLookup {
     SUBURBS.find((s) => s.name.toLowerCase().startsWith(needle)) ??
     SUBURBS.find((s) => s.name.toLowerCase().includes(needle))
 
-  if (suburb) {
-    const siblings = SUBURBS.filter((s) => s.postcode === suburb.postcode && s.name !== suburb.name)
-    return { kind: 'found', suburb, siblings }
-  }
+  if (suburb) return { kind: 'found', suburb }
 
   const council = COUNCILS.find(
     (c) => c.name.toLowerCase() === needle || c.name.toLowerCase().startsWith(needle),
   )
   if (council) {
     const first = SUBURBS.find((s) => s.council.id === council.id)
-    if (first) return { kind: 'found', suburb: first, siblings: [] }
+    if (first) return { kind: 'found', suburb: first }
   }
 
   return { kind: 'unknown', query }

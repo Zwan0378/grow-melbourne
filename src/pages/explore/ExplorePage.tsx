@@ -15,10 +15,10 @@ import {
   spotElement,
 } from '@/utilities/map'
 import { prefersReducedMotion } from '@/utilities/motion'
-import { fetchSpot, fetchSpots, LIVE_API, supportSpot } from '@/utilities/api'
+import { fetchSpots, LIVE_API, supportSpot, unsupportSpot } from '@/utilities/api'
 import { downloadPetition } from '@/utilities/petition'
 import { SpotDetailPanel } from '@/pages/explore/SpotDetailPanel'
-import type { Spot, SpotDetail } from '@/types'
+import type { Spot } from '@/types'
 
 const NAV_BOTTOM = 92
 const PANEL_EDGE = 404
@@ -51,8 +51,10 @@ export function ExplorePage() {
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<Sort>('score')
-  const [selected, setSelected] = useState<SpotDetail | null>(null)
+  const [selected, setSelected] = useState<Spot | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [supported, setSupported] = useState<Set<string>>(new Set())
+  const [supportFailed, setSupportFailed] = useState(false)
 
   useEffect(() => {
     fetchSpots()
@@ -119,9 +121,7 @@ export function ExplorePage() {
     const map = mapRef.current
     if (!map) return
 
-    fetchSpot(spot.id)
-      .then(setSelected)
-      .catch(() => setFailed(true))
+    setSelected(spot)
 
     if (!window.matchMedia('(min-width: 1024px)').matches) setPanelOpen(true)
 
@@ -161,13 +161,39 @@ export function ExplorePage() {
 
   const togglePanel = () => setPanelOpen((open) => !open)
 
+  const applySupports = (id: string, supports: number) => {
+    setSelected((current) => (current && current.id === id ? { ...current, supports } : current))
+    setSpots((current) => current.map((spot) => (spot.id === id ? { ...spot, supports } : spot)))
+  }
+
   const onSupport = async () => {
-    if (!selected) return
-    const result = await supportSpot(selected.id)
-    setSelected({ ...selected, supports: result.supports })
-    setSpots((current) =>
-      current.map((spot) => (spot.id === selected.id ? { ...spot, supports: result.supports } : spot)),
-    )
+    if (!selected || supported.has(selected.id)) return
+    const id = selected.id
+    try {
+      const result = await supportSpot(id)
+      setSupportFailed(false)
+      setSupported((current) => new Set(current).add(id))
+      applySupports(id, result.supports)
+    } catch {
+      setSupportFailed(true)
+    }
+  }
+
+  const onUnsupport = async () => {
+    if (!selected || !supported.has(selected.id)) return
+    const id = selected.id
+    try {
+      const result = await unsupportSpot(id)
+      setSupportFailed(false)
+      setSupported((current) => {
+        const next = new Set(current)
+        next.delete(id)
+        return next
+      })
+      applySupports(id, result.supports)
+    } catch {
+      setSupportFailed(true)
+    }
   }
 
   return (
@@ -205,8 +231,11 @@ export function ExplorePage() {
         {selected ? (
           <SpotDetailPanel
             spot={selected}
+            supported={supported.has(selected.id)}
+            supportFailed={supportFailed}
             onBack={() => setSelected(null)}
             onSupport={onSupport}
+            onUnsupport={onUnsupport}
             onDownload={() => downloadPetition(selected)}
           />
         ) : (

@@ -32,7 +32,7 @@ export function NextSteps({ suburb }: { suburb: Suburb }) {
             See where {suburb.name} needs trees most
           </h3>
           <p className="relative mt-3 max-w-[46ch] text-[15.5px] leading-relaxed text-[rgba(255,253,248,.78)]">
-            An interactive map of planting events and community requests, filtered by priority.
+            Every location residents have reported, scored against canopy, heat and disadvantage.
           </p>
           <span className="relative mt-7 inline-flex w-fit items-center gap-3 rounded-full border border-[rgba(255,253,248,.3)] bg-[rgba(255,253,248,.14)] px-6 py-3 text-[15px] font-medium text-[var(--on-leaf)] transition-colors group-hover:bg-[rgba(255,253,248,.24)]">
             Open the map

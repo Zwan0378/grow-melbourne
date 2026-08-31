@@ -429,10 +429,8 @@ const PARSED = SUBURB_ROWS.flatMap((row) => {
       treesNeeded: hasOwnFigure ? Number(treesRaw) : council.trees,
       perYear: hasOwnFigure ? Number(perYearRaw) : council.perYear,
       canopyLevel: (hasOwnFigure ? 'suburb' : 'council') as CanopyLevel,
-      population: abs?.population ?? null,
       populationDensity: abs?.densityPerKm2 ?? null,
       seifaIrsdDecile: abs?.irsdDecile ?? null,
-      seifaIrsdPercentile: abs?.irsdPercentile ?? null,
     },
   ]
 })

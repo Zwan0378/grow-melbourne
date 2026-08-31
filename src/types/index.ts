@@ -39,15 +39,13 @@ export interface Suburb extends LatLng {
   perYear: number
   rank: number
   summary: string
-  population: number | null
   populationDensity: number | null
   seifaIrsdDecile: number | null
-  seifaIrsdPercentile: number | null
 }
 
 export type SuburbLookup =
   | { kind: 'empty' }
-  | { kind: 'found'; suburb: Suburb; siblings: Suburb[] }
+  | { kind: 'found'; suburb: Suburb }
   | { kind: 'outside'; query: string }
   | { kind: 'unknown'; query: string }
 
@@ -87,15 +85,10 @@ export interface Spot {
   context: SpotContext
 }
 
-export interface SpotDetail extends Spot {
-  descriptions: { text: string; at: string }[]
-}
-
 export interface ReportDraft {
   lat: number
   lng: number
   reason: string
-  description: string
   suburbKey: string
   createdAt: string
 }

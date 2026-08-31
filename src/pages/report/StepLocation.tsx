@@ -81,6 +81,7 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
 
   const flyToSuburb = () => {
     const needle = jump.trim().toLowerCase()
+    if (!needle) return
     const match =
       SUBURBS.find((s) => s.name.toLowerCase() === needle) ??
       SUBURBS.find((s) => s.postcode === needle) ??

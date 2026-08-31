@@ -1,7 +1,7 @@
 import { DEMO_SPOTS } from '@/data/demoSpots'
 import { SUBURBS } from '@/data/suburbs'
 import { suburbKey } from '@/utilities/suburbSearch'
-import type { ReportDraft, Spot, SpotDetail } from '@/types'
+import type { ReportDraft, Spot } from '@/types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
@@ -36,10 +36,10 @@ async function get<T>(path: string): Promise<T> {
   return response.json() as Promise<T>
 }
 
-async function post<T>(path: string, body?: unknown): Promise<T> {
+async function send<T>(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const response = await fetch(`${BASE}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   })
   const payload = await response.json()
@@ -52,27 +52,26 @@ export async function fetchSpots(): Promise<Spot[]> {
   return get<Spot[]>('/api/spots')
 }
 
-export async function fetchSpot(id: string): Promise<SpotDetail> {
-  if (!LIVE_API) {
-    const spot = DEMO_SPOTS.find((entry) => entry.id === id)
-    if (!spot) throw new Error(`Unknown spot ${id}`)
-    return withRealContext(spot)
-  }
-  return get<SpotDetail>(`/api/spots/${id}`)
-}
-
 export async function submitReport(draft: ReportDraft): Promise<{ reference: string }> {
   if (!LIVE_API) {
     const digits = String(Math.abs(Math.round(draft.lat * 1e4)) % 1e4).padStart(4, '0')
     return { reference: `GM-${digits}` }
   }
-  return post<{ reference: string }>('/api/reports', draft)
+  return send<{ reference: string }>('POST', '/api/reports', draft)
 }
 
-export async function supportSpot(id: string): Promise<{ supports: number; alreadyCounted: boolean }> {
+export async function supportSpot(id: string): Promise<{ supports: number }> {
   if (!LIVE_API) {
     const spot = DEMO_SPOTS.find((entry) => entry.id === id)
-    return { supports: (spot?.supports ?? 0) + 1, alreadyCounted: false }
+    return { supports: (spot?.supports ?? 0) + 1 }
   }
-  return post<{ supports: number; alreadyCounted: boolean }>(`/api/spots/${id}/support`)
+  return send<{ supports: number }>('POST', `/api/spots/${id}/support`)
+}
+
+export async function unsupportSpot(id: string): Promise<{ supports: number }> {
+  if (!LIVE_API) {
+    const spot = DEMO_SPOTS.find((entry) => entry.id === id)
+    return { supports: spot?.supports ?? 0 }
+  }
+  return send<{ supports: number }>('DELETE', `/api/spots/${id}/support`)
 }
