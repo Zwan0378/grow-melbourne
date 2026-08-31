@@ -117,16 +117,20 @@ export function SpotDetailPanel({ spot, onBack, onSupport, onDownload }: SpotDet
           />
           <Row
             term="People per km²"
-            value={context.populationDensity === null ? 'pending' : `${context.populationDensity}`}
-            meta="ABS Census 2021, being wired up"
+            value={
+              context.populationDensity === null
+                ? 'no figure'
+                : context.populationDensity.toLocaleString()
+            }
+            meta="ABS Census 2021, usual resident population"
             muted={context.populationDensity === null}
           />
           <Row
             term="Disadvantage"
             value={
-              context.seifaIrsdDecile === null ? 'pending' : `decile ${context.seifaIrsdDecile}`
+              context.seifaIrsdDecile === null ? 'no figure' : `decile ${context.seifaIrsdDecile}`
             }
-            meta="ABS SEIFA 2021 IRSD, being wired up"
+            meta="ABS SEIFA 2021 IRSD, 1 = most disadvantaged"
             muted={context.seifaIrsdDecile === null}
           />
         </dl>

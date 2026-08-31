@@ -1,3 +1,4 @@
+import { ABS_ENRICHMENT } from '@/data/absEnrichment'
 import { COUNCILS, heatBand, METRO } from '@/data/councils'
 import type { CanopyLevel, Suburb } from '@/types'
 
@@ -413,6 +414,8 @@ const PARSED = SUBURB_ROWS.flatMap((row) => {
   const measured = Number(canopyRaw)
   const hasOwnFigure = measured >= 0
 
+  const abs = ABS_ENRICHMENT[name.toLowerCase().replace(/[^a-z0-9]+/g, '-')]
+
   return [
     {
       name,
@@ -426,6 +429,10 @@ const PARSED = SUBURB_ROWS.flatMap((row) => {
       treesNeeded: hasOwnFigure ? Number(treesRaw) : council.trees,
       perYear: hasOwnFigure ? Number(perYearRaw) : council.perYear,
       canopyLevel: (hasOwnFigure ? 'suburb' : 'council') as CanopyLevel,
+      population: abs?.population ?? null,
+      populationDensity: abs?.densityPerKm2 ?? null,
+      seifaIrsdDecile: abs?.irsdDecile ?? null,
+      seifaIrsdPercentile: abs?.irsdPercentile ?? null,
     },
   ]
 })

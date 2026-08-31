@@ -39,6 +39,10 @@ export interface Suburb extends LatLng {
   perYear: number
   rank: number
   summary: string
+  population: number | null
+  populationDensity: number | null
+  seifaIrsdDecile: number | null
+  seifaIrsdPercentile: number | null
 }
 
 export type SuburbLookup =

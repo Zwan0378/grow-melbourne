@@ -1,0 +1,499 @@
+suburbKey,name,postcode,council,population,area_sqkm,density_per_km2,irsd_score,irsd_decile,irsd_percentile
+abbotsford,Abbotsford,3067,yarra,9088,1.7405,5221,1077.1,9,89
+aberfeldie,Aberfeldie,3040,moonee-valley,3925,1.5515,2530,1083.1,10,92
+aintree,Aintree,3336,melton,7982,6.7302,1186,1053.6,8,75
+airport-west,Airport West,3042,moonee-valley,8173,3.6748,2224,1025.5,6,57
+albanvale,Albanvale,3021,brimbank,5641,1.8634,3027,842.7,1,4
+albert-park,Albert Park,3206,port-phillip,6044,2.8392,2129,1078.5,9,89
+albion,Albion,3020,brimbank,4334,2.5186,1721,907.0,1,10
+alphington,Alphington,3078,darebin,5702,2.8171,2024,1090.0,10,94
+altona,Altona,3018,hobsons-bay,11490,16.7353,687,1037.6,7,65
+altona-meadows,Altona Meadows,3028,hobsons-bay,18479,10.5419,1753,982.8,4,32
+altona-north,Altona North,3025,hobsons-bay,12962,14.0387,923,961.2,3,23
+ardeer,Ardeer,3022,brimbank,3170,2.1307,1488,896.5,1,9
+armadale,Armadale,3143,stonnington,9368,2.143,4371,1088.7,10,93
+arthurs-creek,Arthurs Creek,3099,nillumbik,478,39.1753,12,1096.7,10,96
+arthurs-seat,Arthurs Seat,3936,mornington-peninsula,414,8.8149,47,1136.5,10,100
+ascot-vale,Ascot Vale,3032,moonee-valley,15197,3.8385,3959,1015.1,6,51
+ashburton,Ashburton,3147,boroondara,7952,2.9228,2721,1081.6,10,91
+ashwood,Ashwood,3147,monash,7154,2.5453,2811,1020.2,6,54
+aspendale,Aspendale,3195,kingston,7285,3.029,2405,1082.1,10,91
+aspendale-gardens,Aspendale Gardens,3195,kingston,6427,3.2397,1984,1074.4,9,88
+attwood,Attwood,3049,hume,3309,5.0587,654,1058.3,8,78
+avondale-heights,Avondale Heights,3034,moonee-valley,12388,5.4087,2290,1008.1,5,46
+avonsleigh,Avonsleigh,3782,cardinia,844,7.562,112,1078.5,9,89
+badger-creek,Badger Creek,3777,yarra-ranges,1610,8.9749,179,998.3,5,41
+balaclava,Balaclava,3183,port-phillip,5392,0.7638,7059,1058.6,8,78
+balnarring,Balnarring,3926,mornington-peninsula,2371,27.4606,86,1097.0,10,96
+balwyn,Balwyn,3103,boroondara,13495,4.3843,3078,1059.1,8,79
+balwyn-north,Balwyn North,3104,boroondara,21302,9.0929,2343,1075.6,9,88
+bangholme,Bangholme,3175,greater-dandenong,749,23.5104,32,867.3,1,6
+baxter,Baxter,3911,mornington-peninsula,2166,9.9148,218,1002.1,5,43
+bayles,Bayles,3981,cardinia,445,23.7205,19,1039.6,7,66
+bayswater,Bayswater,3153,knox,12262,7.9259,1547,1002.5,5,43
+bayswater-north,Bayswater North,3153,maroondah,9014,6.572,1372,1015.7,6,51
+beaconsfield,Beaconsfield,3807,casey,7267,10.8132,672,1063.4,9,81
+beaconsfield-upper,Beaconsfield Upper,3808,cardinia,2997,28.4958,105,1103.8,10,97
+beaumaris,Beaumaris,3193,bayside,13947,5.1806,2692,1108.4,10,98
+belgrave,Belgrave,3160,yarra-ranges,3894,4.0767,955,1066.4,9,83
+belgrave-heights,Belgrave Heights,3160,yarra-ranges,1398,2.3555,594,1072.2,9,86
+belgrave-south,Belgrave South,3160,yarra-ranges,1670,12.6983,132,1081.9,10,91
+bellfield,Bellfield,3081,banyule,1996,181.6121,11,957.6,3,22
+bend-of-islands,Bend of Islands,3097,nillumbik,267,6.6152,40,1086.8,10,93
+bentleigh,Bentleigh,3204,glen-eira,17921,4.7137,3802,1073.1,9,87
+bentleigh-east,Bentleigh East,3165,glen-eira,30159,9.0148,3345,1071.2,9,86
+berwick,Berwick,3806,casey,50298,33.1956,1515,1055.2,8,76
+beveridge,Beveridge,3753,whittlesea,4642,111.7189,42,1041.1,7,67
+bittern,Bittern,3918,mornington-peninsula,4276,17.216,248,1038.4,7,65
+black-rock,Black Rock,3193,bayside,6389,3.1853,2006,1106.4,10,98
+blackburn,Blackburn,3130,whitehorse,14478,5.899,2454,1076.5,9,88
+blackburn-north,Blackburn North,3130,whitehorse,7627,2.7086,2816,1054.7,8,76
+blackburn-south,Blackburn South,3130,whitehorse,10939,3.5966,3041,1054.3,8,76
+blairgowrie,Blairgowrie,3942,mornington-peninsula,2786,6.2857,443,1075.3,9,88
+blind-bight,Blind Bight,3980,casey,1290,6.0367,214,1022.3,6,55
+bonbeach,Bonbeach,3196,kingston,6855,2.7983,2450,1049.7,8,72
+boneo,Boneo,3939,mornington-peninsula,314,34.2061,9,1046.2,7,70
+bonnie-brook,Bonnie Brook,3335,melton,333,21.3096,16,1005.5,5,45
+boronia,Boronia,3155,knox,23607,11.1791,2112,1015.3,6,51
+botanic-ridge,Botanic Ridge,3977,casey,6739,6.1629,1093,1086.4,10,93
+box-hill,Box Hill,3128,whitehorse,14353,3.522,4075,958.9,3,22
+box-hill-north,Box Hill North,3129,whitehorse,12337,3.9668,3110,1021.9,6,55
+box-hill-south,Box Hill South,3128,whitehorse,8491,3.4903,2433,1045.4,7,70
+braeside,Braeside,3195,kingston,25,8.5385,3,,,
+braybrook,Braybrook,3019,maribyrnong,9682,4.3246,2239,867.1,1,6
+briar-hill,Briar Hill,3088,banyule,3220,1.3392,2404,1066.8,9,83
+brighton,Brighton,3186,bayside,23252,8.3701,2778,1100.6,10,97
+brighton-east,Brighton East,3187,bayside,16757,5.6665,2957,1083.8,10,92
+broadmeadows,Broadmeadows,3047,hume,12524,8.1306,1540,773.6,1,2
+brookfield,Brookfield,3338,melton,10782,10.982,982,950.5,2,20
+brooklyn,Brooklyn,3012,brimbank,1979,5.4753,361,1012.4,5,49
+brunswick,Brunswick,3056,merri-bek,24896,4.9787,5001,1060.7,8,80
+brunswick-east,Brunswick East,3057,merri-bek,13279,2.2624,5869,1075.5,9,88
+brunswick-west,Brunswick West,3055,merri-bek,14746,3.2174,4583,1047.8,8,71
+bulleen,Bulleen,3105,manningham,11219,6.5475,1713,1047.3,8,71
+bundoora,Bundoora,3083,banyule,28068,17.2313,1629,1012.5,5,49
+bunyip,Bunyip,3815,cardinia,3131,24.2372,129,1051.0,8,73
+burnley,Burnley,3121,yarra,794,1.1018,721,1099.6,10,96
+burnside,Burnside,3023,melton,5800,2.552,2273,982.0,4,32
+burnside-heights,Burnside Heights,3023,melton,6377,1.9954,3196,1006.3,5,45
+burwood,Burwood,3125,whitehorse,15147,6.0826,2490,1022.1,6,55
+burwood-east,Burwood East,3151,monash,10675,4.2629,2504,1030.8,6,60
+cairnlea,Cairnlea,3023,brimbank,10038,4.4061,2278,951.3,2,20
+calder-park,Calder Park,3037,brimbank,0,2.6914,0,,,
+caldermeade,Caldermeade,3984,cardinia,181,41.567,4,1059.7,8,79
+camberwell,Camberwell,3124,boroondara,21965,7.589,2894,1096.7,10,96
+campbellfield,Campbellfield,3061,hume,4977,12.247,406,809.2,1,3
+cannons-creek,Cannons Creek,3977,casey,650,19.9733,33,1004.7,5,44
+canterbury,Canterbury,3126,boroondara,7800,3.1448,2480,1102.3,10,97
+cape-schanck,Cape Schanck,3939,mornington-peninsula,569,31.2693,18,1078.9,9,90
+capel-sound,Capel Sound,3940,mornington-peninsula,5246,4.6396,1131,941.8,2,17
+cardinia,Cardinia,3978,cardinia,342,27.0153,13,1024.9,6,57
+carlton,Carlton,3053,melbourne,16055,1.7728,9056,964.4,3,24
+carlton-north,Carlton North,3054,yarra,6177,1.8709,3302,1096.8,10,96
+carnegie,Carnegie,3163,glen-eira,17909,3.6873,4857,1062.7,9,81
+caroline-springs,Caroline Springs,3023,melton,24488,8.3353,2938,1016.3,6,51
+carrum,Carrum,3197,kingston,4239,1.5553,2726,1028.0,6,58
+carrum-downs,Carrum Downs,3201,frankston,21976,20.308,1082,985.8,4,34
+catani,Catani,3981,cardinia,297,34.1766,9,1019.1,6,53
+caulfield,Caulfield,3162,glen-eira,5748,1.4701,3910,1074.4,9,88
+caulfield-east,Caulfield East,3145,glen-eira,1293,1.2587,1027,1050.3,8,73
+caulfield-north,Caulfield North,3161,glen-eira,16903,4.2015,4023,1091.0,10,94
+caulfield-south,Caulfield South,3162,glen-eira,12328,3.2725,3767,1091.2,10,94
+chadstone,Chadstone,3148,monash,9552,3.1201,3061,1029.8,6,60
+chelsea,Chelsea,3196,kingston,8347,2.6247,3180,1037.8,7,65
+chelsea-heights,Chelsea Heights,3196,kingston,5393,3.1958,1688,1047.7,8,71
+cheltenham,Cheltenham,3192,kingston,23992,10.5172,2281,1052.2,8,74
+chirnside-park,Chirnside Park,3116,yarra-ranges,11779,22.2024,531,1059.6,8,79
+christmas-hills,Christmas Hills,3775,nillumbik,365,49.7721,7,1095.7,10,96
+chum-creek,Chum Creek,3777,yarra-ranges,981,22.4874,44,1023.1,6,55
+clarinda,Clarinda,3169,kingston,7441,3.5092,2120,973.7,3,28
+clayton,Clayton,3168,monash,18988,7.821,2428,974.1,3,29
+clayton-south,Clayton South,3169,kingston,13381,7.938,1686,954.0,3,21
+clematis,Clematis,3782,cardinia,352,1.8241,193,1060.7,8,80
+clifton-hill,Clifton Hill,3068,yarra,6606,1.7387,3799,1093.2,10,95
+clyde,Clyde,3978,casey,11177,40.2108,278,1048.6,8,72
+clyde-north,Clyde North,3978,casey,31681,29.284,1082,1045.9,7,70
+cobblebank,Cobblebank,3338,melton,3601,7.5459,477,972.4,3,28
+coburg,Coburg,3058,merri-bek,26574,6.918,3841,1034.5,7,62
+coburg-north,Coburg North,3058,merri-bek,8327,4.7842,1741,1017.2,6,52
+cockatoo,Cockatoo,3781,cardinia,4408,28.2172,156,1039.8,7,66
+coldstream,Coldstream,3770,yarra-ranges,2199,55.6135,40,1047.7,8,71
+collingwood,Collingwood,3066,yarra,9179,1.2669,7245,961.9,3,23
+coolaroo,Coolaroo,3048,hume,3193,3.1355,1018,784.2,1,3
+cora-lynn,Cora Lynn,3814,cardinia,220,23.1707,9,1045.0,7,69
+cottles-bridge,Cottles Bridge,3099,nillumbik,609,18.4576,33,1086.7,10,93
+craigieburn,Craigieburn,3064,hume,65178,35.4498,1839,948.4,2,19
+cranbourne,Cranbourne,3977,casey,21281,16.5124,1289,920.3,2,12
+cranbourne-east,Cranbourne East,3977,casey,24679,13.2613,1861,999.2,5,42
+cranbourne-north,Cranbourne North,3977,casey,24683,10.2394,2411,980.7,4,32
+cranbourne-south,Cranbourne South,3977,casey,3241,19.9974,162,1058.6,8,78
+cranbourne-west,Cranbourne West,3977,casey,19969,11.4113,1750,982.3,4,32
+cremorne,Cremorne,3121,yarra,2158,0.6799,3174,1123.2,10,100
+crib-point,Crib Point,3919,mornington-peninsula,3343,6.5625,509,992.6,4,38
+croydon,Croydon,3136,maroondah,28608,14.1004,2029,1017.3,6,52
+croydon-hills,Croydon Hills,3136,maroondah,4839,2.3366,2071,1092.2,10,95
+croydon-north,Croydon North,3136,maroondah,8092,4.0074,2019,1070.5,9,86
+croydon-south,Croydon South,3136,maroondah,4759,2.564,1856,1038.4,7,65
+dallas,Dallas,3047,hume,6762,2.4252,2788,775.5,1,3
+dalmore,Dalmore,3981,cardinia,142,17.6708,8,1008.9,5,47
+dandenong,Dandenong,3175,greater-dandenong,30127,11.3813,2647,824.1,1,4
+dandenong-north,Dandenong North,3175,greater-dandenong,22550,9.4667,2382,926.3,2,14
+dandenong-south,Dandenong South,3175,greater-dandenong,125,29.4731,4,878.3,1,7
+deanside,Deanside,3336,melton,654,10.2052,64,1031.5,7,61
+deepdene,Deepdene,3103,boroondara,2101,0.8751,2401,1088.5,10,93
+deer-park,Deer Park,3023,brimbank,18145,8.5759,2116,898.7,1,9
+delahey,Delahey,3037,brimbank,8077,3.5055,2304,899.2,1,9
+derrimut,Derrimut,3026,brimbank,8651,12.8059,676,986.9,4,35
+devon-meadows,Devon Meadows,3977,casey,1551,23.6176,66,1021.7,6,55
+dewhurst,Dewhurst,3809,cardinia,151,6.7851,22,1103.8,10,97
+diamond-creek,Diamond Creek,3089,nillumbik,12503,17.836,701,1085.4,10,92
+diggers-rest,Diggers Rest,3427,hume,5669,67.7506,84,1032.9,7,61
+dingley-village,Dingley Village,3172,kingston,10495,8.1598,1286,1066.4,9,83
+dixons-creek,Dixons Creek,3775,yarra-ranges,344,44.9913,8,1068.6,9,85
+docklands,Docklands,3008,melbourne,15495,3.148,4922,1043.5,7,68
+doncaster,Doncaster,3108,manningham,25020,8.7979,2844,1027.3,6,58
+doncaster-east,Doncaster East,3109,manningham,30926,11.1081,2784,1044.7,7,69
+donnybrook,Donnybrook,3064,whittlesea,2100,28.1435,75,1066.1,9,83
+donvale,Donvale,3111,manningham,12644,11.691,1082,1068.6,9,85
+doreen,Doreen,3754,whittlesea,27122,32.2357,841,1048.9,8,72
+doveton,Doveton,3177,casey,9603,4.0735,2357,826.4,1,4
+dromana,Dromana,3936,mornington-peninsula,6626,30.2954,219,1008.2,5,47
+eaglemont,Eaglemont,3084,banyule,3960,2.2074,1794,1115.5,10,99
+east-melbourne,East Melbourne,3002,melbourne,4896,1.8557,2638,1107.4,10,98
+eden-park,Eden Park,3757,whittlesea,1194,24.458,49,1061.3,8,80
+edithvale,Edithvale,3196,kingston,6276,2.0645,3040,1063.4,9,81
+elsternwick,Elsternwick,3185,glen-eira,10887,2.6028,4183,1087.6,10,93
+eltham,Eltham,3095,banyule,18847,16.587,1136,1093.8,10,95
+eltham-north,Eltham North,3095,banyule,6830,4.0177,1700,1111.4,10,99
+elwood,Elwood,3184,port-phillip,15153,2.5953,5839,1082.7,10,91
+emerald,Emerald,3782,cardinia,5890,50.4235,117,1065.3,9,83
+endeavour-hills,Endeavour Hills,3802,casey,24455,15.4228,1586,993.0,4,38
+epping,Epping,3076,whittlesea,33489,35.2737,949,963.7,3,24
+essendon,Essendon,3040,moonee-valley,21240,6.159,3449,1074.5,9,88
+essendon-fields,Essendon Fields,3041,moonee-valley,13,3.3549,4,,,
+essendon-north,Essendon North,3041,moonee-valley,3071,0.7324,4193,1040.9,7,67
+essendon-west,Essendon West,3040,moonee-valley,1559,1.0259,1520,1079.7,9,90
+eumemmerring,Eumemmerring,3177,casey,2285,1.12,2040,856.0,1,5
+exford,Exford,3338,melton,133,10.6428,12,1032.7,7,61
+eynesbury,Eynesbury,3338,melton,2838,60.9402,47,1092.9,10,95
+fairfield,Fairfield,3078,darebin,6535,3.5384,1847,1066.0,9,83
+fawkner,Fawkner,3060,merri-bek,14274,5.2301,2729,934.0,2,15
+ferntree-gully,Ferntree Gully,3156,knox,27398,14.001,1957,1028.4,6,59
+ferny-creek,Ferny Creek,3786,yarra-ranges,1524,4.5146,338,1090.9,10,94
+fieldstone,Fieldstone,3024,melton,,,,,,
+fitzroy,Fitzroy,3065,yarra,10431,1.4071,7413,978.8,4,31
+fitzroy-north,Fitzroy North,3068,yarra,12781,2.4759,5162,1066.3,9,83
+flemington,Flemington,3031,moonee-valley,7025,2.8693,2448,895.6,1,9
+flinders,Flinders,3929,mornington-peninsula,1130,55.132,20,1106.3,10,98
+footscray,Footscray,3011,maribyrnong,17131,5.0499,3392,986.6,4,34
+forest-hill,Forest Hill,3131,whitehorse,10780,4.0702,2649,1021.5,6,55
+frankston,Frankston,3199,frankston,37331,19.779,1887,967.0,3,25
+frankston-north,Frankston North,3200,frankston,5711,5.1183,1116,845.1,1,4
+frankston-south,Frankston South,3199,frankston,18801,14.5603,1291,1069.5,9,85
+fraser-rise,Fraser Rise,3336,melton,9097,21.2422,428,1050.0,8,72
+gardenvale,Gardenvale,3185,glen-eira,1019,0.2588,3937,1061.2,8,80
+garfield,Garfield,3814,cardinia,2114,26.4185,80,1032.6,7,61
+gembrook,Gembrook,3783,cardinia,2559,202.3353,13,1047.0,8,71
+gladstone-park,Gladstone Park,3043,hume,8213,3.864,2126,965.7,3,25
+glen-huntly,Glen Huntly,3163,glen-eira,4905,0.8937,5488,1056.2,8,77
+glen-iris,Glen Iris,3146,boroondara,26131,8.2313,3175,1107.3,10,98
+glen-waverley,Glen Waverley,3150,monash,42642,16.8403,2532,1047.0,8,71
+glenroy,Glenroy,3046,merri-bek,23792,9.2235,2579,964.4,3,24
+gowanbrae,Gowanbrae,3043,merri-bek,2971,1.0475,2836,1073.7,9,87
+grangefields,Grangefields,3335,melton,132,6.4564,20,943.6,2,18
+greensborough,Greensborough,3088,banyule,21070,10.2538,2055,1068.9,9,85
+greenvale,Greenvale,3059,hume,21274,30.5625,696,1032.8,7,61
+gruyere,Gruyere,3770,yarra-ranges,966,54.7625,18,1091.9,10,95
+hadfield,Hadfield,3046,merri-bek,6269,3.0432,2060,970.7,3,27
+hallam,Hallam,3803,casey,11355,8.1245,1398,917.8,2,12
+hampton,Hampton,3188,bayside,13518,4.2443,3185,1089.2,10,94
+hampton-east,Hampton East,3188,bayside,5069,1.4548,3484,1029.3,6,59
+hampton-park,Hampton Park,3976,casey,26082,13.3423,1955,904.3,1,10
+harkaway,Harkaway,3806,casey,1011,12.5721,80,1089.7,10,94
+harkness,Harkness,3337,melton,12463,16.7076,746,952.1,2,20
+hastings,Hastings,3915,mornington-peninsula,10369,25.9062,400,938.8,2,17
+hawthorn,Hawthorn,3122,boroondara,22322,5.8773,3798,1087.4,10,93
+hawthorn-east,Hawthorn East,3123,boroondara,14834,3.4843,4257,1091.5,10,94
+healesville,Healesville,3777,yarra-ranges,7589,141.7267,54,1012.0,5,49
+heath-hill,Heath Hill,3981,cardinia,189,27.677,7,1041.2,7,67
+heatherton,Heatherton,3202,kingston,2826,7.1165,397,1050.3,8,73
+heathmont,Heathmont,3135,maroondah,9933,4.4617,2226,1071.7,9,86
+heidelberg,Heidelberg,3084,banyule,7360,2.934,2509,1068.5,9,85
+heidelberg-heights,Heidelberg Heights,3081,banyule,6758,2.0869,3238,1012.1,5,49
+heidelberg-west,Heidelberg West,3081,banyule,5252,3.2131,1635,881.6,1,7
+highett,Highett,3190,bayside,12016,3.694,3253,1061.1,8,80
+hillside,Hillside,3037,melton,17331,8.2049,2112,1031.8,7,61
+hoddles-creek,Hoddles Creek,3139,yarra-ranges,676,44.0328,15,1058.6,8,78
+hoppers-crossing,Hoppers Crossing,3029,wyndham,37216,17.925,2076,956.9,3,22
+hughesdale,Hughesdale,3166,monash,7563,2.0095,3764,1050.9,8,73
+humevale,Humevale,3757,whittlesea,352,35.9892,10,1092.6,10,95
+huntingdale,Huntingdale,3166,monash,1949,0.7978,2443,1052.9,8,75
+hurstbridge,Hurstbridge,3099,nillumbik,3554,14.8421,239,1068.1,9,84
+iona,Iona,3815,cardinia,240,24.557,10,1030.8,6,60
+ivanhoe,Ivanhoe,3079,banyule,13374,5.5397,2414,1084.4,10,92
+ivanhoe-east,Ivanhoe East,3079,banyule,3762,2.0994,1792,1119.0,10,100
+jacana,Jacana,3047,hume,2187,1.0995,1989,886.5,1,8
+junction-village,Junction Village,3977,casey,1051,1.1874,885,918.0,2,12
+kalkallo,Kalkallo,3064,hume,5548,7.0219,790,1024.4,6,56
+kallista,Kallista,3791,yarra-ranges,1418,12.0532,118,1082.2,10,91
+kalorama,Kalorama,3766,yarra-ranges,1277,8.4659,151,1090.9,10,94
+kangaroo-ground,Kangaroo Ground,3097,nillumbik,1208,31.4189,38,1108.3,10,98
+kealba,Kealba,3021,brimbank,3226,2.3195,1391,962.4,3,24
+keilor,Keilor,3036,hume,5906,10.7166,551,1075.9,9,88
+keilor-downs,Keilor Downs,3038,brimbank,9857,5.0156,1965,965.9,3,25
+keilor-east,Keilor East,3033,moonee-valley,15078,9.1561,1647,1036.2,7,64
+keilor-lodge,Keilor Lodge,3038,brimbank,1668,0.8598,1940,1059.2,8,79
+keilor-north,Keilor North,3036,brimbank,67,7.4365,9,1127.1,10,100
+keilor-park,Keilor Park,3042,brimbank,2684,3.3503,801,1000.4,5,42
+kensington,Kensington,3031,melbourne,10745,2.1373,5027,1043.9,7,69
+kew,Kew,3101,boroondara,24499,10.4848,2337,1089.9,10,94
+kew-east,Kew East,3102,boroondara,6620,4.0647,1629,1087.4,10,93
+keysborough,Keysborough,3173,greater-dandenong,30018,21.7137,1382,976.8,3,30
+kilsyth,Kilsyth,3137,maroondah,11699,9.3301,1254,1010.5,5,48
+kilsyth-south,Kilsyth South,3137,maroondah,2862,3.3531,854,1069.6,9,85
+kinglake,Kinglake,3763,nillumbik,1662,115.1449,14,1024.6,6,56
+kinglake-west,Kinglake West,3757,nillumbik,1305,65.3005,20,1054.7,8,76
+kings-park,Kings Park,3021,brimbank,8203,2.5284,3244,815.8,1,3
+kingsbury,Kingsbury,3083,darebin,3460,1.2749,2714,957.9,3,22
+kingsville,Kingsville,3012,maribyrnong,3920,0.7251,5406,1055.8,8,77
+knoxfield,Knoxfield,3180,knox,7645,5.6689,1349,1044.8,7,69
+koo-wee-rup,Koo Wee Rup,3981,cardinia,4047,58.9788,69,993.0,4,38
+kooyong,Kooyong,3144,stonnington,842,0.5061,1664,1117.4,10,99
+kurunjang,Kurunjang,3337,melton,10711,10.3643,1033,941.2,2,17
+lalor,Lalor,3075,whittlesea,23219,7.7247,3006,904.5,1,10
+lang-lang,Lang Lang,3984,cardinia,2556,94.7197,27,1015.6,6,51
+langwarrin,Langwarrin,3910,frankston,23588,28.8446,818,1037.5,7,65
+langwarrin-south,Langwarrin South,3911,frankston,1346,8.7753,153,1090.0,10,94
+launching-place,Launching Place,3139,yarra-ranges,2495,36.1174,69,1030.9,7,61
+laverton,Laverton,3028,wyndham,4760,3.7597,1266,905.3,1,10
+laverton-north,Laverton North,3026,wyndham,119,15.4613,8,354.1,1,1
+lilydale,Lilydale,3140,yarra-ranges,17348,29.1737,595,1033.0,7,61
+little-river,Little River,3211,wyndham,1353,181.1975,7,1008.4,5,47
+longwarry,Longwarry,3816,cardinia,2436,49.0684,50,960.8,3,23
+lower-plenty,Lower Plenty,3093,banyule,3962,6.8224,581,1086.8,10,93
+lynbrook,Lynbrook,3975,casey,9121,4.0695,2241,991.5,4,37
+lyndhurst,Lyndhurst,3975,casey,8926,9.3136,958,1050.3,8,73
+lysterfield,Lysterfield,3156,knox,6681,31.5842,212,1097.2,10,96
+lysterfield-south,Lysterfield South,3156,casey,994,4.5726,217,1108.3,10,98
+macclesfield,Macclesfield,3782,yarra-ranges,878,28.8896,30,1075.9,9,88
+macleod,Macleod,3085,banyule,9892,4.5714,2164,1063.6,9,81
+maidstone,Maidstone,3012,maribyrnong,9389,3.1597,2971,984.9,4,33
+main-ridge,Main Ridge,3928,mornington-peninsula,453,28.7388,16,1095.9,10,96
+malvern,Malvern,3144,stonnington,9929,2.9267,3393,1101.8,10,97
+malvern-east,Malvern East,3145,stonnington,22296,7.7221,2887,1088.0,10,93
+mambourin,Mambourin,3024,wyndham,315,35.5756,9,1050.9,8,73
+manor-lakes,Manor Lakes,3024,wyndham,12675,16.0265,791,1034.8,7,63
+maribyrnong,Maribyrnong,3032,maribyrnong,12573,5.4934,2289,1044.9,7,69
+maryknoll,Maryknoll,3812,cardinia,646,3.366,192,1089.9,10,94
+mccrae,McCrae,3938,mornington-peninsula,3311,4.2898,772,1047.6,8,71
+mckinnon,McKinnon,3204,glen-eira,6878,1.5778,4359,1070.8,9,86
+meadow-heights,Meadow Heights,3048,hume,14890,4.6252,3219,799.9,1,3
+melbourne,Melbourne,3000,melbourne,54941,6.5866,8341,1000.1,5,42
+melbourne-airport,Melbourne Airport,3045,hume,64,27.0408,2,1064.1,9,82
+melton,Melton,3337,melton,7953,20.3731,390,850.9,1,5
+melton-south,Melton South,3338,melton,11362,5.1379,2211,852.1,1,5
+melton-west,Melton West,3337,melton,8784,9.4848,926,923.8,2,13
+mentone,Mentone,3194,kingston,13197,4.528,2915,1060.7,8,80
+menzies-creek,Menzies Creek,3159,cardinia,966,7.4682,129,1088.7,10,93
+mernda,Mernda,3754,whittlesea,23369,23.8229,981,1026.7,6,58
+merricks,Merricks,3916,mornington-peninsula,184,11.9334,15,1108.1,10,98
+mickleham,Mickleham,3064,hume,17452,54.722,319,993.6,4,39
+middle-park,Middle Park,3206,port-phillip,4000,0.8475,4720,1097.2,10,96
+mill-park,Mill Park,3082,whittlesea,28712,13.066,2197,1001.9,5,43
+millgrove,Millgrove,3799,yarra-ranges,1666,9.3643,178,928.5,2,14
+mitcham,Mitcham,3132,whitehorse,16795,6.6271,2534,1062.4,9,81
+modella,Modella,3816,cardinia,169,28.7238,6,1037.5,7,65
+monbulk,Monbulk,3793,yarra-ranges,3651,19.8847,184,1041.4,7,67
+mont-albert,Mont Albert,3127,whitehorse,4948,1.7017,2908,1087.6,10,93
+mont-albert-north,Mont Albert North,3129,whitehorse,5609,2.1643,2592,1082.5,10,91
+montmorency,Montmorency,3094,banyule,9250,3.8318,2414,1081.3,10,91
+montrose,Montrose,3765,yarra-ranges,6900,11.0304,626,1068.1,9,84
+moonee-ponds,Moonee Ponds,3039,moonee-valley,16224,4.3551,3725,1067.2,9,84
+moorabbin,Moorabbin,3189,kingston,6287,4.5832,1372,1046.6,7,70
+moorooduc,Moorooduc,3933,mornington-peninsula,1004,42.8797,23,1079.1,9,90
+mooroolbark,Mooroolbark,3138,yarra-ranges,23059,12.5016,1844,1030.7,6,60
+mordialloc,Mordialloc,3195,kingston,8886,4.4068,2016,1059.2,8,79
+mornington,Mornington,3931,mornington-peninsula,25759,21.0928,1221,1029.2,6,59
+mount-burnett,Mount Burnett,3781,cardinia,180,10.2179,18,1070.5,9,86
+mount-cottrell,Mount Cottrell,3024,wyndham,496,66.2043,7,933.4,2,15
+mount-dandenong,Mount Dandenong,3767,yarra-ranges,1271,7.9363,160,1072.7,9,87
+mount-eliza,Mount Eliza,3930,mornington-peninsula,18734,23.2077,807,1103.6,10,97
+mount-evelyn,Mount Evelyn,3796,yarra-ranges,9799,16.9894,577,1051.0,8,73
+mount-martha,Mount Martha,3934,mornington-peninsula,19846,30.2094,657,1078.7,9,89
+mount-waverley,Mount Waverley,3149,monash,35340,15.1846,2327,1066.4,9,83
+mulgrave,Mulgrave,3170,monash,19889,10.7328,1853,1037.5,7,65
+murrumbeena,Murrumbeena,3163,glen-eira,9996,2.632,3798,1075.0,9,88
+nangana,Nangana,3781,cardinia,54,3.9326,14,1064.4,9,82
+nar-nar-goon,Nar Nar Goon,3812,cardinia,1023,52.0091,20,1003.7,5,44
+narre-warren,Narre Warren,3805,casey,27689,14.5354,1905,978.2,3,30
+narre-warren-east,Narre Warren East,3804,casey,434,9.4321,46,1080.5,9,90
+narre-warren-north,Narre Warren North,3804,casey,8033,22.0218,365,1064.9,9,82
+narre-warren-south,Narre Warren South,3805,casey,30909,13.234,2336,997.2,5,41
+newport,Newport,3015,hobsons-bay,13658,5.006,2728,1076.9,9,88
+niddrie,Niddrie,3042,moonee-valley,5901,1.7768,3321,1063.9,9,82
+noble-park,Noble Park,3174,greater-dandenong,32257,8.553,3771,873.2,1,6
+noble-park-north,Noble Park North,3174,greater-dandenong,7436,3.7497,1983,936.4,2,16
+north-melbourne,North Melbourne,3051,melbourne,14953,2.3554,6348,977.1,3,30
+north-warrandyte,North Warrandyte,3113,nillumbik,3027,8.7661,345,1107.7,10,98
+northcote,Northcote,3070,darebin,25276,6.0094,4206,1070.8,9,86
+notting-hill,Notting Hill,3168,monash,2895,1.5902,1821,1037.4,7,64
+nunawading,Nunawading,3131,whitehorse,12413,5.0785,2444,1041.3,7,67
+nutfield,Nutfield,3099,nillumbik,158,7.0385,22,1040.9,7,67
+oak-park,Oak Park,3046,merri-bek,6714,2.0317,3305,1063.4,9,81
+oakleigh,Oakleigh,3166,monash,8442,3.4766,2428,1036.9,7,64
+oakleigh-east,Oakleigh East,3166,monash,6804,2.0578,3306,1035.8,7,63
+oakleigh-south,Oakleigh South,3167,monash,9851,6.6515,1481,1029.5,6,60
+officer,Officer,3809,cardinia,18503,28.0504,660,1055.5,8,76
+olinda,Olinda,3788,yarra-ranges,1773,17.7524,100,1063.9,9,82
+ormond,Ormond,3204,glen-eira,8328,2.0714,4020,1070.9,9,86
+pakenham,Pakenham,3810,cardinia,54118,85.8497,630,983.2,4,33
+pakenham-south,Pakenham South,3810,cardinia,229,20.8311,11,999.7,5,42
+pakenham-upper,Pakenham Upper,3810,cardinia,1196,32.0173,37,1091.0,10,94
+panton-hill,Panton Hill,3759,nillumbik,1063,21.0901,50,1098.8,10,96
+park-orchards,Park Orchards,3114,manningham,3835,9.4751,405,1117.1,10,99
+parkdale,Parkdale,3195,kingston,12308,3.5679,3450,1081.4,10,91
+parkville,Parkville,3052,melbourne,7074,3.9981,1769,1054.9,8,76
+pascoe-vale,Pascoe Vale,3044,merri-bek,18171,4.981,3648,1042.6,7,68
+pascoe-vale-south,Pascoe Vale South,3044,merri-bek,10534,3.0421,3463,1069.0,9,85
+patterson-lakes,Patterson Lakes,3197,kingston,7793,4.2689,1826,1051.1,8,73
+pearcedale,Pearcedale,3912,casey,3867,33.677,115,1051.2,8,73
+plenty,Plenty,3090,nillumbik,2575,10.9752,235,1121.3,10,100
+plumpton,Plumpton,3335,melton,79,13.4184,6,966.5,3,25
+point-cook,Point Cook,3030,wyndham,66781,38.336,1742,1055.7,8,76
+port-melbourne,Port Melbourne,3207,port-phillip,17633,9.6687,1824,1054.3,8,76
+portsea,Portsea,3944,mornington-peninsula,787,11.3277,69,1118.0,10,99
+prahran,Prahran,3181,stonnington,12203,1.8613,6556,1080.5,9,90
+preston,Preston,3072,darebin,33790,11.4069,2962,1014.0,5,50
+princes-hill,Princes Hill,3054,yarra,2005,0.4333,4627,1056.4,8,77
+ravenhall,Ravenhall,3023,melton,2295,13.6509,168,,,
+red-hill,Red Hill,3937,mornington-peninsula,1009,23.5906,43,1069.0,9,85
+red-hill-south,Red Hill South,3937,mornington-peninsula,708,15.1011,47,1099.4,10,96
+research,Research,3095,nillumbik,2695,9.6096,280,1105.2,10,98
+reservoir,Reservoir,3073,darebin,51096,19.0274,2685,976.6,3,30
+richmond,Richmond,3121,yarra,28587,4.4307,6452,1042.1,7,68
+ringwood,Ringwood,3134,maroondah,19144,10.1206,1892,1014.5,5,50
+ringwood-east,Ringwood East,3135,maroondah,10764,4.7052,2288,1028.4,6,59
+ringwood-north,Ringwood North,3134,maroondah,9964,5.2294,1905,1085.3,10,92
+ripponlea,Ripponlea,3185,port-phillip,1532,0.2858,5360,1066.3,9,83
+rockbank,Rockbank,3335,melton,2583,4.3441,595,991.6,4,37
+rosanna,Rosanna,3084,banyule,8616,3.3736,2554,1080.3,9,90
+rosebud,Rosebud,3939,mornington-peninsula,14381,14.8663,967,982.4,4,32
+rowville,Rowville,3178,knox,33571,21.7653,1542,1066.4,9,83
+roxburgh-park,Roxburgh Park,3064,hume,24129,6.8798,3507,870.0,1,6
+rye,Rye,3941,mornington-peninsula,9438,17.824,530,1023.7,6,56
+rythdale,Rythdale,3810,cardinia,33,4.0183,8,999.7,5,42
+safety-beach,Safety Beach,3936,mornington-peninsula,6328,5.9472,1064,1037.2,7,64
+sandhurst,Sandhurst,3977,frankston,5211,3.1737,1642,1096.2,10,96
+sandringham,Sandringham,3191,bayside,10926,3.7129,2943,1088.3,10,93
+sassafras,Sassafras,3787,yarra-ranges,970,4.0305,241,1071.7,9,86
+scoresby,Scoresby,3179,knox,6066,8.6902,698,1038.6,7,65
+seabrook,Seabrook,3028,hobsons-bay,4952,1.6199,3057,1024.0,6,56
+seaford,Seaford,3198,frankston,17215,12.3974,1389,997.2,5,41
+seaholme,Seaholme,3018,hobsons-bay,2067,0.9473,2182,1055.7,8,76
+seddon,Seddon,3011,maribyrnong,5143,0.9165,5612,1061.9,8,80
+selby,Selby,3159,yarra-ranges,1626,6.5584,248,1065.7,9,83
+seville,Seville,3139,yarra-ranges,2559,21.3766,120,1065.5,9,83
+sherbrooke,Sherbrooke,3789,yarra-ranges,294,6.6593,44,1079.1,9,90
+shoreham,Shoreham,3916,mornington-peninsula,679,19.9968,34,1130.5,10,100
+silvan,Silvan,3795,yarra-ranges,1323,30.1745,44,1061.6,8,80
+skye,Skye,3977,frankston,8088,16.6415,486,1017.8,6,52
+smiths-gully,Smiths Gully,3760,nillumbik,356,14.7523,24,1136.2,10,100
+somers,Somers,3927,mornington-peninsula,1857,14.9111,125,1093.8,10,95
+somerton,Somerton,3062,hume,6,5.4102,1,,,
+somerville,Somerville,3912,mornington-peninsula,11767,38.6505,304,1039.0,7,66
+sorrento,Sorrento,3943,mornington-peninsula,2013,7.0136,287,1101.0,10,97
+south-kingsville,South Kingsville,3015,hobsons-bay,2156,0.6368,3386,1063.2,9,81
+south-melbourne,South Melbourne,3205,port-phillip,11548,2.1899,5273,1028.2,6,59
+south-morang,South Morang,3752,whittlesea,24989,21.4539,1165,1036.5,7,64
+south-wharf,South Wharf,3006,melbourne,71,0.2902,245,1030.9,6,60
+south-yarra,South Yarra,3141,stonnington,25028,3.5475,7055,1069.4,9,85
+southbank,Southbank,3006,melbourne,22631,1.564,14470,1053.5,8,75
+spotswood,Spotswood,3015,hobsons-bay,2820,3.1631,892,1073.7,9,87
+springvale,Springvale,3171,greater-dandenong,22174,11.0861,2000,845.2,1,4
+springvale-south,Springvale South,3172,greater-dandenong,12766,4.5878,2783,830.5,1,4
+st-albans,St Albans,3021,brimbank,38042,12.8325,2965,823.5,1,4
+st-andrews,St Andrews,3761,nillumbik,1186,39.79,30,1070.5,9,86
+st-andrews-beach,St Andrews Beach,3941,mornington-peninsula,974,3.0785,316,1084.4,10,92
+st-helena,St Helena,3088,banyule,2890,1.6385,1764,1079.2,9,90
+st-kilda,St Kilda,3182,port-phillip,19490,3.1785,6132,1046.8,7,70
+st-kilda-east,St Kilda East,3183,glen-eira,12571,2.265,5550,1071.1,9,86
+st-kilda-west,St Kilda West,3182,port-phillip,2951,0.529,5578,1074.5,9,88
+steels-creek,Steels Creek,3775,yarra-ranges,276,30.2132,9,1086.1,10,93
+strathewen,Strathewen,3099,nillumbik,198,20.4843,10,1069.0,9,85
+strathmore,Strathmore,3041,moonee-valley,8980,3.4533,2600,1093.6,10,95
+strathmore-heights,Strathmore Heights,3041,moonee-valley,1047,0.6911,1515,1051.2,8,73
+strathtulloh,Strathtulloh,3338,melton,3997,12.0773,331,1038.0,7,65
+sunbury,Sunbury,3429,hume,38851,132.2233,294,1029.3,6,59
+sunshine,Sunshine,3020,brimbank,9445,4.732,1996,931.1,2,15
+sunshine-north,Sunshine North,3020,brimbank,12047,8.0239,1501,864.8,1,5
+sunshine-west,Sunshine West,3020,brimbank,18552,9.5346,1946,884.4,1,7
+surrey-hills,Surrey Hills,3127,boroondara,13655,4.4324,3081,1102.3,10,97
+sydenham,Sydenham,3037,brimbank,10578,3.5596,2972,982.8,4,32
+tarneit,Tarneit,3029,wyndham,56370,38.1905,1476,1014.2,5,50
+taylors-hill,Taylors Hill,3037,melton,15419,4.5852,3363,1035.2,7,63
+taylors-lakes,Taylors Lakes,3038,brimbank,15174,7.4755,2030,1039.8,7,66
+tecoma,Tecoma,3160,yarra-ranges,2064,1.8145,1138,1061.7,8,80
+templestowe,Templestowe,3106,manningham,16966,16.1176,1053,1074.2,9,88
+templestowe-lower,Templestowe Lower,3107,manningham,14098,5.8949,2392,1055.3,8,76
+the-basin,The Basin,3154,knox,4497,5.7538,782,1054.9,8,76
+the-patch,The Patch,3792,yarra-ranges,1046,3.9761,263,1077.4,9,89
+thomastown,Thomastown,3074,whittlesea,20234,14.7441,1372,884.8,1,7
+thornbury,Thornbury,3071,darebin,19005,5.1328,3703,1047.7,8,71
+thornhill-park,Thornhill Park,3335,melton,3066,9.559,321,1019.9,6,54
+tonimbuk,Tonimbuk,3815,cardinia,229,38.3501,6,1064.3,9,82
+toolangi,Toolangi,3777,yarra-ranges,366,168.9456,2,1046.7,7,70
+toolern-vale,Toolern Vale,3337,melton,818,97.9775,8,1018.5,6,53
+tooradin,Tooradin,3980,casey,1722,27.7282,62,1026.6,6,58
+toorak,Toorak,3142,stonnington,12817,4.2727,3000,1104.6,10,97
+tootgarook,Tootgarook,3941,mornington-peninsula,3178,3.4881,911,978.2,3,30
+tottenham,Tottenham,3012,maribyrnong,3,2.1524,1,,,
+travancore,Travancore,3032,moonee-valley,2116,0.4184,5057,1045.8,7,70
+tremont,Tremont,3785,yarra-ranges,69,5.512,13,1081.5,10,91
+truganina,Truganina,3029,wyndham,36305,61.6796,589,1017.0,6,52
+tullamarine,Tullamarine,3043,hume,6733,7.4898,899,969.1,3,26
+tyabb,Tyabb,3913,mornington-peninsula,3449,23.6157,146,1033.1,7,61
+tynong,Tynong,3813,cardinia,523,21.331,25,1026.7,6,58
+upper-ferntree-gully,Upper Ferntree Gully,3156,knox,3417,3.3523,1019,1046.0,7,70
+upwey,Upwey,3158,yarra-ranges,6818,6.2172,1097,1074.3,9,88
+vermont,Vermont,3133,whitehorse,10993,4.6098,2385,1062.9,9,81
+vermont-south,Vermont South,3133,whitehorse,11954,6.184,1933,1059.7,8,79
+vervale,Vervale,3814,cardinia,44,7.0085,6,1030.8,6,60
+viewbank,Viewbank,3084,banyule,7030,4.5459,1546,1071.8,9,86
+wandin-north,Wandin North,3139,yarra-ranges,3132,16.6238,188,1044.8,7,69
+wantirna,Wantirna,3152,knox,14237,8.2599,1724,1045.2,7,69
+wantirna-south,Wantirna South,3152,knox,20754,14.1612,1466,1053.5,8,75
+warburton,Warburton,3799,yarra-ranges,2020,132.5435,15,962.4,3,24
+warneet,Warneet,3980,casey,565,3.2629,173,1012.7,5,49
+warrandyte,Warrandyte,3113,manningham,5541,17.3425,320,1099.8,10,97
+warrandyte-south,Warrandyte South,3134,manningham,671,4.5289,148,1117.6,10,99
+warranwood,Warranwood,3134,maroondah,4820,2.9969,1608,1099.4,10,96
+waterways,Waterways,3195,kingston,2422,1.6949,1429,1093.2,10,95
+watsonia,Watsonia,3087,banyule,5352,2.3005,2326,1034.1,7,62
+watsonia-north,Watsonia North,3087,banyule,3799,1.4503,2619,1063.4,9,81
+watsons-creek,Watsons Creek,3097,nillumbik,58,1.7467,33,1109.9,10,98
+wattle-glen,Wattle Glen,3096,nillumbik,1911,8.9885,213,1071.7,9,86
+weir-views,Weir Views,3338,melton,4348,5.7297,759,930.8,2,15
+werribee,Werribee,3030,wyndham,50027,42.8849,1167,959.2,3,22
+werribee-south,Werribee South,3030,wyndham,2392,36.9392,65,1000.9,5,42
+wesburn,Wesburn,3799,yarra-ranges,1052,41.2781,25,1002.1,5,43
+west-footscray,West Footscray,3012,maribyrnong,11729,3.7455,3131,1015.9,6,51
+west-melbourne,West Melbourne,3003,melbourne,8025,6.5822,1219,1047.6,8,71
+westmeadows,Westmeadows,3049,hume,6502,4.8437,1342,955.1,3,21
+wheelers-hill,Wheelers Hill,3150,monash,20652,10.4255,1981,1065.7,9,83
+whittlesea,Whittlesea,3757,whittlesea,6117,106.2401,58,1008.6,5,47
+williams-landing,Williams Landing,3027,wyndham,9448,3.8324,2465,1062.2,9,81
+williamstown,Williamstown,3016,hobsons-bay,14407,5.5782,2583,1072.8,9,87
+williamstown-north,Williamstown North,3016,hobsons-bay,1622,1.7947,904,1015.5,6,51
+windsor,Windsor,3181,stonnington,7273,1.0586,6870,1064.0,9,82
+wollert,Wollert,3750,whittlesea,24407,53.892,453,1001.8,5,43
+wonga-park,Wonga Park,3115,manningham,3843,23.2172,166,1112.5,10,99
+woodstock,Woodstock,3755,whittlesea,150,27.2386,6,983.4,4,33
+woori-yallock,Woori Yallock,3139,yarra-ranges,2964,27.0531,110,1007.1,5,46
+wyndham-vale,Wyndham Vale,3024,wyndham,20518,26.0748,787,963.5,3,24
+yallambie,Yallambie,3085,banyule,4161,2.9327,1419,1088.1,10,93
+yan-yean,Yan Yean,3755,whittlesea,246,28.3934,9,1059.5,8,79
+yarra-glen,Yarra Glen,3775,yarra-ranges,3012,35.1767,86,1067.1,9,83
+yarra-junction,Yarra Junction,3797,yarra-ranges,2875,17.5184,164,988.0,4,35
+yarrambat,Yarrambat,3091,nillumbik,1602,15.3453,104,1095.0,10,95
+yarraville,Yarraville,3013,maribyrnong,15636,5.6587,2763,1076.6,9,88
+yellingbo,Yellingbo,3139,yarra-ranges,582,42.4012,14,1069.0,9,85

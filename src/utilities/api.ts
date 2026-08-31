@@ -1,9 +1,34 @@
 import { DEMO_SPOTS } from '@/data/demoSpots'
+import { SUBURBS } from '@/data/suburbs'
+import { suburbKey } from '@/utilities/suburbSearch'
 import type { ReportDraft, Spot, SpotDetail } from '@/types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
 export const LIVE_API = BASE.length > 0
+
+const SUBURB_BY_KEY = new Map(SUBURBS.map((suburb) => [suburbKey(suburb.name), suburb]))
+
+// Resolve a spot's environmental and socio-economic context from the real
+// suburb figures in SUBURBS, keyed by suburbKey. Falls back to whatever the
+// spot already carries when the suburb is not found.
+function withRealContext<T extends Spot>(spot: T): T {
+  const suburb = SUBURB_BY_KEY.get(spot.suburbKey)
+  if (!suburb) return spot
+  return {
+    ...spot,
+    context: {
+      ...spot.context,
+      canopy: suburb.canopy,
+      councilTarget: suburb.goal,
+      targetYear: suburb.council.goalYear,
+      uhiVsMedian: suburb.heat,
+      tall15mPlus: suburb.tall,
+      populationDensity: suburb.populationDensity,
+      seifaIrsdDecile: suburb.seifaIrsdDecile,
+    },
+  }
+}
 
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(`${BASE}${path}`)
@@ -23,7 +48,7 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export async function fetchSpots(): Promise<Spot[]> {
-  if (!LIVE_API) return DEMO_SPOTS
+  if (!LIVE_API) return DEMO_SPOTS.map(withRealContext)
   return get<Spot[]>('/api/spots')
 }
 
@@ -31,7 +56,7 @@ export async function fetchSpot(id: string): Promise<SpotDetail> {
   if (!LIVE_API) {
     const spot = DEMO_SPOTS.find((entry) => entry.id === id)
     if (!spot) throw new Error(`Unknown spot ${id}`)
-    return spot
+    return withRealContext(spot)
   }
   return get<SpotDetail>(`/api/spots/${id}`)
 }
