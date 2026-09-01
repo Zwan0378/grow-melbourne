@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "src/utilities/score-engine"))
+sys.path.insert(0, str(REPO / "engine"))
 
 from score_engine import build_spots, load_context  # noqa: E402
 
@@ -32,7 +32,7 @@ app.add_middleware(
 CTX, ENVP = load_context()
 STORE: ReportStore = JsonReportStore(
     REPO / "server/data/reports.json",
-    seed=REPO / "src/utilities/score-engine/seed_reports.json",
+    seed=REPO / "engine/seed_reports.json",
 )
 
 

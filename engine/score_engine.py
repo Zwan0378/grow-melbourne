@@ -29,7 +29,7 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).parent
-REPO = Path(__file__).resolve().parents[3]  # repo root
+REPO = Path(__file__).resolve().parents[1]  # repo root
 SUBURBS_TS = REPO / "src/data/suburbs.ts"
 COUNCILS_TS = REPO / "src/data/councils.ts"
 ABS_CSV = HERE / "abs_suburb_enrichment.csv"
