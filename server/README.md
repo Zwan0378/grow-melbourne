@@ -1,6 +1,6 @@
 # Grow Melbourne API
 
-Wraps `src/utilities/score-engine/score_engine.py` in the four endpoints the
+Wraps `engine/score_engine.py` in the four endpoints the
 frontend calls. No frontend code changes: set `VITE_API_BASE` and
 `src/utilities/api.ts` switches from the bundled `DEMO_SPOTS` to live data.
 

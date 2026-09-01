@@ -15,7 +15,7 @@ import json, re
 from datetime import datetime
 from pathlib import Path
 
-DEMO = Path(__file__).resolve().parents[3] / "src/data/demoSpots.ts"
+DEMO = Path(__file__).resolve().parents[1] / "src/data/demoSpots.ts"
 OUT = Path(__file__).parent / "seed_reports.json"
 
 

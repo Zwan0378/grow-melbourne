@@ -25,4 +25,4 @@ dist-ssr
 
 server/data/
 server/__pycache__/
-src/utilities/score-engine/__pycache__/
+engine/__pycache__/
