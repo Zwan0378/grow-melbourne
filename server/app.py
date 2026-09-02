@@ -1,7 +1,4 @@
-"""HTTP layer for Grow Melbourne. Wraps the scoring engine in four endpoints.
-
-Grow Melbourne 的 HTTP 层。把评分引擎包装成四个接口。
-"""
+"""HTTP layer for Grow Melbourne. Wraps the scoring engine in four endpoints."""
 import hashlib
 import os
 import sys
@@ -21,8 +18,7 @@ from .store import JsonReportStore, PostgresReportStore, ReportStore  # noqa: E4
 
 TTL_DAYS = 60
 SALT = "grow-melbourne"
-# Set GM_ALLOWED_ORIGINS to the real site when deploying. The default covers local dev only.
-# 部署时把 GM_ALLOWED_ORIGINS 设成真实站点域名。默认值只覆盖本地开发。
+# Set GM_ALLOWED_ORIGINS to the live site URL when deploying. The default is local dev.
 ORIGINS = os.environ.get(
     "GM_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 ).split(",")
@@ -57,10 +53,7 @@ class ReportDraft(BaseModel):
 
 
 def canonical_time(value: str) -> str:
-    """Normalise a browser timestamp to the exact UTC format the engine parses.
-
-    把浏览器传来的时间戳规范成引擎能解析的 UTC 格式。
-    """
+    """Convert a browser timestamp to the UTC format the engine reads."""
     try:
         stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
@@ -71,19 +64,13 @@ def canonical_time(value: str) -> str:
 
 
 def client_id(request: Request) -> str:
-    """One-way hash used only to count a person once per spot. Never stored raw.
-
-    单向哈希，只用于保证同一个人对同一地点只计一次。原始值从不存储。
-    """
+    """One-way hash, so a person counts once per spot. Raw values are never stored."""
     raw = f"{SALT}:{request.client.host if request.client else ''}:{request.headers.get('user-agent', '')}"
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
 def current_spots() -> list[dict]:
-    """Rebuild every spot from the stored reports. Nothing is cached: scores depend on today's date.
-
-    每次都从存储的上报记录重建全部地点。不做缓存：分数依赖当天日期。
-    """
+    """Rebuild every spot from the stored reports. No cache: scores depend on today."""
     spots, _ = build_spots(STORE.all_reports(), CTX, ENVP, datetime.now(timezone.utc).replace(tzinfo=None), TTL_DAYS)
     counted = STORE.supports()
     for spot in spots:

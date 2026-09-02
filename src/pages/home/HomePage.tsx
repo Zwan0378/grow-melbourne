@@ -1,5 +1,5 @@
-// Home page shell. Handles suburb search and geolocation; the sections below render once a suburb is chosen.
-// 首页外壳。负责郊区搜索和定位；选定郊区后下面的区块才渲染。
+// Home page. Handles suburb search and geolocation; the sections below render
+// once a suburb is chosen.
 import { useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, CircleAlert, Crosshair, Search } from 'lucide-react'
 

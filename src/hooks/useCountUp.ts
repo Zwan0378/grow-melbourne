@@ -1,5 +1,4 @@
 // Counts a number up from zero once its section is visible.
-// 区块可见后，让数字从 0 滚动到目标值。
 import { useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
 

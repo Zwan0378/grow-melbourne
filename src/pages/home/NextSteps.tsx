@@ -1,5 +1,4 @@
-// Closing cards that send the reader to the Explore map or the Report form.
-// 结尾卡片，引导读者去 Explore 地图或 Report 表单。
+// Closing cards linking to the Explore map and the Report form.
 import { ArrowUpRight } from 'lucide-react'
 
 import { useReveal } from '@/hooks/useReveal'

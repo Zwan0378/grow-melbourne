@@ -1,5 +1,4 @@
-// Report page shell. Holds the three-step form state and submits the finished report.
-// Report 页外壳。保存三步表单的状态并提交完成的上报。
+// Report page. Holds the three-step form state and submits the report.
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'

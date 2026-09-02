@@ -1,5 +1,4 @@
-// Helpers shared by the two canvas animations. The seeded random keeps every reload identical.
-// 两个 canvas 动画共用的工具。带种子的随机数保证每次刷新画面一致。
+// Helpers for the two canvas animations. The seeded random keeps reloads identical.
 export type RGB = readonly [number, number, number]
 
 export function makeRandom(seed: number): () => number {

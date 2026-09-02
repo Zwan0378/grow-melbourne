@@ -1,5 +1,4 @@
-// A small info button that shows or hides long explanatory text.
-// 一个小的信息按钮，用来展开或收起较长的说明文字。
+// A small info button that shows or hides explanatory text.
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Info } from 'lucide-react'

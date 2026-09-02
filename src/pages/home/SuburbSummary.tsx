@@ -1,5 +1,4 @@
-// The three headline figures for the chosen suburb, with sources behind an info toggle.
-// 所选郊区的三个核心数据，来源收在信息按钮里。
+// The three headline figures for the chosen suburb. Sources sit behind the info button.
 import { Search } from 'lucide-react'
 
 import { InfoNote } from '@/components/ui/InfoNote'

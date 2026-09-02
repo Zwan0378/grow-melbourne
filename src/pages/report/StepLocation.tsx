@@ -1,5 +1,5 @@
-// Step one: pick a point on the map. Warns when the point sits outside Greater Melbourne or near an existing report.
-// 第一步：在地图上选点。落在大墨尔本之外或靠近已有上报时会提示。
+// Step one: pick a point on the map. Warns if it is outside Melbourne or close
+// to an existing report.
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AttributionControl, MapLibreMap, Marker, NavigationControl } from 'maplibre-gl'

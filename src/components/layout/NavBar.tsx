@@ -1,5 +1,4 @@
-// Top navigation. Shrinks to a compact pill on the home page once the reader scrolls.
-// 顶部导航。在首页滚动后会收缩成一个紧凑的胶囊。
+// Top navigation. Shrinks to a pill on the home page once the reader scrolls.
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { BrandMark } from '@/components/layout/BrandMark'
