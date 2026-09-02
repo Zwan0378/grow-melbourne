@@ -1,5 +1,8 @@
 import json
 import threading
+
+import psycopg
+from psycopg.rows import dict_row
 from pathlib import Path
 from typing import Protocol
 
@@ -72,3 +75,126 @@ class JsonReportStore:
 
     def supports(self) -> dict[str, int]:
         return self._read()["supports"]
+
+
+class PostgresReportStore:
+    def __init__(self, dsn: str):
+        self.dsn = dsn
+
+    def _connect(self):
+        return psycopg.connect(self.dsn, row_factory=dict_row)
+
+    def add_report(self, report: dict) -> str:
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT pg_advisory_xact_lock(hashtext('reports-reference'))"
+                )
+                cur.execute(
+                    """
+                    SELECT COALESCE(
+                        MAX(SUBSTRING(reference FROM 4)::BIGINT),
+                        0
+                    ) + 1 AS next_reference
+                    FROM reports
+                    """
+                )
+                number = cur.fetchone()["next_reference"]
+                reference = f"GM-{number:04d}"
+
+                cur.execute(
+                    """
+                    INSERT INTO reports (
+                        reference,
+                        lat,
+                        lng,
+                        street,
+                        suburb,
+                        suburb_key,
+                        council,
+                        reason,
+                        reported_at,
+                        baseline_supports
+                    )
+                    VALUES (
+                        %(reference)s,
+                        %(lat)s,
+                        %(lng)s,
+                        %(street)s,
+                        %(suburb)s,
+                        %(suburbKey)s,
+                        %(council)s,
+                        %(reason)s,
+                        %(at)s,
+                        %(supports)s
+                    )
+                    """,
+                    {**report, "reference": reference},
+                )
+                return reference
+
+    def all_reports(self) -> list[dict]:
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT
+                        lat,
+                        lng,
+                        street,
+                        suburb,
+                        suburb_key AS "suburbKey",
+                        council,
+                        baseline_supports AS supports,
+                        reported_at AS at,
+                        reason,
+                        reference
+                    FROM reports
+                    ORDER BY reported_at ASC
+                    """
+                )
+                rows = cur.fetchall()
+
+        for row in rows:
+            row["at"] = row["at"].strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        return rows
+
+    def add_support(self, spot_id: str, client: str) -> bool:
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO spot_supports (spot_id, client_hash)
+                    VALUES (%s, %s)
+                    ON CONFLICT DO NOTHING
+                    """,
+                    (spot_id, client),
+                )
+                return cur.rowcount == 1
+
+    def remove_support(self, spot_id: str, client: str) -> bool:
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    DELETE FROM spot_supports
+                    WHERE spot_id = %s AND client_hash = %s
+                    """,
+                    (spot_id, client),
+                )
+                return cur.rowcount == 1
+
+    def supports(self) -> dict[str, int]:
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT spot_id, COUNT(*) AS supports
+                    FROM spot_supports
+                    GROUP BY spot_id
+                    """
+                )
+                rows = cur.fetchall()
+
+        return {row["spot_id"]: row["supports"] for row in rows}
