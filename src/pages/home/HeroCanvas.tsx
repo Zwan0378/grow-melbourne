@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
-import { makeRandom, type RGB } from '@/utilities/random'
+import { makeRandom, type RGB } from '@/utilities/canvas'
 
 const HAZE: RGB = [132, 124, 104]
 const LEAF_LIT: RGB = [96, 178, 116]

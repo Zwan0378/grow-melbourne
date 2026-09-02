@@ -6,7 +6,7 @@ import { SectionLabel } from '@/components/ui/SectionLabel'
 import { DATA_NOTES } from '@/data/councils'
 import { useReveal } from '@/hooks/useReveal'
 import { prefersReducedMotion, trackCardPointer } from '@/utilities/motion'
-import { gsap } from '@/utilities/scroll'
+import { gsap } from '@/utilities/gsap'
 import type { Suburb } from '@/types'
 
 const RADIUS = 118

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
-import { makeRandom, type RGB } from '@/utilities/random'
+import { makeRandom, type RGB } from '@/utilities/canvas'
 
 const FOLIAGE: RGB[] = [
   [104, 142, 92],

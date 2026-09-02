@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 
 import { Panel } from '@/components/ui/Panel'
-import { REPORT_REASONS } from '@/data/report'
+import { REPORT_REASONS } from '@/data/reportReasons'
 
 interface StepDescribeProps {
   reason: string
