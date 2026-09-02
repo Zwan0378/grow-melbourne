@@ -1,5 +1,4 @@
-// Routes on the URL hash. Explore and Report are loaded only when opened.
-// 按 URL hash 路由。Explore 和 Report 只在打开时才加载。
+// Routes on the URL hash. Explore and Report load only when opened.
 import { lazy, Suspense } from 'react'
 
 import { useHashRoute } from '@/hooks/useHashRoute'

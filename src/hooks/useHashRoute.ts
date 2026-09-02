@@ -1,5 +1,4 @@
-// The whole router. Tracks the URL hash and scrolls to the top on every change.
-// 整个项目的路由。跟踪 URL hash，并在每次变化时滚回顶部。
+// The whole router. Tracks the URL hash and scrolls to the top on each change.
 import { useEffect, useState } from 'react'
 
 export function useHashRoute(): string {

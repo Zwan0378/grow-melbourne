@@ -1,14 +1,12 @@
-"""Storage boundary. Swap in a database by implementing these five methods.
-
-存储边界。实现这五个方法即可换成真正的数据库。
-"""
+"""Storage boundary. Swap in a database by implementing these five methods."""
 import json
 import threading
+from datetime import timezone
+from pathlib import Path
+from typing import Protocol
 
 import psycopg
 from psycopg.rows import dict_row
-from pathlib import Path
-from typing import Protocol
 
 
 class ReportStore(Protocol):
@@ -160,7 +158,10 @@ class PostgresReportStore:
                 rows = cur.fetchall()
 
         for row in rows:
-            row["at"] = row["at"].strftime("%Y-%m-%dT%H:%M:%SZ")
+            # reported_at is TIMESTAMPTZ, so the driver returns it in the session's
+            # time zone. Convert to UTC first, or the "Z" below labels a local time
+            # as UTC and every report looks older or newer than it is.
+            row["at"] = row["at"].astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         return rows
 

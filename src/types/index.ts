@@ -1,5 +1,4 @@
 // Shared data shapes used across the whole app.
-// 全应用共用的数据结构定义。
 export type HeatBand = 'Very high' | 'High' | 'Moderate' | 'Low'
 
 export type CanopyLevel = 'suburb' | 'council'

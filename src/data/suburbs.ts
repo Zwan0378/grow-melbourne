@@ -1,5 +1,4 @@
-// The 503 Melbourne suburbs, stored as pipe-separated rows and parsed at load.
-// 503 个墨尔本郊区，以竖线分隔的字符串存储，加载时解析。
+// The 503 Melbourne suburbs, stored as pipe-separated rows, parsed at load.
 import { ABS_ENRICHMENT } from '@/data/absEnrichment'
 import { COUNCILS, heatBand, METRO } from '@/data/councils'
 import type { CanopyLevel, Suburb } from '@/types'

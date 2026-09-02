@@ -1,5 +1,4 @@
-// Marks a section as seen once it scrolls into view, so CSS can animate it in.
-// 当某个区块滚动进入视野时标记它，交给 CSS 播放入场动画。
+// Marks a section as seen when it scrolls into view, so CSS can animate it.
 import { useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
 

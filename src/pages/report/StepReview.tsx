@@ -1,5 +1,4 @@
-// Step three: confirm the entry and show what the platform does and does not store.
-// 第三步：确认填写内容，并说明平台会存什么、不会存什么。
+// Step three: confirm the entry and show what is and is not stored.
 import { Panel } from '@/components/ui/Panel'
 import type { LatLng } from '@/types'
 

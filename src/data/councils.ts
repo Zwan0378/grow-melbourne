@@ -1,5 +1,4 @@
-// The 31 councils, their published canopy targets, and the data source notes.
-// 31 个 council，它们公布的树冠目标，以及数据来源说明。
+// The 31 councils, their canopy targets, and the source notes.
 import type { Council, GoalBasis, HeatBand } from '@/types'
 
 const COUNCIL_ROWS: ReadonlyArray<

@@ -1,15 +1,11 @@
-"""
-Turn the curated demoSpots.ts into a raw, per-report seed fixture.
+"""Turns the curated demoSpots.ts into one row per resident report.
 
-A backend would store individual resident reports (each with a timestamp) and
-an assignment to a spot. demoSpots.ts only has the aggregate, so here we explode
-each spot's `reports` count into individual reports: the description entries
-become real reports (they carry text + timestamp), and the remaining reports are
-spread evenly between firstReportedAt and lastReportedAt. Reasons are dealt out
-from the reason histogram.
+A backend stores each report on its own, with its own timestamp. demoSpots.ts
+only has the totals, so each spot's report count is split back into single
+reports: the written descriptions become real reports, and the rest are spread
+evenly between the first and last report dates.
 
-Output: seed_reports.json  (a flat list of reports; the engine assigns each to a
-fixed 150 m grid cell). Run once; score_engine.py consumes the JSON from then on.
+Run once. After that score_engine.py reads seed_reports.json.
 """
 import json, re
 from datetime import datetime
@@ -47,14 +43,14 @@ for sid, body in blocks:
     desc_block = re.search(r"descriptions: \[(.*?)\]", body, re.S).group(1)
     descs = re.findall(r"text: '(.*?)', at: '([^']*)'", desc_block)
 
-    # report timestamps span first..last so lastReportedAt is always honoured
+    # Timestamps span first..last, so lastReportedAt always holds
     if n == 1:
         stamps = [first]
     else:
         step = (last - first) / (n - 1)
         stamps = [first + step * i for i in range(n)]
 
-    # attach each description's text to the report nearest its date (one each)
+    # Give each description to the report closest to its date, one each
     text_at = [None] * n
     taken = set()
     for t, at in sorted(descs, key=lambda d: d[1]):

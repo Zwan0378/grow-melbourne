@@ -1,5 +1,4 @@
 // Full-screen navigation for small screens.
-// 小屏幕下的全屏导航菜单。
 import { useState } from 'react'
 import type { MouseEvent } from 'react'
 

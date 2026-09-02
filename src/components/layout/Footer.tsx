@@ -1,5 +1,4 @@
-// Site footer: acknowledgement of Country, data licensing, and the privacy summary.
-// 页脚：原住民致敬、数据授权说明，以及隐私摘要。
+// Site footer: acknowledgement of Country, data licences, privacy summary.
 import { BrandMark } from '@/components/layout/BrandMark'
 
 const LABEL = 'text-[11.5px] font-medium uppercase tracking-[0.1em] text-[rgba(247,244,237,0.58)]'

@@ -1,5 +1,5 @@
-// The opening animation. Trees grow towards the pointer, and the loop stops when off screen or hidden.
-// 开场动画。树朝鼠标方向生长，离开视野或标签页隐藏时循环停止。
+// The opening animation. Trees grow towards the pointer; the loop stops when
+// the canvas is off screen or the tab is hidden.
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
 import { makeRandom, type RGB } from '@/utilities/canvas'
