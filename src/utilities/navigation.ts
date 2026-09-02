@@ -1,3 +1,5 @@
+// Returns to the home page and reloads it so the intro animation plays again.
+// 返回首页并重新加载，让开场动画重新播放。
 import type { MouseEvent } from 'react'
 
 export function openHome() {

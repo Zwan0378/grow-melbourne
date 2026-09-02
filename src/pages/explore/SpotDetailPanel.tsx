@@ -1,3 +1,5 @@
+// Detail view for one location: the reports behind it, the published data, and the score breakdown.
+// 单个地点的详情：背后的上报记录、公开数据，以及评分构成。
 import { ArrowLeft, Check, Download, Heart, X } from 'lucide-react'
 
 import { scoreColour, scoreInk } from '@/utilities/map'

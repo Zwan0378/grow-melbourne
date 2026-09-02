@@ -1,9 +1,16 @@
+// Map settings, score colours and marker markup shared by the Explore and Report maps.
+// Explore 和 Report 两张地图共用的配置、分数配色和标记点结构。
 import { setWorkerUrl } from 'maplibre-gl'
 import type { LngLatBoundsLike } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 import type { LatLng, Spot } from '@/types'
 
+// MapLibre builds its worker path at runtime, which the bundler cannot follow,
+// so the worker is imported here and registered by hand. Without this the map
+// renders as a blank panel with no error.
+// MapLibre 的 worker 路径是运行时拼出来的，打包器追踪不到，所以在这里手动引入并注册。
+// 少了这一步，地图会变成一块空白面板，而且不报任何错。
 setWorkerUrl(workerUrl)
 
 export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'

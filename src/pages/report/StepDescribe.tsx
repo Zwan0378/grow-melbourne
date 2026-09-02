@@ -1,3 +1,5 @@
+// Step two: pick one problem category. There is no free-text field by design.
+// 第二步：选择一个问题分类。刻意不提供自由文本输入框。
 import { Check } from 'lucide-react'
 
 import { Panel } from '@/components/ui/Panel'

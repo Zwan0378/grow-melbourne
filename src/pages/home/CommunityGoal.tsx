@@ -1,3 +1,5 @@
+// Scroll-driven canopy goal. GSAP pins the section and scroll progress drives the ring, the counter and the street plan.
+// 随滚动推进的树冠目标。GSAP 钉住该区块，滚动进度驱动圆环、计数和街道图。
 import { useLayoutEffect, useRef } from 'react'
 import { Check } from 'lucide-react'
 

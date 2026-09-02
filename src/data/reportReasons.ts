@@ -1,3 +1,5 @@
+// The fixed problem categories a resident can choose. Free text is never collected.
+// 居民可选的固定问题分类。本产品从不收集自由文本。
 export const REPORT_REASONS: readonly string[] = [
   'No shade on the footpath',
   'School or childcare walking route',

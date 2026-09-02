@@ -1,3 +1,5 @@
+// The street plan behind the community goal card. Trees appear as the reader scrolls.
+// 社区目标卡片背后的街道平面图。随着阅读滚动，树逐棵长出来。
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/utilities/motion'
 import { makeRandom, type RGB } from '@/utilities/canvas'
@@ -320,6 +322,9 @@ export function CanopyPlan({ progress, seed, className }: CanopyPlanProps) {
 
     const draw = () => {
       const coverage = Math.max(0, Math.min(1, progress.current))
+      // Skip the repaint when scroll progress has not moved. Together with the
+      // observer below this stops the canvas redrawing while nobody is looking.
+      // 滚动进度没变就跳过重绘。配合下面的 observer，没人看的时候画布完全不重画。
       if (coverage === painted) {
         frame = requestAnimationFrame(draw)
         return
@@ -374,6 +379,8 @@ export function CanopyPlan({ progress, seed, className }: CanopyPlanProps) {
       else start()
     }
 
+    // Pause the loop while the card is off screen or the tab is hidden.
+    // 卡片离开视野或标签页隐藏时暂停循环。
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) start()

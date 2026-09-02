@@ -1,3 +1,5 @@
+// Static explainer cards on why canopy cover is the measure being used.
+// 静态说明卡片：为什么用树冠覆盖率作为衡量标准。
 import { Droplets, HeartPulse, Sun, Trees } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
