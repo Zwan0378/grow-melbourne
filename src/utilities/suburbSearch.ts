@@ -1,3 +1,5 @@
+// Finds a suburb by name, postcode, or nearest coordinate within 6 km.
+// 按名称、邮编或最近坐标（6 公里内）查找郊区。
 import { COUNCILS } from '@/data/councils'
 import { MELBOURNE_POSTCODE_RANGES, SUBURBS } from '@/data/suburbs'
 import type { Suburb, SuburbLookup } from '@/types'

@@ -1,3 +1,5 @@
+// Builds the council advocacy PDF for one reported location.
+// 为单个上报地点生成递交 council 的倡议 PDF。
 import { jsPDF } from 'jspdf'
 
 import { COUNCILS } from '@/data/councils'

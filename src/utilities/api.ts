@@ -1,3 +1,5 @@
+// The only place the app talks to the backend. Falls back to bundled demo data when VITE_API_BASE is not set.
+// 前后端唯一的通信点。未设置 VITE_API_BASE 时回退到内置的演示数据。
 import { DEMO_SPOTS } from '@/data/demoSpots'
 import { SUBURBS } from '@/data/suburbs'
 import { suburbKey } from '@/utilities/suburbSearch'

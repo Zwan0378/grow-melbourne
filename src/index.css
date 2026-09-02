@@ -1,3 +1,5 @@
+/* Global styles: design tokens, animations, map skin, and reduced-motion rules. */
+/* 全局样式：设计变量、动画、地图皮肤，以及减少动态效果的无障碍规则。 */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'maplibre-gl/dist/maplibre-gl.css';
 

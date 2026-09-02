@@ -1,3 +1,5 @@
+// Success screen with the GM-#### reference the resident can keep.
+// 提交成功页，显示居民可留存的 GM-#### 参考号。
 import { Check } from 'lucide-react'
 
 interface ReportSubmittedProps {

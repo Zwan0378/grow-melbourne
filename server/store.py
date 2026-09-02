@@ -1,3 +1,7 @@
+"""Storage boundary. Swap in a database by implementing these five methods.
+
+存储边界。实现这五个方法即可换成真正的数据库。
+"""
 import json
 import threading
 from pathlib import Path

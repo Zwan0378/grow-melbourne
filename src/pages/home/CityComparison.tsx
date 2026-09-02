@@ -1,3 +1,5 @@
+// Compares the suburb against its council and the metropolitan average.
+// 把该郊区与它所属 council 和全市平均值做对比。
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { METRO } from '@/data/councils'
 import { MEASURED_COUNT } from '@/data/suburbs'

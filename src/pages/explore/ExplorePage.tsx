@@ -1,3 +1,5 @@
+// Explore page shell. Loads every reported location once, then filters and sorts it in memory.
+// Explore 页外壳。一次性加载全部上报地点，之后在内存里筛选和排序。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AttributionControl, MapLibreMap, Marker, NavigationControl } from 'maplibre-gl'
 import { ChevronRight, ChevronUp, Search, X } from 'lucide-react'
@@ -133,6 +135,11 @@ export function ExplorePage() {
     })
   }, [])
 
+  // Markers are handled by two effects on purpose. This one rebuilds them only
+  // when the visible list changes; the next one just toggles a class. Rebuilding
+  // every marker on selection made the map stutter on each click.
+  // 图钉刻意用两个 effect 管理：这个只在可见列表变化时重建，下一个只切换 class。
+  // 选中时重建全部图钉会让地图每次点击都卡顿。
   useEffect(() => {
     const map = mapRef.current
     if (!map) return

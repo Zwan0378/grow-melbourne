@@ -1,3 +1,5 @@
+// Small helpers for animation, including the reduced-motion check used across the site.
+// 动画相关的小工具，包含全站使用的「减少动态效果」检测。
 import type { CSSProperties, MouseEvent } from 'react'
 
 export type StyleWithVars = CSSProperties & Record<`--${string}`, string | number>
