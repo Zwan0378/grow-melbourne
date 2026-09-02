@@ -17,7 +17,7 @@ sys.path.insert(0, str(REPO / "engine"))
 
 from score_engine import build_spots, load_context  # noqa: E402
 
-from .store import JsonReportStore, ReportStore  # noqa: E402
+from .store import JsonReportStore, PostgresReportStore, ReportStore  # noqa: E402
 
 TTL_DAYS = 60
 SALT = "grow-melbourne"
@@ -36,9 +36,15 @@ app.add_middleware(
 )
 
 CTX, ENVP = load_context()
-STORE: ReportStore = JsonReportStore(
-    REPO / "server/data/reports.json",
-    seed=REPO / "engine/seed_reports.json",
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+STORE: ReportStore = (
+    PostgresReportStore(DATABASE_URL)
+    if DATABASE_URL
+    else JsonReportStore(
+        REPO / "server/data/reports.json",
+        seed=REPO / "engine/seed_reports.json",
+    )
 )
 
 
