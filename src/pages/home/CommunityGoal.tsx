@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { Check } from 'lucide-react'
 
 import { CanopyPlan } from '@/components/canvas/CanopyPlan'
+import { InfoNote } from '@/components/ui/InfoNote'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { DATA_NOTES } from '@/data/councils'
 import { useReveal } from '@/hooks/useReveal'
@@ -297,12 +298,16 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 </div>
               </div>
 
-              <p className="mt-5 text-[12px] leading-relaxed text-[var(--ink-3)]">
-                {council.goalBasis === 'council'
-                  ? `The City of ${council.name} publishes a ${council.goal} per cent canopy target for ${council.goalYear}.`
-                  : `The City of ${council.name} has no published canopy target, so the ${council.goal} per cent target for the ${council.region.toLowerCase()} region stands in.`}{' '}
-                {DATA_NOTES.goal}
-              </p>
+              <div className="mt-5">
+                <InfoNote label="Where this target comes from">
+                  <p className="text-[12px] leading-relaxed text-[var(--ink-3)]">
+                    {council.goalBasis === 'council'
+                      ? `The City of ${council.name} publishes a ${council.goal} per cent canopy target for ${council.goalYear}.`
+                      : `The City of ${council.name} has no published canopy target, so the ${council.goal} per cent target for the ${council.region.toLowerCase()} region stands in.`}{' '}
+                    {DATA_NOTES.goal}
+                  </p>
+                </InfoNote>
+              </div>
             </div>
           </div>
         </div>

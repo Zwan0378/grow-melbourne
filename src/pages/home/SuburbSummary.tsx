@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react'
 
+import { InfoNote } from '@/components/ui/InfoNote'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { bandColour, DATA_NOTES } from '@/data/councils'
 import { SUBURBS } from '@/data/suburbs'
@@ -105,11 +106,15 @@ export function SuburbSummary({ suburb, onSwap }: { suburb: Suburb; onSwap: () =
           <p className="max-w-[76ch] text-[17px] leading-relaxed text-[var(--ink-2)]">
             {suburb.summary}
           </p>
-          <div className="mt-6 space-y-2 border-t border-[var(--line)] pt-5">
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.canopy}</p>
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.heat}</p>
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.tall}</p>
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.metro}</p>
+          <div className="mt-5">
+            <InfoNote label="Where these figures come from">
+              <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">
+                {DATA_NOTES.canopy}
+              </p>
+              <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.heat}</p>
+              <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.tall}</p>
+              <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.metro}</p>
+            </InfoNote>
           </div>
         </div>
       </div>
