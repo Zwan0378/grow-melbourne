@@ -7,7 +7,7 @@ frontend calls. No frontend code changes: set `VITE_API_BASE` and
 ## Run it
 
 ```bash
-pip install -r server/requirements.txt
+pip install -r requirements.txt
 uvicorn server.app:app --reload --port 8000
 ```
 
