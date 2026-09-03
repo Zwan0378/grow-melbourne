@@ -7,6 +7,8 @@
     }
   },
   "rewrites": [
+    { "source": "/iteration1", "destination": "https://grow-melbourne-i1.vercel.app" },
+    { "source": "/iteration1/:path*", "destination": "https://grow-melbourne-i1.vercel.app/:path*" },
     { "source": "/api/(.*)", "destination": "/api/index" }
   ]
 }
