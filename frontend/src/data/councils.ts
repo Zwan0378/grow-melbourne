@@ -43,11 +43,16 @@ const FORMER_NAMES: Record<string, string> = {
 
 export const METRO = { canopy: 16.4, tall: 4.5 } as const
 
+// Heat bands, coldest first. The legend and heatBand() both read from here.
+export const HEAT_BANDS: ReadonlyArray<{ band: HeatBand; min: number }> = [
+  { band: 'Low', min: -Infinity },
+  { band: 'Moderate', min: -0.8 },
+  { band: 'High', min: 0.8 },
+  { band: 'Very high', min: 2 },
+]
+
 export function heatBand(heat: number): HeatBand {
-  if (heat >= 2) return 'Very high'
-  if (heat >= 0.8) return 'High'
-  if (heat >= -0.8) return 'Moderate'
-  return 'Low'
+  return [...HEAT_BANDS].reverse().find((b) => heat >= b.min)?.band ?? 'Low'
 }
 
 export function bandColour(band: HeatBand): string {

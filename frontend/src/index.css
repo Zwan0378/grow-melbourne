@@ -276,6 +276,17 @@
     animation: fadeUp 0.34s var(--ease-out) both;
   }
 
+  .pin-in {
+    animation: pinIn 0.3s var(--ease-out);
+  }
+
+  /* While the nav is expanded it needs that space, so the pinned button folds into it. */
+  body:has(.navbar-zone:not(.is-compact)) .swap-pinned {
+    opacity: 0;
+    transform: scale(0.6);
+    pointer-events: none;
+  }
+
   .menu-item {
     animation: fadeUp 0.5s var(--ease-out) both;
     transition: transform 0.18s var(--ease-out);
@@ -412,6 +423,15 @@
     transform: scale(0.982);
   }
   100% {
+    transform: none;
+  }
+}
+
+@keyframes pinIn {
+  from {
+    transform: translateY(var(--pin-from, 24px));
+  }
+  to {
     transform: none;
   }
 }
@@ -611,6 +631,7 @@
   .breathe,
   .panel-in,
   .fade-up,
+  .pin-in,
   .menu-item,
   .menu-item.is-pressed,
   .veil-in,

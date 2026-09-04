@@ -1,9 +1,9 @@
-"""Storage boundary. Swap in a database by implementing these five methods."""
-import json
-import threading
+"""Storage boundary. Swap in another database by implementing these five methods."""
 from datetime import timezone
-from pathlib import Path
 from typing import Protocol
+
+import psycopg
+from psycopg.rows import dict_row
 
 
 class ReportStore(Protocol):
@@ -23,65 +23,11 @@ class ReportStore(Protocol):
         ...
 
 
-class JsonReportStore:
-    def __init__(self, path: Path, seed: Path | None = None):
-        self.path = path
-        self.lock = threading.Lock()
-        if not path.exists():
-            reports = json.loads(seed.read_text(encoding="utf-8"))["reports"] if seed else []
-            self._write({"reports": reports, "supporters": {}})
-
-    def _read(self) -> dict:
-        return json.loads(self.path.read_text(encoding="utf-8"))
-
-    def _write(self, data: dict) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(data, indent=1), encoding="utf-8")
-
-    def add_report(self, report: dict) -> str:
-        with self.lock:
-            data = self._read()
-            reference = f"GM-{len(data['reports']) + 1:04d}"
-            data["reports"].append({**report, "reference": reference})
-            self._write(data)
-            return reference
-
-    def all_reports(self) -> list[dict]:
-        return self._read()["reports"]
-
-    def add_support(self, spot_id: str, client: str) -> bool:
-        with self.lock:
-            data = self._read()
-            seen = data.setdefault("supporters", {}).setdefault(spot_id, [])
-            if client in seen:
-                return False
-            seen.append(client)
-            self._write(data)
-            return True
-
-    def remove_support(self, spot_id: str, client: str) -> bool:
-        with self.lock:
-            data = self._read()
-            seen = data.setdefault("supporters", {}).setdefault(spot_id, [])
-            if client not in seen:
-                return False
-            seen.remove(client)
-            self._write(data)
-            return True
-
-    def supports(self) -> dict[str, int]:
-        return {spot: len(seen) for spot, seen in self._read().get("supporters", {}).items()}
-
-
 class PostgresReportStore:
     def __init__(self, dsn: str):
         self.dsn = dsn
 
     def _connect(self):
-        # Imported here so the JSON fallback does not need the Postgres driver.
-        import psycopg
-        from psycopg.rows import dict_row
-
         return psycopg.connect(self.dsn, row_factory=dict_row)
 
     def add_report(self, report: dict) -> str:

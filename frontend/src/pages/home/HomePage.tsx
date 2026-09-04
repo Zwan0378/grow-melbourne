@@ -1,12 +1,13 @@
 // Home page. Handles suburb search and geolocation; the sections below render
 // once a suburb is chosen.
 import { useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, CircleAlert, Crosshair, Search } from 'lucide-react'
+import { ArrowRight, CircleAlert, Crosshair, Loader2, Search } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
 import { NavBar } from '@/components/layout/NavBar'
 import { SUBURB_NAME_COUNT } from '@/data/suburbs'
 import { prefersReducedMotion } from '@/library/animationHelpers'
+import { openHome } from '@/library/goHome'
 import { lookupSuburb, suburbAt } from '@/library/suburbSearch'
 import { CityComparison } from '@/pages/home/CityComparison'
 import { CommunityGoal } from '@/pages/home/CommunityGoal'
@@ -168,20 +169,15 @@ export function HomePage() {
               disabled={locating}
               className="mx-auto mt-5 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-[14px] text-[var(--ink-2)] shadow-[var(--shadow-card)] transition-colors enabled:hover:border-[var(--leaf-line)] enabled:hover:text-[var(--leaf)] disabled:opacity-60"
             >
-              <Crosshair size={15} strokeWidth={1.75} />
-              {locating ? 'Finding your suburb…' : 'Use my location instead'}
+              {locating ? (
+                <Loader2 size={15} strokeWidth={1.75} className="motion-safe:animate-spin" />
+              ) : (
+                <Crosshair size={15} strokeWidth={1.75} />
+              )}
+              {locating ? 'Finding your suburb…' : 'Use My Location'}
             </button>
           </div>
 
-          {!suburb && (
-            <p
-              className="hero-anim hero-fade mt-[12vh] max-w-[44ch] text-[15.5px] leading-relaxed text-[var(--ink-3)]"
-              style={{ animationDelay: '1.15s' }}
-            >
-              Name a suburb above and its canopy, heat and shade figures open here, along with the
-              community canopy goal it is working towards.
-            </p>
-          )}
         </div>
       </section>
 
@@ -189,7 +185,7 @@ export function HomePage() {
         {suburb && (
           <>
             <div ref={anchorRef} className="scroll-mt-[81px]" />
-            <SuburbSummary suburb={suburb} onSwap={() => setSuburb(null)} />
+            <SuburbSummary suburb={suburb} onSwap={openHome} />
             <CityComparison suburb={suburb} />
             <CommunityGoal suburb={suburb} />
             <WhyCanopy />

@@ -33,7 +33,10 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
             className="card reveal rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--card)] px-8 py-9 md:px-10"
             onMouseMove={trackCardPointer}
           >
-            <p className="label">Tree canopy, per cent of area</p>
+            <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+              <p className="label">Tree canopy, per cent of area</p>
+              <BarLegend />
+            </div>
             <div className="mt-4">
               <Bar
                 name={suburb.name}
@@ -104,17 +107,69 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
               {Math.abs(canopyGap).toFixed(1)}
             </p>
             <p className="mt-4 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-              percentage points {below ? 'below' : 'above'} the metropolitan average of{' '}
-              {METRO.canopy}%.
+              points {below ? 'below' : 'above'} the Melbourne average
             </p>
-            <p className="mt-5 text-[13px] leading-relaxed text-[var(--ink-3)]">
-              {suburb.name} ranks {suburb.rank} of {MEASURED_COUNT} Melbourne suburbs for canopy.
-              Its council, the City of {council.name}, averages {council.canopy} per cent.
+            <GapBar name={suburb.name} value={suburb.canopy} metro={METRO.canopy} max={32} below={below} />
+            <p className="mt-6 text-[13px] text-[var(--ink-3)]">
+              Rank {suburb.rank} of {MEASURED_COUNT} suburbs for canopy
             </p>
           </div>
         </div>
       </div>
     </section>
+  )
+}
+
+// Explains the suburb bar's colour. Council and city bars keep fixed colours.
+function BarLegend() {
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--ink-3)]">
+      <span className="flex items-center gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--heat)' }} />
+        below Melbourne average
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--leaf-bright)' }} />
+        above
+      </span>
+    </p>
+  )
+}
+
+// The suburb and the city average on one track, with the gap between them shaded.
+function GapBar({ name, value, metro, max, below }: {
+  name: string
+  value: number
+  metro: number
+  max: number
+  below: boolean
+}) {
+  const pct = (v: number) => `${Math.min(100, (v / max) * 100)}%`
+  const lo = Math.min(value, metro)
+  const hi = Math.max(value, metro)
+  const colour = below ? 'var(--heat)' : 'var(--leaf)'
+  const dot = 'absolute top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[var(--card)]'
+  return (
+    <div className="mt-7">
+      <div className="relative h-[10px] w-full rounded-full bg-[var(--sunk)]">
+        <span
+          className="absolute inset-y-0 rounded-full"
+          style={{ left: pct(lo), width: pct(hi - lo), background: colour, opacity: 0.35 }}
+        />
+        <span className={dot} style={{ left: pct(metro), background: 'var(--neutral)' }} />
+        <span className={dot} style={{ left: pct(value), background: colour }} />
+      </div>
+      <div className="mt-4 flex justify-center gap-5 text-[12.5px] text-[var(--ink-3)]">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: colour }} />
+          {name} {value}%
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: 'var(--neutral)' }} />
+          Melbourne {metro}%
+        </span>
+      </div>
+    </div>
   )
 }
 

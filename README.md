@@ -39,6 +39,7 @@ Backend, from `backend/`:
 
 ```bash
 pip install -r requirements.txt
+export DATABASE_URL=...
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -57,7 +58,7 @@ that need data say so instead of showing stale figures.
 
 | Name | Side | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | Backend | PostgreSQL connection string. Falls back to a local JSON file when unset. |
+| `DATABASE_URL` | Backend | PostgreSQL connection string. Required: the API will not start without it. |
 | `GM_ALLOWED_ORIGINS` | Backend | Comma-separated origins allowed by CORS. |
 | `VITE_API_BASE` | Frontend, read at build time | Backend base URL. |
 

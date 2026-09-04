@@ -9,6 +9,7 @@ From this directory:
 
 ```bash
 pip install -r requirements.txt
+export DATABASE_URL=...
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -19,8 +20,8 @@ echo "VITE_API_BASE=http://localhost:8000" > .env.local
 npm run dev
 ```
 
-Set `DATABASE_URL` before starting to use PostgreSQL. Without it the service
-falls back to a local JSON file.
+`DATABASE_URL` is required. The service refuses to start without it, and a
+connection failure surfaces as an error rather than as stale data.
 
 ## Endpoints
 
@@ -60,14 +61,14 @@ remove_support(spot_id, client)  # -> False if this client had not supported it
 supports() -> dict[str, int]     # support count per spot id
 ```
 
-There are two implementations. `PostgresReportStore` is used when
-`DATABASE_URL` is set. `JsonReportStore` is the local fallback: one JSON file
-under `data/`, seeded from `seed_reports.json` on first run, not safe for
-concurrent writers, and gitignored.
+`PostgresReportStore` is the only implementation. There is deliberately no
+offline fallback: if the database is unreachable the request fails, so a
+misconfigured deployment is visible instead of quietly serving stale data.
 
 `seed_reports.json` holds the 59 reports the project started with. They were
-derived once from the curated demo locations, then committed. Nothing
-regenerates them; they are the initial rows for a fresh database.
+derived once from the curated demo locations, then committed. Nothing in the
+running service reads it — it is the data you load into a fresh database after
+running `schema.sql`.
 
 To swap in another database, implement the same five methods and change the one
 line in `app/main.py` that constructs `STORE`. A report row is:

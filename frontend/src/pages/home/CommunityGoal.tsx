@@ -253,15 +253,10 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                   </span>
                 </span>
               </h2>
-              <p className="reveal mt-4 max-w-[50ch] text-[15px] leading-relaxed text-[var(--ink-2)]">
-                {suburb.name} sits at {suburb.canopy}% canopy against a {suburb.goal}% target for{' '}
-                {council.goalYear}. Closing that gap across{' '}
-                {suburb.canopyLevel === 'suburb'
-                  ? `${suburb.name}'s streets and yards`
-                  : `the City of ${council.name}`}{' '}
-                takes about {treesNeeded.toLocaleString()} trees — roughly{' '}
-                {perYear.toLocaleString()} a year from now until then. Every scroll plants some of
-                them on the street plan behind this card.
+              <p className="reveal mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[var(--ink-2)]">
+                {suburb.name} is at {suburb.canopy}% canopy. Reaching {suburb.goal}% by{' '}
+                {council.goalYear} takes about {treesNeeded.toLocaleString()} more trees. Scroll to
+                plant them.
               </p>
 
               <ul className="mt-6 space-y-2">
