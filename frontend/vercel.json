@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/iteration1", "destination": "https://grow-melbourne-i1.vercel.app" },
+    { "source": "/iteration1/:path*", "destination": "https://grow-melbourne-i1.vercel.app/:path*" },
+    { "source": "/api/:path*", "destination": "https://grow-melbourne-api.vercel.app/api/:path*" }
+  ]
+}
