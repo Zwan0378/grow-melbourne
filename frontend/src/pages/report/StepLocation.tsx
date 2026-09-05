@@ -33,10 +33,8 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
   const [jump, setJump] = useState('')
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return
-
     const map = new MapLibreMap({
-      container: containerRef.current,
+      container: containerRef.current!,
       style: MAP_STYLE,
       center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
       zoom: 11,
@@ -68,8 +66,7 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
   }, [setPoint])
 
   useEffect(() => {
-    const map = mapRef.current
-    if (!map) return
+    const map = mapRef.current!
     if (pinRef.current) {
       pinRef.current.remove()
       pinRef.current = null

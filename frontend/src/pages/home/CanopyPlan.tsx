@@ -1,7 +1,7 @@
 // The street plan behind the community goal card. Trees appear as you scroll.
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/library/animationHelpers'
-import { makeRandom, type RGB } from '@/library/seededRandom'
+import { makeRandom, type RGB } from '@/library/animationHelpers'
 
 const FOLIAGE: RGB[] = [
   [104, 142, 92],
@@ -94,8 +94,7 @@ export function CanopyPlan({ progress, seed, className }: CanopyPlanProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
+    const canvas = canvasRef.current!
     const ctx = canvas.getContext('2d')!
 
     let width = 0

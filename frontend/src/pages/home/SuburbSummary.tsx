@@ -26,23 +26,20 @@ export function SuburbSummary({ suburb, onSwap }: { suburb: Suburb; onSwap: () =
   const [pin, setPin] = useState<{ top: number; right: number; height: number; from: number } | null>(null)
 
   useEffect(() => {
-    const slot = slotRef.current
-    const button = swapRef.current
-    if (!slot || !button) return
-    setRestHeight(button.offsetHeight)
+    const slot = slotRef.current!
+    setRestHeight(swapRef.current!.offsetHeight)
 
-    const navRect = () => document.querySelector('.navbar')?.getBoundingClientRect()
-    const navBottom = Math.round(navRect()?.bottom ?? 81)
+    const navRect = () => document.querySelector('.navbar')!.getBoundingClientRect()
+    const navBottom = Math.round(navRect().bottom)
     const clear = 32
 
     const measure = () => {
       const nav = navRect()
-      const top = nav?.top ?? 20
       return {
-        top,
-        height: nav?.height ?? 50,
+        top: nav.top,
+        height: nav.height,
         right: document.documentElement.clientWidth - slot.getBoundingClientRect().right,
-        from: navBottom - top,
+        from: navBottom - nav.top,
       }
     }
 

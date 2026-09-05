@@ -1,16 +1,19 @@
 // The canopy goal section. GSAP pins it, and scrolling drives the ring, the
 // counter and the street plan.
 import { useLayoutEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Check } from 'lucide-react'
 
-import { CanopyPlan } from '@/components/CanopyPlan'
 import { InfoNote } from '@/components/ui/InfoNote'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { DATA_NOTES } from '@/data/councils'
 import { useReveal } from '@/hooks/useReveal'
 import { prefersReducedMotion, trackCardPointer } from '@/library/animationHelpers'
-import { gsap } from '@/library/gsapSetup'
+import { CanopyPlan } from '@/pages/home/CanopyPlan'
 import type { Suburb } from '@/types'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const RADIUS = 118
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
@@ -62,36 +65,29 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
       const share = todayShare + (1 - todayShare) * p
       const planted = Math.round(treesNeeded * p)
 
-      if (arcRef.current) arcRef.current.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - share)}`
-      if (valueRef.current) valueRef.current.textContent = `${canopy.toFixed(1)}%`
-      if (gainRef.current) {
-        gainRef.current.textContent = p > 0.004 ? `+${(canopy - suburb.canopy).toFixed(1)} points` : 'today'
-      }
-      if (barRef.current) barRef.current.style.width = `${share * 100}%`
+      arcRef.current!.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - share)}`
+      valueRef.current!.textContent = `${canopy.toFixed(1)}%`
+      gainRef.current!.textContent = p > 0.004 ? `+${(canopy - suburb.canopy).toFixed(1)} points` : 'today'
+      barRef.current!.style.width = `${share * 100}%`
 
       if (planted !== plantedCount.current) {
         plantedCount.current = planted
-        if (plantedRef.current) plantedRef.current.textContent = `${planted}`
-        if (remainingRef.current) {
-          remainingRef.current.textContent =
-            planted >= treesNeeded
-              ? 'The gap is closed. Now the real part.'
-              : `${treesNeeded - planted} more to close the gap`
-        }
-        if (pulseRef.current) {
-          pulseRef.current.style.transition = 'none'
-          pulseRef.current.style.opacity = '1'
-          requestAnimationFrame(() => {
-            if (!pulseRef.current) return
-            pulseRef.current.style.transition = 'opacity 0.55s var(--ease-out)'
-            pulseRef.current.style.opacity = '0'
-          })
-        }
+        plantedRef.current!.textContent = `${planted}`
+        remainingRef.current!.textContent =
+          planted >= treesNeeded
+            ? 'The gap is closed. Now the real part.'
+            : `${treesNeeded - planted} more to close the gap`
+        const pulse = pulseRef.current!
+        pulse.style.transition = 'none'
+        pulse.style.opacity = '1'
+        requestAnimationFrame(() => {
+          pulse.style.transition = 'opacity 0.55s var(--ease-out)'
+          pulse.style.opacity = '0'
+        })
       }
 
       steps.forEach((step, index) => {
-        const node = stepRefs.current[index]
-        if (node) node.dataset.on = p >= step.at ? 'true' : 'false'
+        stepRefs.current[index]!.dataset.on = p >= step.at ? 'true' : 'false'
       })
     }
 

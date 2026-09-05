@@ -14,10 +14,7 @@ const SOURCES = [
 ]
 
 function targetSource(councilName: string): string {
-  const council = COUNCILS.find((entry) => entry.name === councilName)
-  if (!council) {
-    return 'Canopy target: Living Melbourne, Our Metropolitan Urban Forest, 2019, Table 2.'
-  }
+  const council = COUNCILS.find((entry) => entry.name === councilName)!
   return council.goalBasis === 'council'
     ? `Canopy target: the City of ${council.name}'s own published urban forest target, ${council.goalSource}`
     : `Canopy target: the City of ${council.name} publishes none, so the ${council.region} regional target stands in. ${council.goalSource}`
@@ -114,7 +111,7 @@ export function downloadPetition(spot: Spot) {
     wrapped.forEach((row, index) => {
       doc.text(row, MARGIN + 130, y + index * 14)
     })
-    y += Math.max(1, wrapped.length) * 14 + 6
+    y += wrapped.length * 14 + 6
   })
 
   y += 8

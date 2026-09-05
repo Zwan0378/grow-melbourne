@@ -63,7 +63,10 @@ export function NavBar({ active = 'Home', collapsible = false }: NavBarProps) {
       <div
         onPointerEnter={(event) => setPointerNear(event.pointerType === 'mouse')}
         onPointerLeave={() => setPointerNear(false)}
-        onFocus={(event) => setPointerNear(event.target.matches(':focus-visible'))}
+        // Only keyboard focus opens the pill. A mouse click also focuses, and must not close it mid-click.
+        onFocus={(event) => {
+          if (event.target.matches(':focus-visible')) setPointerNear(true)
+        }}
         onBlur={() => setPointerNear(false)}
         className={`navbar-zone -m-[5px] flex w-full justify-center p-[5px] ${
           shrunk ? 'is-compact max-w-[302px] md:max-w-[238px]' : 'max-w-[1250px]'

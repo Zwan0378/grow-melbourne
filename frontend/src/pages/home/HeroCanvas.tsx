@@ -2,7 +2,7 @@
 // the canvas is off screen or the tab is hidden.
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/library/animationHelpers'
-import { makeRandom, type RGB } from '@/library/seededRandom'
+import { makeRandom, type RGB } from '@/library/animationHelpers'
 
 const HAZE: RGB = [132, 124, 104]
 const LEAF_LIT: RGB = [96, 178, 116]
@@ -91,8 +91,7 @@ export function HeroCanvas() {
   const pointer = useRef({ x: -9999, y: -9999, active: false })
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
+    const canvas = canvasRef.current!
     const ctx = canvas.getContext('2d', { alpha: false })!
 
     const reduced = prefersReducedMotion()

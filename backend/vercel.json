@@ -2,7 +2,7 @@
   "regions": ["syd1"],
   "functions": {
     "api/index.py": {
-      "includeFiles": "{app,engine}/**",
+      "includeFiles": "{server,engine}/**",
       "maxDuration": 30
     }
   },

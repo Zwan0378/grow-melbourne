@@ -406,34 +406,31 @@ export const MELBOURNE_POSTCODE_RANGES: ReadonlyArray<readonly [number, number]>
   [3975, 3978],
 ]
 
-const PARSED = SUBURB_ROWS.flatMap((row) => {
+const PARSED = SUBURB_ROWS.map((row) => {
   const [name, postcode, councilId, canopyRaw, heatRaw, tallRaw, treesRaw, perYearRaw, lat, lng] =
     row.split('|')
-  const council = COUNCILS.find((c) => c.id === councilId)
-  if (!council) return []
+  const council = COUNCILS.find((c) => c.id === councilId)!
 
   const measured = Number(canopyRaw)
   const hasOwnFigure = measured >= 0
 
   const abs = ABS_SUBURB_STATS[name.toLowerCase().replace(/[^a-z0-9]+/g, '-')]
 
-  return [
-    {
-      name,
-      postcode,
-      council,
-      lat: Number(lat),
-      lng: Number(lng),
-      canopy: hasOwnFigure ? measured : council.canopy,
-      heat: hasOwnFigure ? Number(heatRaw) : council.heat,
-      tall: hasOwnFigure ? Number(tallRaw) : council.tall,
-      treesNeeded: hasOwnFigure ? Number(treesRaw) : council.trees,
-      perYear: hasOwnFigure ? Number(perYearRaw) : council.perYear,
-      canopyLevel: (hasOwnFigure ? 'suburb' : 'council') as CanopyLevel,
-      populationDensity: abs?.densityPerKm2 ?? null,
-      seifaIrsdDecile: abs?.irsdDecile ?? null,
-    },
-  ]
+  return {
+    name,
+    postcode,
+    council,
+    lat: Number(lat),
+    lng: Number(lng),
+    canopy: hasOwnFigure ? measured : council.canopy,
+    heat: hasOwnFigure ? Number(heatRaw) : council.heat,
+    tall: hasOwnFigure ? Number(tallRaw) : council.tall,
+    treesNeeded: hasOwnFigure ? Number(treesRaw) : council.trees,
+    perYear: hasOwnFigure ? Number(perYearRaw) : council.perYear,
+    canopyLevel: (hasOwnFigure ? 'suburb' : 'council') as CanopyLevel,
+    populationDensity: abs?.densityPerKm2 ?? null,
+    seifaIrsdDecile: abs?.irsdDecile ?? null,
+  }
 })
 
 const MEASURED_CANOPY = [

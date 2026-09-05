@@ -11,6 +11,7 @@ import { openHome } from '@/library/goHome'
 import { lookupSuburb, suburbAt } from '@/library/suburbSearch'
 import { CityComparison } from '@/pages/home/CityComparison'
 import { CommunityGoal } from '@/pages/home/CommunityGoal'
+import { GoalReached } from '@/pages/home/GoalReached'
 import { HeroCanvas } from '@/pages/home/HeroCanvas'
 import { NextSteps } from '@/pages/home/NextSteps'
 import { SuburbSummary } from '@/pages/home/SuburbSummary'
@@ -29,11 +30,12 @@ export function HomePage() {
     setQuery('')
     setError(null)
 
+    // Wait a beat: GSAP pins the goal section right after render and shifts the page.
     const reduced = prefersReducedMotion()
     requestAnimationFrame(() =>
       setTimeout(
         () =>
-          anchorRef.current?.scrollIntoView({
+          anchorRef.current!.scrollIntoView({
             behavior: reduced ? 'auto' : 'smooth',
             block: 'start',
           }),
@@ -187,7 +189,11 @@ export function HomePage() {
             <div ref={anchorRef} className="scroll-mt-[81px]" />
             <SuburbSummary suburb={suburb} onSwap={openHome} />
             <CityComparison suburb={suburb} />
-            <CommunityGoal suburb={suburb} />
+            {suburb.canopy >= suburb.goal ? (
+              <GoalReached suburb={suburb} />
+            ) : (
+              <CommunityGoal suburb={suburb} />
+            )}
             <WhyCanopy />
             <NextSteps suburb={suburb} />
           </>

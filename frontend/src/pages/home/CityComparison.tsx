@@ -12,6 +12,8 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
   const canopyGap = suburb.canopy - METRO.canopy
   const tallGap = suburb.tall - METRO.tall
   const below = canopyGap < 0
+  const canopyMax = Math.max(32, suburb.canopy)
+  const tallMax = Math.max(16, suburb.tall)
 
   return (
     <section ref={ref} data-s={state} className="relative px-5 py-16 md:px-14 md:py-20">
@@ -43,21 +45,21 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
                 value={suburb.canopy}
                 colour={below ? 'var(--heat)' : 'var(--leaf-bright)'}
                 i={0}
-                max={32}
+                max={canopyMax}
               />
               <Bar
                 name={`City of ${council.name}`}
                 value={council.canopy}
                 colour="var(--leaf)"
                 i={1}
-                max={32}
+                max={canopyMax}
               />
               <Bar
                 name="Melbourne average"
                 value={METRO.canopy}
                 colour="var(--neutral)"
                 i={2}
-                max={32}
+                max={canopyMax}
               />
             </div>
 
@@ -69,21 +71,21 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
                   value={suburb.tall}
                   colour={tallGap < 0 ? 'var(--heat)' : 'var(--leaf-bright)'}
                   i={3}
-                  max={16}
+                  max={tallMax}
                 />
                 <Bar
                   name={`City of ${council.name}`}
                   value={council.tall}
                   colour="var(--leaf)"
                   i={4}
-                  max={16}
+                  max={tallMax}
                 />
                 <Bar
                   name="Melbourne average"
                   value={METRO.tall}
                   colour="var(--neutral)"
                   i={5}
-                  max={16}
+                  max={tallMax}
                 />
               </div>
             </div>
@@ -109,7 +111,7 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
             <p className="mt-4 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
               points {below ? 'below' : 'above'} the Melbourne average
             </p>
-            <GapBar name={suburb.name} value={suburb.canopy} metro={METRO.canopy} max={32} below={below} />
+            <GapBar name={suburb.name} value={suburb.canopy} metro={METRO.canopy} max={canopyMax} below={below} />
             <p className="mt-6 text-[13px] text-[var(--ink-3)]">
               Rank {suburb.rank} of {MEASURED_COUNT} suburbs for canopy
             </p>
@@ -144,7 +146,7 @@ function GapBar({ name, value, metro, max, below }: {
   max: number
   below: boolean
 }) {
-  const pct = (v: number) => `${Math.min(100, (v / max) * 100)}%`
+  const pct = (v: number) => `${(v / max) * 100}%`
   const lo = Math.min(value, metro)
   const hi = Math.max(value, metro)
   const colour = below ? 'var(--heat)' : 'var(--leaf)'

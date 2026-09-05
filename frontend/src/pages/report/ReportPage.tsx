@@ -43,14 +43,13 @@ export function ReportPage() {
     step === 0 ? !!point && !!nearest : step === 1 ? !!reason : true
 
   const submit = () => {
-    if (!point) return
     setSending(true)
     setFailed(false)
     submitReport({
-      lat: point.lat,
-      lng: point.lng,
+      lat: point!.lat,
+      lng: point!.lng,
       reason,
-      suburbKey: nearest ? suburbKey(nearest.name) : '',
+      suburbKey: suburbKey(nearest!.name),
       createdAt: new Date().toISOString(),
     })
       .then((result) => setReference(result.reference))
@@ -62,7 +61,7 @@ export function ReportPage() {
     return (
       <ReportSubmitted
         reference={reference}
-        suburb={nearest?.name ?? 'your suburb'}
+        suburb={nearest!.name}
         onAnother={() => {
           setReference(null)
           setStep(0)
@@ -89,7 +88,7 @@ export function ReportPage() {
     <div className="flex flex-wrap items-center justify-between gap-4">
       <button
         type="button"
-        onClick={() => setStep((current) => Math.max(0, current - 1))}
+        onClick={() => setStep((current) => current - 1)}
         className="flex items-center gap-2 rounded-full border border-[rgba(217,45,32,.26)] bg-[rgba(217,45,32,.10)] px-6 py-3 text-[15px] text-[var(--heat)] transition-colors hover:border-[rgba(217,45,32,.5)] hover:bg-[rgba(217,45,32,.2)]"
       >
         <ArrowLeft size={15} strokeWidth={1.75} />
@@ -179,10 +178,10 @@ export function ReportPage() {
           {step === 1 && (
             <StepDescribe reason={reason} setReason={setReason} />
           )}
-          {step === 2 && point && (
+          {step === 2 && (
             <StepReview
-              suburb={nearest?.name ?? ''}
-              point={point}
+              suburb={nearest!.name}
+              point={point!}
               reason={reason}
             />
           )}

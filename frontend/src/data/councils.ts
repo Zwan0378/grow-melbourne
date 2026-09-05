@@ -52,7 +52,7 @@ export const HEAT_BANDS: ReadonlyArray<{ band: HeatBand; min: number }> = [
 ]
 
 export function heatBand(heat: number): HeatBand {
-  return [...HEAT_BANDS].reverse().find((b) => heat >= b.min)?.band ?? 'Low'
+  return [...HEAT_BANDS].reverse().find((b) => heat >= b.min)!.band
 }
 
 export function bandColour(band: HeatBand): string {

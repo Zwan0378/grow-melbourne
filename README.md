@@ -24,7 +24,7 @@ frontend/       React app, deployed as its own Vercel project
     library/    Map, API, PDF and animation helpers
 backend/        FastAPI service, deployed as its own Vercel project
   api/          Vercel entry point
-  app/          HTTP layer and the storage boundary
+  server/       HTTP layer and the storage boundary
   engine/       Scoring engine and the scripts that generate its data
   schema.sql    Database tables
 ```
@@ -40,7 +40,7 @@ Backend, from `backend/`:
 ```bash
 pip install -r requirements.txt
 export DATABASE_URL=...
-uvicorn app.main:app --reload --port 8000
+uvicorn server.main:app --reload --port 8000
 ```
 
 Frontend, from `frontend/` in a second terminal:

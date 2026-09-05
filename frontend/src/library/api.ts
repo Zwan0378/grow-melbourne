@@ -3,35 +3,28 @@ import type { ReportDraft, Spot } from '@/types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
-async function get<T>(path: string): Promise<T> {
-  const response = await fetch(`${BASE}${path}`)
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${BASE}${path}`, init)
   if (!response.ok) throw new Error(`${path} returned ${response.status}`)
-  return response.json() as Promise<T>
+  return response.json()
 }
 
-async function send<T>(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+export function fetchSpots(): Promise<Spot[]> {
+  return request('/api/spots')
+}
+
+export function submitReport(draft: ReportDraft): Promise<{ reference: string }> {
+  return request('/api/reports', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(draft),
   })
-  const payload = await response.json()
-  if (!response.ok) throw new Error(payload?.message ?? `${path} returned ${response.status}`)
-  return payload as T
 }
 
-export async function fetchSpots(): Promise<Spot[]> {
-  return get<Spot[]>('/api/spots')
+export function supportSpot(id: string): Promise<{ supports: number }> {
+  return request(`/api/spots/${id}/support`, { method: 'POST' })
 }
 
-export async function submitReport(draft: ReportDraft): Promise<{ reference: string }> {
-  return send<{ reference: string }>('POST', '/api/reports', draft)
-}
-
-export async function supportSpot(id: string): Promise<{ supports: number }> {
-  return send<{ supports: number }>('POST', `/api/spots/${id}/support`)
-}
-
-export async function unsupportSpot(id: string): Promise<{ supports: number }> {
-  return send<{ supports: number }>('DELETE', `/api/spots/${id}/support`)
+export function unsupportSpot(id: string): Promise<{ supports: number }> {
+  return request(`/api/spots/${id}/support`, { method: 'DELETE' })
 }

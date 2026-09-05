@@ -10,7 +10,7 @@ From this directory:
 ```bash
 pip install -r requirements.txt
 export DATABASE_URL=...
-uvicorn app.main:app --reload --port 8000
+uvicorn server.main:app --reload --port 8000
 ```
 
 Then, from `frontend/` in another terminal:
@@ -50,7 +50,7 @@ frontend's `suburbs.ts`, `councils.ts` and the ABS CSV.
 
 ## Storage
 
-`app/store.py` defines `ReportStore` — five methods, nothing else in the
+`server/store.py` defines `ReportStore` — five methods, nothing else in the
 service knows how storage works:
 
 ```python
@@ -71,13 +71,13 @@ running service reads it — it is the data you load into a fresh database after
 running `schema.sql`.
 
 To swap in another database, implement the same five methods and change the one
-line in `app/main.py` that constructs `STORE`. A report row is:
+line in `server/main.py` that constructs `STORE`. A report row is:
 
 ```
 lat, lng, street, suburb, suburbKey, council, supports, at, reason
 ```
 
-`at` must be `YYYY-MM-DDTHH:MM:SSZ` — `canonical_time()` in `app/main.py` normalises
+`at` must be `YYYY-MM-DDTHH:MM:SSZ` — `canonical_time()` in `server/main.py` normalises
 whatever the browser sends before it reaches the store.
 
 `all_reports()` returning everything is fine at this scale. If the table grows,

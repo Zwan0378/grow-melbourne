@@ -1,7 +1,7 @@
 """The priority scoring engine.
 
 Turns stored resident reports plus the open data for each suburb into scored
-spots. app/main.py calls load_context() once and build_spots() on every request.
+spots. server/main.py calls load_context() once and build_spots() on every request.
 
 How a score is built
   1. Decay    a report's weight falls from 1 to 0 over the TTL, 60 days by default.

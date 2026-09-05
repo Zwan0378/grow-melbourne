@@ -90,10 +90,8 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   }, [spots, query, sort])
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return
-
     const map = new MapLibreMap({
-      container: containerRef.current,
+      container: containerRef.current!,
       style: MAP_STYLE,
       center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
       zoom: 11,
@@ -127,9 +125,7 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   }, [])
 
   const select = useCallback((spot: Spot) => {
-    const map = mapRef.current
-    if (!map) return
-
+    const map = mapRef.current!
     setSelected(spot)
 
     if (!window.matchMedia('(min-width: 1024px)').matches) setPanelOpen(true)
@@ -145,9 +141,7 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   // Two effects on purpose: this one rebuilds the markers when the list changes,
   // the next only toggles a class. Rebuilding on every click made the map stutter.
   useEffect(() => {
-    const map = mapRef.current
-    if (!map) return
-
+    const map = mapRef.current!
     markersRef.current.forEach((marker) => marker.remove())
     markersRef.current.clear()
 
@@ -165,8 +159,8 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
     markersRef.current.forEach((marker, id) => {
       marker
         .getElement()
-        .querySelector('.gm-pin-body')
-        ?.classList.toggle('is-active', id === selected?.id)
+        .querySelector('.gm-pin-body')!
+        .classList.toggle('is-active', id === selected?.id)
     })
   }, [selected])
 
@@ -178,8 +172,7 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   }
 
   const onSupport = async () => {
-    if (!selected || supported.has(selected.id)) return
-    const id = selected.id
+    const id = selected!.id
     try {
       const result = await supportSpot(id)
       setSupportFailed(false)
@@ -191,8 +184,7 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   }
 
   const onUnsupport = async () => {
-    if (!selected || !supported.has(selected.id)) return
-    const id = selected.id
+    const id = selected!.id
     try {
       const result = await unsupportSpot(id)
       setSupportFailed(false)
