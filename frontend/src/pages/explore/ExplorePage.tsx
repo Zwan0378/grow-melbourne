@@ -1,7 +1,7 @@
 // Explore page. Loads every location once, then filters and sorts in memory.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AttributionControl, MapLibreMap, Marker, NavigationControl } from 'maplibre-gl'
-import { ChevronRight, ChevronUp, Search, X } from 'lucide-react'
+import { ArrowUpRight, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
 
 import { NavBar } from '@/components/layout/NavBar'
 import {
@@ -19,6 +19,7 @@ import { prefersReducedMotion } from '@/library/animationHelpers'
 import { fetchSpots, supportSpot, unsupportSpot } from '@/library/api'
 import { downloadPetition } from '@/library/petitionPdf'
 import { SpotDetailPanel } from '@/pages/explore/SpotDetailPanel'
+import { ReportPage } from '@/pages/report/ReportPage'
 import type { Spot } from '@/types'
 
 const NAV_BOTTOM = 92
@@ -43,7 +44,7 @@ function viewPadding() {
   }
 }
 
-export function ExplorePage() {
+export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const markersRef = useRef(new Map<string, Marker>())
@@ -56,6 +57,13 @@ export function ExplorePage() {
   const [panelOpen, setPanelOpen] = useState(false)
   const [supported, setSupported] = useState<Set<string>>(new Set())
   const [supportFailed, setSupportFailed] = useState(false)
+  // Keeps the form mounted while the card shrinks. Set during render so it never remounts.
+  const [closing, setClosing] = useState(false)
+  const [wasOpen, setWasOpen] = useState(reportOpen)
+  if (wasOpen !== reportOpen) {
+    setWasOpen(reportOpen)
+    setClosing(!reportOpen && !prefersReducedMotion())
+  }
 
   useEffect(() => {
     fetchSpots()
@@ -203,6 +211,53 @@ export function ExplorePage() {
     <div className="relative h-[100dvh] overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
       <NavBar active="Explore" />
       <div ref={containerRef} className="absolute inset-0 z-0" />
+
+      <div
+        className={`report-card absolute z-[600] overflow-hidden border border-[var(--line)] shadow-[var(--shadow-pop)] ${
+          reportOpen ? 'is-open' : ''
+        } ${closing ? 'is-closing' : ''}`}
+        style={{ background: 'rgba(255,253,248,0.97)' }}
+      >
+        <a
+          href="#/explore/report"
+          inert={reportOpen}
+          className="report-card-tab group flex items-center justify-between gap-3 px-6 text-[var(--ink)] transition-colors hover:bg-[var(--sunk)]"
+        >
+          <span>
+            <span className="block text-[16px] font-semibold tracking-[-0.02em]">
+              Report Location
+            </span>
+            <span className="block text-[16px] font-semibold tracking-[-0.02em]">
+              what you found
+            </span>
+          </span>
+          <ArrowUpRight
+            size={18}
+            strokeWidth={2}
+            className="shrink-0 text-[var(--leaf)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          />
+        </a>
+
+        {(reportOpen || closing) && (
+          <div
+            className="report-card-body text-[var(--ink)]"
+            onTransitionEnd={(event) => {
+              if (event.target === event.currentTarget) setClosing(false)
+            }}
+          >
+            <a
+              href="#/explore"
+              aria-label="Close report"
+              className="absolute right-5 top-5 z-10 grid h-12 w-12 place-items-center rounded-full bg-[var(--heat)] text-white shadow-[var(--shadow-card)] transition-transform hover:scale-105"
+            >
+              <X size={22} strokeWidth={2.25} />
+            </a>
+            <div className="h-full overflow-auto">
+              <ReportPage />
+            </div>
+          </div>
+        )}
+      </div>
 
       <aside
         id="explore-panel"

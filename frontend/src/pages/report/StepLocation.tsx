@@ -95,10 +95,10 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.38fr_0.62fr]">
-      <Panel>
-        <div className="relative overflow-hidden rounded-[var(--r-lg)]">
-          <div ref={containerRef} className="h-[52vh] min-h-[380px] w-full" />
+    <div className="grid min-h-0 gap-4 lg:h-full lg:grid-cols-[1.38fr_0.62fr]">
+      <Panel className="flex min-h-[360px] flex-col">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-[var(--r-lg)]">
+          <div ref={containerRef} className="absolute inset-0" />
           <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] p-3">
             <form
               onSubmit={(event) => {

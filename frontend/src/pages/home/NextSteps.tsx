@@ -42,7 +42,7 @@ export function NextSteps({ suburb }: { suburb: Suburb }) {
         </a>
 
         <a
-          href="#/report"
+          href="#/explore/report"
           className="card rise group flex min-h-[300px] flex-col rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--card)] p-10 md:p-12"
           style={{ '--i': 1 } as StyleWithVars}
           onMouseMove={trackCardPointer}

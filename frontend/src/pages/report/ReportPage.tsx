@@ -1,10 +1,7 @@
-// Report page. Holds the three-step form state and submits the report.
+// Report form. Lives inside the card on the Explore page and submits the report.
 import { useEffect, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
-import { Footer } from '@/components/layout/Footer'
-import { NavBar } from '@/components/layout/NavBar'
 import { fetchSpots, submitReport } from '@/library/api'
 import { suburbAt, suburbKey } from '@/library/suburbSearch'
 import { ReportSubmitted } from '@/pages/report/ReportSubmitted'
@@ -63,19 +60,16 @@ export function ReportPage() {
 
   if (reference) {
     return (
-      <ReportShell>
-        <ReportSubmitted
-          reference={reference}
-          suburb={nearest?.name ?? 'your suburb'}
-          onAnother={() => {
-            setReference(null)
-            setStep(0)
-            setPoint(null)
-            setReason('')
-          }}
-        />
-        <Footer />
-      </ReportShell>
+      <ReportSubmitted
+        reference={reference}
+        suburb={nearest?.name ?? 'your suburb'}
+        onAnother={() => {
+          setReference(null)
+          setStep(0)
+          setPoint(null)
+          setReason('')
+        }}
+      />
     )
   }
 
@@ -113,25 +107,25 @@ export function ReportPage() {
   )
 
   return (
-    <ReportShell>
-      <section className="relative px-5 pb-6 pt-24 md:px-14 md:pt-28">
+    <div className="flex h-full flex-col">
+      <section className="relative shrink-0 px-5 pb-4 pt-6 md:px-8 md:pt-7">
         <span
           aria-hidden="true"
-          className="breathe pointer-events-none absolute inset-x-0 top-6 -z-0 mx-auto h-[440px] max-w-[900px]"
+          className="breathe pointer-events-none absolute inset-x-0 top-0 -z-0 mx-auto h-[320px] max-w-[900px]"
           style={{
             background:
               'radial-gradient(closest-side, rgba(62,154,99,.15) 0%, rgba(62,154,99,.05) 48%, transparent 78%)',
           }}
         />
 
-        <div className="relative mx-auto max-w-[1080px]">
+        <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pr-14">
           {step === 0 && (
-            <h1 className="max-w-[19ch] text-4xl font-semibold leading-[1.06] tracking-[-0.042em] md:text-[56px]">
+            <h1 className="max-w-[19ch] text-[30px] font-semibold leading-[1.06] tracking-[-0.042em] md:text-[40px]">
               Tell us where a tree <span className="hl">belongs</span>.
             </h1>
           )}
 
-          <ol className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-3">
+          <ol className="flex flex-wrap items-center gap-x-3 gap-y-3">
             {STEPS.map((label, index) => (
               <li key={label} className="flex items-center gap-3">
                 <button
@@ -171,8 +165,8 @@ export function ReportPage() {
         </div>
       </section>
 
-      <section className="relative px-5 pb-20 md:px-14">
-        <div className="mx-auto max-w-[1080px]">
+      <section className="flex min-h-0 flex-1 flex-col px-5 pb-5 md:px-8 md:pb-8">
+        <div className="flex min-h-0 flex-1 flex-col">
           {step === 0 && (
             <StepLocation
               point={point}
@@ -193,20 +187,9 @@ export function ReportPage() {
             />
           )}
 
-          {step > 0 && <div className="mt-8">{actions}</div>}
+          {step > 0 && <div className="mt-auto pt-6">{actions}</div>}
         </div>
       </section>
-
-      <Footer />
-    </ReportShell>
-  )
-}
-
-function ReportShell({ children }: { children: ReactNode }) {
-  return (
-    <div className="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)]">
-      <NavBar active="Report" />
-      {children}
     </div>
   )
 }

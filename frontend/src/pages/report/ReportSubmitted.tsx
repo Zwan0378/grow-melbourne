@@ -9,7 +9,7 @@ interface ReportSubmittedProps {
 
 export function ReportSubmitted({ reference, suburb, onAnother }: ReportSubmittedProps) {
   return (
-    <section className="relative px-5 pb-24 pt-32 text-center md:px-14">
+    <section className="relative px-5 pb-24 pt-20 text-center md:px-14">
       <span
         aria-hidden="true"
         className="breathe pointer-events-none absolute inset-x-0 top-16 -z-0 mx-auto h-[460px] max-w-[820px]"

@@ -287,6 +287,74 @@
     pointer-events: none;
   }
 
+  /* Report card on the Explore page: a small tab that grows to fill the page below the nav. */
+  /* The tab and the form both sit at the top right with fixed sizes, so only the clip animates. */
+  .report-card {
+    top: 88px;
+    right: 12px;
+    width: 224px;
+    height: 84px;
+    border-radius: var(--r-lg);
+    transition:
+      width 0.55s var(--ease-out),
+      height 0.55s var(--ease-out);
+  }
+
+  .report-card.is-open {
+    width: calc(100% - 24px);
+    height: calc(100% - 100px);
+  }
+
+  .report-card-tab,
+  .report-card-body {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .report-card-tab {
+    width: 224px;
+    height: 84px;
+  }
+
+  .report-card-body {
+    width: calc(100vw - 24px);
+    height: calc(100dvh - 100px);
+    background: var(--card);
+    animation: fadeIn 0.3s var(--ease-out); /* no fill mode, so the closing fade can win */
+    transition: opacity 0.25s var(--ease-out);
+  }
+
+  /* Fade starts once the card has nearly finished shrinking. */
+  .report-card.is-closing .report-card-body {
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0.35s;
+  }
+
+  @media (min-width: 1024px) {
+    .report-card,
+    .report-card-tab {
+      width: 256px;
+      height: 88px;
+    }
+
+    .report-card {
+      top: 101px;
+      right: 24px;
+    }
+
+    .report-card.is-open {
+      width: calc(100% - 48px);
+      height: calc(100% - 125px);
+    }
+
+    .report-card-body {
+      width: calc(100vw - 48px);
+      height: calc(100dvh - 125px);
+    }
+  }
+
   .menu-item {
     animation: fadeUp 0.5s var(--ease-out) both;
     transition: transform 0.18s var(--ease-out);
@@ -433,6 +501,15 @@
   }
   to {
     transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -624,8 +701,11 @@
   .navbar-zone,
   .navbar-shell,
   .nav-links,
-  .nav-link {
+  .nav-link,
+  .report-card,
+  .report-card-body {
     transition: none;
+    animation: none;
   }
 
   .breathe,

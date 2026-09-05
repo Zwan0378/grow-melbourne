@@ -8,7 +8,6 @@ import { goHome } from '@/library/goHome'
 const LINKS = [
   { label: 'Home', href: '#/' },
   { label: 'Explore', href: '#/explore' },
-  { label: 'Report', href: '#/report' },
 ] as const
 
 export type NavLabel = (typeof LINKS)[number]['label']
