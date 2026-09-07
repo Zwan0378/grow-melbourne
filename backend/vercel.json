@@ -1,0 +1,12 @@
+{
+  "regions": ["syd1"],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{server,engine}/**",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" }
+  ]
+}
