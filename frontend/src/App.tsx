@@ -1,4 +1,4 @@
-// Routes on the URL hash. Explore loads only when opened.
+// Routes on the URL hash. Explore and Councils load only when opened.
 import { lazy, Suspense } from 'react'
 
 import { useHashRoute } from '@/hooks/useHashRoute'
@@ -6,6 +6,9 @@ import { HomePage } from '@/pages/home/HomePage'
 
 const ExplorePage = lazy(() =>
   import('@/pages/explore/ExplorePage').then((m) => ({ default: m.ExplorePage })),
+)
+const CouncilsPage = lazy(() =>
+  import('@/pages/councils/CouncilsPage').then((m) => ({ default: m.CouncilsPage })),
 )
 
 export default function App() {
@@ -15,6 +18,13 @@ export default function App() {
     return (
       <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
         <ExplorePage reportOpen={hash.startsWith('#/explore/report')} />
+      </Suspense>
+    )
+
+  if (hash.startsWith('#/councils'))
+    return (
+      <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
+        <CouncilsPage councilId={hash.split('/')[2] || null} />
       </Suspense>
     )
 

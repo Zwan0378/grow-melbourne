@@ -1,6 +1,7 @@
 // Detail view for one location: its reports, the open data, and the score breakdown.
-import { ArrowLeft, Check, Download, Heart, X } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Check, Download, Heart, X } from 'lucide-react'
 
+import { COUNCILS } from '@/data/councils'
 import { scoreColour, scoreInk } from '@/library/map'
 import type { Spot } from '@/types'
 
@@ -41,6 +42,7 @@ export function SpotDetailPanel({
 }: SpotDetailPanelProps) {
   const { context } = spot
   const gap = Math.round((context.councilTarget - context.canopy) * 10) / 10
+  const councilId = COUNCILS.find((council) => council.name === spot.council)!.id
 
   return (
     <>
@@ -166,6 +168,13 @@ export function SpotDetailPanel({
           <Download size={15} strokeWidth={2} />
           Download the petition PDF
         </button>
+        <a
+          href={`#/councils/${councilId}`}
+          className="flex h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] px-5 text-[14px] text-[var(--ink-2)] transition-colors hover:border-[var(--leaf-line)] hover:text-[var(--leaf)]"
+        >
+          Where to send it: City of {spot.council}
+          <ArrowUpRight size={14} strokeWidth={2} />
+        </a>
         {supported ? (
           <div className="flex w-full items-center gap-2">
             <div className="flex h-[42px] min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--leaf-line)] bg-[var(--leaf-soft)] px-5">

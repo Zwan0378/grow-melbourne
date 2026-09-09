@@ -40,8 +40,16 @@ export interface Suburb extends LatLng {
   perYear: number
   rank: number
   summary: string
+  population: number | null
   populationDensity: number | null
   seifaIrsdDecile: number | null
+}
+
+// One row in a search suggestion list: the place, its postcode, and the council on the right.
+export interface SuburbSuggestion {
+  name: string
+  postcode: string | null
+  meta: string
 }
 
 export type SuburbLookup =
@@ -85,6 +93,33 @@ export interface Spot {
   scoreParts: SpotScoreParts
   context: SpotContext
 }
+
+export type RequestChannel = 'dedicated_form' | 'general_enquiry_form' | 'phone_email_only'
+
+// One council's published contact points, copied from its own site and dated.
+export interface CouncilChannels {
+  councilId: string
+  requestChannel: RequestChannel
+  requestUrl: string | null
+  requestNote: string | null
+  petitionEmail: string | null
+  petitionFormUrl: string | null
+  phone: string
+  email: string
+  verified: string
+  verifiedBy: string
+}
+
+export interface Locality {
+  name: string
+  postcode: string | null
+  councils: Council[]
+}
+
+export type CouncilLookup =
+  | { kind: 'empty' }
+  | { kind: 'found'; place: string; councils: Council[] }
+  | { kind: 'unknown'; query: string }
 
 export interface ReportDraft {
   lat: number

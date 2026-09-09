@@ -1,6 +1,7 @@
 // Builds the council advocacy PDF for one reported location.
 import { jsPDF } from 'jspdf'
 
+import { channelsFor } from '@/data/councilChannels'
 import { COUNCILS } from '@/data/councils'
 import type { Spot } from '@/types'
 
@@ -13,11 +14,28 @@ const SOURCES = [
   'Resident reports: submitted through growmelbourne.app. No personal information is collected, so the counts are reports received, not verified individuals.',
 ]
 
+function council(councilName: string) {
+  return COUNCILS.find((entry) => entry.name === councilName)!
+}
+
+// Where the resident sends this PDF, from the council channels register.
+function destination(councilName: string): string {
+  const { id } = council(councilName)
+  const channels = channelsFor(id)
+  if (!channels) {
+    return `The City of ${councilName}'s channel for community correspondence has not been verified yet. See grow-melbourne.com/#/councils/${id} for the current status, or use the council's own website.`
+  }
+  const where = channels.petitionEmail
+    ? `Email this document to ${channels.petitionEmail}`
+    : `Submit this document through the council's contact form at ${channels.petitionFormUrl}`
+  return `${where}. Channel published by the council and checked on ${when(`${channels.verified}T00:00:00`)}. The resident sends it; Grow Melbourne sends nothing on anyone's behalf.`
+}
+
 function targetSource(councilName: string): string {
-  const council = COUNCILS.find((entry) => entry.name === councilName)!
-  return council.goalBasis === 'council'
-    ? `Canopy target: the City of ${council.name}'s own published urban forest target, ${council.goalSource}`
-    : `Canopy target: the City of ${council.name} publishes none, so the ${council.region} regional target stands in. ${council.goalSource}`
+  const { name, goalBasis, goalSource, region } = council(councilName)
+  return goalBasis === 'council'
+    ? `Canopy target: the City of ${name}'s own published urban forest target, ${goalSource}`
+    : `Canopy target: the City of ${name} publishes none, so the ${region} regional target stands in. ${goalSource}`
 }
 
 function when(value: string) {
@@ -133,6 +151,10 @@ export function downloadPetition(spot: Spot) {
   })
 
   y += 14
+  rule()
+  line('Where to send this', 11, 'bold', 6)
+  line(destination(spot.council), 9.5, 'normal', 10, 60)
+
   rule()
   line('Sources', 11, 'bold', 6)
   line(SOURCES[0], 9, 'normal', 4, 110)

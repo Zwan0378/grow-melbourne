@@ -23,5 +23,4 @@ dist-ssr
 *.sln
 *.sw?
 
-backend/server/__pycache__/
-backend/engine/__pycache__/
+__pycache__/
