@@ -105,9 +105,8 @@ export interface CouncilChannels {
   petitionEmail: string | null
   petitionFormUrl: string | null
   phone: string
-  email: string
+  email: string | null
   verified: string
-  verifiedBy: string
 }
 
 export interface Locality {

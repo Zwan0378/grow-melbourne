@@ -7,14 +7,6 @@ import type { Council, CouncilChannels } from '@/types'
 
 const BUTTON =
   'inline-flex items-center gap-2 rounded-full bg-[var(--leaf)] px-6 py-3 text-[15px] font-medium text-[var(--on-leaf)] transition-transform hover:scale-[1.03] active:scale-[0.98]'
-function when(iso: string) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString('en-AU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
-
 interface CouncilCardProps {
   council: Council
   via: string | null
@@ -54,11 +46,15 @@ export function CouncilCard({ council, via }: CouncilCardProps) {
               General enquiries{' '}
               <a href={`tel:${channels.phone.replace(/\s/g, '')}`} className="font-tech text-[var(--ink-2)] hover:text-[var(--leaf)]">
                 {channels.phone}
-              </a>{' '}
-              ·{' '}
-              <a href={`mailto:${channels.email}`} className="text-[var(--ink-2)] hover:text-[var(--leaf)]">
-                {channels.email}
               </a>
+              {channels.email && (
+                <>
+                  {' · '}
+                  <a href={`mailto:${channels.email}`} className="text-[var(--ink-2)] hover:text-[var(--leaf)]">
+                    {channels.email}
+                  </a>
+                </>
+              )}
             </span>
             <span>All links are published by the council</span>
           </div>
@@ -94,15 +90,6 @@ function Step({ title, note, children }: { title: string; note?: string; childre
   )
 }
 
-function Verified({ date }: { date: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--ink-3)]">
-      <Check size={13} strokeWidth={2.5} className="text-[var(--leaf-bright)]" />
-      Checked <span className="font-tech">{when(date)}</span>
-    </span>
-  )
-}
-
 function RequestStep({ council, channels }: { council: Council; channels: CouncilChannels }) {
   const note = channels.requestNote ? ` ${channels.requestNote}` : ''
 
@@ -119,11 +106,10 @@ function RequestStep({ council, channels }: { council: Council; channels: Counci
           <CircleAlert size={15} strokeWidth={2} />
           No public request form
         </span>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+        <div className="mt-4">
           <a href={`tel:${channels.phone.replace(/\s/g, '')}`} className="font-tech text-[22px] font-medium">
             {channels.phone}
           </a>
-          <Verified date={channels.verified} />
         </div>
       </>
     )
@@ -139,15 +125,14 @@ function RequestStep({ council, channels }: { council: Council; channels: Counci
       <p className="mt-2 max-w-[58ch] text-[14.5px] leading-relaxed text-[var(--ink-2)]">
         {dedicated
           ? 'Use it to ask for a new tree on your nature strip. The council assesses the site and plants in its next season.'
-          : "Lodge a new tree request through the council's general request form, or call customer service."}
+          : "Its street tree page explains how to lodge a request through the council's general request form, or call customer service."}
         {note}
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+      <div className="mt-4">
         <a href={channels.requestUrl!} target="_blank" rel="noopener" className={BUTTON}>
-          Open the request form
+          {dedicated ? 'Open the request form' : "Open the council's tree page"}
           <ArrowUpRight size={15} strokeWidth={2} />
         </a>
-        <Verified date={channels.verified} />
       </div>
     </>
   )
