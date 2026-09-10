@@ -11,10 +11,6 @@ const UNIQUE_SUBURBS = [...new Map(SUBURBS.map((s) => [s.name, s])).values()].so
   (a, b) => (b.population ?? -1) - (a.population ?? -1),
 )
 
-export function populationOf(name: string): number {
-  return UNIQUE_SUBURBS.find((s) => s.name === name)?.population ?? -1
-}
-
 function isMelbournePostcode(value: string): boolean {
   const code = Number(value)
   if (!Number.isInteger(code)) return false

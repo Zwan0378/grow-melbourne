@@ -2,21 +2,22 @@
 import { LOCALITY_COUNCILS } from '@/data/councilAreas'
 import { COUNCILS } from '@/data/councils'
 import { SUBURBS } from '@/data/suburbs'
-import { populationOf } from '@/library/suburbSearch'
 import type { Council, CouncilLookup, Locality, SuburbSuggestion } from '@/types'
 
 const SESSION_KEY = 'gm-suburb'
 const SUGGESTION_LIMIT = 6
 
 const councilById = new Map(COUNCILS.map((council) => [council.id, council]))
-const postcodeByName = new Map(SUBURBS.map((suburb) => [suburb.name, suburb.postcode]))
+const suburbByName = new Map(SUBURBS.map((suburb) => [suburb.name, suburb]))
+
+const population = (name: string) => suburbByName.get(name)?.population ?? -1
 
 // Most residents first, so a short query surfaces the busiest suburbs.
 export const LOCALITIES: Locality[] = LOCALITY_COUNCILS.map(([name, ...ids]) => ({
   name,
-  postcode: postcodeByName.get(name) ?? null,
+  postcode: suburbByName.get(name)?.postcode ?? null,
   councils: ids.map((id) => councilById.get(id)!),
-})).sort((a, b) => populationOf(b.name) - populationOf(a.name))
+})).sort((a, b) => population(b.name) - population(a.name))
 
 export function findCouncil(id: string): Council | undefined {
   return councilById.get(id)
