@@ -109,7 +109,7 @@ def build_spots(reports, ctx, envp, now, ttl=60):
             "id": f"cell_{gx}_{gy}",
             "lat": round(sum(r["lat"] for r in rs) / len(rs), 5),
             "lng": round(sum(r["lng"] for r in rs) / len(rs), 5),
-            "street": mode([r["street"] for r in rs]),
+            "street": mode([r["street"] for r in rs if r["street"]] or [None]),
             "suburb": mode([r["suburb"] for r in rs]),
             "suburbKey": sk, "council": mode([r["council"] for r in rs]),
             "reports": len(rs), "supports": max(r["supports"] for r in rs),

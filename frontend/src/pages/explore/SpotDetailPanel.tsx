@@ -1,21 +1,23 @@
-// Detail view for one location: its reports, the open data, and the score breakdown.
-import { ArrowLeft, Check, Download, Heart, X } from 'lucide-react'
+// Detail view for one location: its reports, its score, and where to send the petition.
+import { useState } from 'react'
+import { ArrowLeft, ArrowUpRight, Check, Download, Heart, Info, X } from 'lucide-react'
 
+import { COUNCILS } from '@/data/councils'
 import { scoreColour, scoreInk } from '@/library/map'
 import type { Spot } from '@/types'
 
-const WEIGHTS: Record<string, { label: string; weight: number }> = {
-  canopyGap: { label: 'Canopy gap', weight: 0.3 },
-  heat: { label: 'Heat', weight: 0.25 },
-  density: { label: 'People nearby', weight: 0.15 },
-  disadvantage: { label: 'Disadvantage', weight: 0.2 },
-  demand: { label: 'Resident reports', weight: 0.1 },
+const PART_LABELS: Record<string, string> = {
+  canopyGap: 'Canopy gap',
+  heat: 'Heat',
+  density: 'People nearby',
+  disadvantage: 'Disadvantage',
+  demand: 'Resident reports',
 }
 
 function when(value: string) {
   return new Date(value).toLocaleDateString('en-AU', {
     day: 'numeric',
-    month: 'long',
+    month: 'short',
     year: 'numeric',
   })
 }
@@ -39,8 +41,8 @@ export function SpotDetailPanel({
   onUnsupport,
   onDownload,
 }: SpotDetailPanelProps) {
-  const { context } = spot
-  const gap = Math.round((context.councilTarget - context.canopy) * 10) / 10
+  const [showScore, setShowScore] = useState(false)
+  const councilId = COUNCILS.find((council) => council.name === spot.council)!.id
 
   return (
     <>
@@ -68,23 +70,81 @@ export function SpotDetailPanel({
           >
             {spot.score}
           </span>
-          <p className="text-[12.5px] leading-relaxed text-[var(--ink-2)]">
-            Priority score out of 100, from the canopy gap, heat, and how many residents reported
-            this place.
-          </p>
+          <p className="flex-1 text-[13px] text-[var(--ink-2)]">Priority score out of 100</p>
+          <button
+            type="button"
+            onClick={() => setShowScore((value) => !value)}
+            aria-expanded={showScore}
+            aria-controls="score-breakdown"
+            aria-label="How the score is built"
+            title="How the score is built"
+            className={`grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full border transition-colors ${
+              showScore
+                ? 'border-[var(--leaf-line)] bg-[var(--leaf-soft)] text-[var(--leaf)]'
+                : 'border-[var(--line)] text-[var(--ink-3)] hover:border-[var(--leaf-line)] hover:text-[var(--leaf)]'
+            }`}
+          >
+            <Info size={14} strokeWidth={2} />
+          </button>
         </div>
+
+        {showScore && (
+          <div
+            id="score-breakdown"
+            className="fade-up mt-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-4"
+          >
+            <p className="label">How the score is built</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--ink-2)]">
+              Five inputs, each ranked 0–100 against every Melbourne suburb, then weighted.
+            </p>
+            <ul className="mt-3 space-y-2.5">
+              {Object.entries(spot.scoreParts).map(([key, value]) => (
+                <li key={key} className="grid grid-cols-[108px_1fr_32px] items-center gap-3 text-[13px]">
+                  <span className="text-[var(--ink-2)]">{PART_LABELS[key]}</span>
+                  <span className="h-1.5 overflow-hidden rounded-full bg-[var(--sunk)]">
+                    <span
+                      className="block h-full rounded-full"
+                      style={{
+                        width: `${value ?? 0}%`,
+                        background: value === null ? 'var(--neutral)' : 'var(--leaf)',
+                      }}
+                    />
+                  </span>
+                  <span className="text-right font-tech text-[12px] text-[var(--ink-3)]">
+                    {value === null ? '—' : value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
         <p className="label">What residents said</p>
-        <p className="mt-2 text-[14px] leading-relaxed text-[var(--ink)]">
-          {spot.reports} {spot.reports === 1 ? 'report' : 'reports'} between {when(spot.firstReportedAt)}{' '}
-          and {when(spot.lastReportedAt)}, and {spot.supports} people marked the same problem.
-        </p>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="rounded-2xl bg-[var(--sunk)] px-4 py-3.5">
+            <p className="text-[28px] font-semibold leading-none tracking-[-0.03em]">{spot.reports}</p>
+            <p className="mt-1.5 text-[13px] text-[var(--ink-2)]">
+              {spot.reports === 1 ? 'report' : 'reports'}
+            </p>
+            <p className="mt-2 text-[12px] leading-snug text-[var(--ink-3)]">
+              {spot.firstReportedAt === spot.lastReportedAt
+                ? when(spot.firstReportedAt)
+                : `${when(spot.firstReportedAt)} – ${when(spot.lastReportedAt)}`}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[var(--sunk)] px-4 py-3.5">
+            <p className="text-[28px] font-semibold leading-none tracking-[-0.03em]">{spot.supports}</p>
+            <p className="mt-1.5 text-[13px] leading-snug text-[var(--ink-2)]">
+              {spot.supports === 1 ? 'person' : 'people'} marked the same problem
+            </p>
+          </div>
+        </div>
 
-        <ul className="mt-3 space-y-1.5">
+        <ul className="mt-6 space-y-2.5">
           {Object.entries(spot.reasons).map(([reason, count]) => (
-            <li key={reason} className="flex items-center gap-3 text-[13px]">
+            <li key={reason} className="flex items-center gap-3 text-[14.5px]">
               <span className="min-w-0 flex-1 truncate text-[var(--ink-2)]">{reason}</span>
               <span className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--sunk)]">
                 <span
@@ -92,66 +152,7 @@ export function SpotDetailPanel({
                   style={{ width: `${(count / spot.reports) * 100}%` }}
                 />
               </span>
-              <span className="w-4 text-right font-tech text-[12px] text-[var(--ink-3)]">{count}</span>
-            </li>
-          ))}
-        </ul>
-
-
-        <p className="label mt-7">What the data shows</p>
-        <dl className="mt-2 divide-y divide-[var(--line)]">
-          <Row
-            term="Tree canopy"
-            value={`${context.canopy}%`}
-            meta={`${gap} points below the ${context.councilTarget}% target for ${context.targetYear}`}
-          />
-          <Row
-            term="Heat"
-            value={`${context.uhiVsMedian > 0 ? '+' : '−'}${Math.abs(context.uhiVsMedian).toFixed(1)}°`}
-            meta="against the median Melbourne suburb"
-          />
-          <Row
-            term="Trees over 15 m"
-            value={`${context.tall15mPlus}%`}
-            meta="the trees tall enough to shade a street"
-          />
-          <Row
-            term="People per km²"
-            value={
-              context.populationDensity === null
-                ? 'no figure'
-                : context.populationDensity.toLocaleString()
-            }
-            meta="ABS Census 2021, usual resident population"
-            muted={context.populationDensity === null}
-          />
-          <Row
-            term="Disadvantage"
-            value={
-              context.seifaIrsdDecile === null ? 'no figure' : `decile ${context.seifaIrsdDecile}`
-            }
-            meta="ABS SEIFA 2021 IRSD, 1 = most disadvantaged"
-            muted={context.seifaIrsdDecile === null}
-          />
-        </dl>
-
-        <p className="label mt-7">How the score is built</p>
-        <ul className="mt-2 space-y-2">
-          {Object.entries(spot.scoreParts).map(([key, value]) => (
-            <li key={key} className="flex items-center gap-3 text-[13px]">
-              <span className="w-[104px] shrink-0 text-[var(--ink-2)]">{WEIGHTS[key].label}</span>
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--sunk)]">
-                <span
-                  className="block h-full rounded-full"
-                  style={{
-                    width: `${value ?? 0}%`,
-                    background: value === null ? 'var(--neutral)' : 'var(--leaf)',
-                  }}
-                />
-              </span>
-              <span className="w-11 text-right font-tech text-[12px] text-[var(--ink-3)]">
-                {value === null ? '—' : value}
-              </span>
+              <span className="w-4 text-right font-tech text-[13px] text-[var(--ink-3)]">{count}</span>
             </li>
           ))}
         </ul>
@@ -166,6 +167,13 @@ export function SpotDetailPanel({
           <Download size={15} strokeWidth={2} />
           Download the petition PDF
         </button>
+        <a
+          href={`#/councils/${councilId}`}
+          className="flex h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[var(--leaf-line)] bg-[var(--leaf-soft)] px-5 text-[14px] font-medium text-[var(--leaf)] transition-colors hover:bg-[rgba(42,112,71,.16)]"
+        >
+          Where to send PDF: City of {spot.council}
+          <ArrowUpRight size={14} strokeWidth={2} />
+        </a>
         {supported ? (
           <div className="flex w-full items-center gap-2">
             <div className="flex h-[42px] min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--leaf-line)] bg-[var(--leaf-soft)] px-5">
@@ -188,9 +196,9 @@ export function SpotDetailPanel({
           <button
             type="button"
             onClick={onSupport}
-            className="flex h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] px-5 text-[14px] text-[var(--ink-2)] transition-colors hover:border-[var(--leaf-line)] hover:text-[var(--leaf)]"
+            className="flex h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[rgba(217,45,32,.25)] bg-[rgba(217,45,32,.08)] px-5 text-[14px] font-medium text-[#b8322a] transition-colors hover:bg-[rgba(217,45,32,.14)]"
           >
-            <Heart size={14} strokeWidth={1.75} />I have the same problem here
+            <Heart size={14} strokeWidth={2} />I have the same problem here
           </button>
         )}
         {supportFailed && (
@@ -200,28 +208,5 @@ export function SpotDetailPanel({
         )}
       </div>
     </>
-  )
-}
-
-interface RowProps {
-  term: string
-  value: string
-  meta: string
-  muted?: boolean
-}
-
-function Row({ term, value, meta, muted }: RowProps) {
-  return (
-    <div className="grid grid-cols-[92px_1fr] gap-3 py-2.5">
-      <dt className="text-[13px] text-[var(--ink-3)]">{term}</dt>
-      <dd>
-        <span
-          className={`text-[14px] font-medium ${muted ? 'text-[var(--ink-3)]' : 'text-[var(--ink)]'}`}
-        >
-          {value}
-        </span>
-        <span className="mt-0.5 block text-[11.5px] leading-relaxed text-[var(--ink-3)]">{meta}</span>
-      </dd>
-    </div>
   )
 }

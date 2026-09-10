@@ -1,14 +1,16 @@
 // Home page. Handles suburb search and geolocation; the sections below render
 // once a suburb is chosen.
-import { useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, CircleAlert, Crosshair, Loader2, Search } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { CircleAlert, Crosshair, Loader2 } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
 import { NavBar } from '@/components/layout/NavBar'
+import { SuburbCombobox } from '@/components/ui/SuburbCombobox'
 import { SUBURB_NAME_COUNT } from '@/data/suburbs'
 import { prefersReducedMotion } from '@/library/animationHelpers'
+import { rememberSuburb } from '@/library/councilSearch'
 import { openHome } from '@/library/goHome'
-import { lookupSuburb, suburbAt } from '@/library/suburbSearch'
+import { lookupSuburb, suburbAt, suggestSuburbs } from '@/library/suburbSearch'
 import { CityComparison } from '@/pages/home/CityComparison'
 import { CommunityGoal } from '@/pages/home/CommunityGoal'
 import { GoalReached } from '@/pages/home/GoalReached'
@@ -20,15 +22,14 @@ import type { Suburb } from '@/types'
 
 export function HomePage() {
   const [suburb, setSuburb] = useState<Suburb | null>(null)
-  const [query, setQuery] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
   const anchorRef = useRef<HTMLDivElement>(null)
 
   const showSuburb = (next: Suburb) => {
     setSuburb(next)
-    setQuery('')
     setError(null)
+    rememberSuburb(next.name)
 
     // Wait a beat: GSAP pins the goal section right after render and shifts the page.
     const reduced = prefersReducedMotion()
@@ -63,8 +64,7 @@ export function HomePage() {
     )
   }
 
-  const handleSearch = (event: FormEvent) => {
-    event.preventDefault()
+  const handleSearch = (query: string) => {
     const result = lookupSuburb(query)
 
     switch (result.kind) {
@@ -123,40 +123,17 @@ export function HomePage() {
             className="hero-anim hero-fade relative mt-9 w-full max-w-[540px]"
             style={{ animationDelay: '0.9s' }}
           >
-            <label htmlFor="suburb" className="sr-only">
-              Search your suburb or postcode
-            </label>
-            <form
-              onSubmit={handleSearch}
-              className="flex items-center gap-2 rounded-full border bg-[rgba(255,253,248,.86)] py-2 pl-5 pr-2 shadow-[var(--shadow-card)] backdrop-blur-md transition-colors focus-within:border-[var(--leaf-line)]"
-              style={{ borderColor: error ? 'rgba(217,45,32,.5)' : 'var(--line)' }}
-            >
-              <Search size={18} strokeWidth={1.75} className="shrink-0 text-[var(--ink-3)]" />
-              <input
-                id="suburb"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value)
-                  if (error) setError(null)
-                }}
-                placeholder="Your suburb or postcode"
-                autoComplete="off"
-                aria-invalid={!!error}
-                aria-describedby={error ? 'suburb-error' : undefined}
-                className="min-w-0 flex-1 bg-transparent py-2 text-[16px] outline-none placeholder:text-[var(--ink-3)]"
-              />
-              <button
-                type="submit"
-                className="flex shrink-0 items-center gap-2 rounded-full bg-[var(--leaf)] px-6 py-3 text-[15px] font-medium text-[var(--on-leaf)] transition-transform hover:scale-[1.03] active:scale-[0.98]"
-              >
-                Show me
-                <ArrowRight size={16} strokeWidth={2} />
-              </button>
-            </form>
+            <SuburbCombobox
+              placeholder="Your suburb or postcode"
+              action="Show me"
+              invalid={!!error}
+              suggest={suggestSuburbs}
+              onSearch={handleSearch}
+              onChange={() => setError(null)}
+            />
 
             {error && (
               <p
-                id="suburb-error"
                 role="alert"
                 className="fade-up mx-auto mt-3.5 flex w-full max-w-[46ch] items-start gap-2 text-left text-[13.5px] leading-relaxed text-[var(--heat)]"
               >

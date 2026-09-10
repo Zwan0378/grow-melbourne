@@ -14,6 +14,7 @@ sys.path.insert(0, str(BACKEND / "engine"))
 
 from score_engine import build_spots, load_context  # noqa: E402
 
+from .geocode import street_name  # noqa: E402
 from .store import PostgresReportStore, ReportStore  # noqa: E402
 
 TTL_DAYS = 60
@@ -87,7 +88,7 @@ def create_report(draft: ReportDraft):
     reference = STORE.add_report({
         "lat": draft.lat,
         "lng": draft.lng,
-        "street": None,
+        "street": street_name(draft.lat, draft.lng),
         "suburb": suburb["name"],
         "suburbKey": draft.suburbKey,
         "council": suburb["councilName"],

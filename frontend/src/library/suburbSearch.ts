@@ -1,9 +1,15 @@
 // Finds a suburb by name, postcode, or nearest coordinate within 6 km.
 import { COUNCILS } from '@/data/councils'
 import { MELBOURNE_POSTCODE_RANGES, SUBURBS } from '@/data/suburbs'
-import type { Suburb, SuburbLookup } from '@/types'
+import type { Suburb, SuburbLookup, SuburbSuggestion } from '@/types'
 
 const NEAREST_LIMIT_KM = 6
+const SUGGESTION_LIMIT = 6
+
+// One entry per suburb name, most residents first (ABS 2021), so the busiest matches show.
+const UNIQUE_SUBURBS = [...new Map(SUBURBS.map((s) => [s.name, s])).values()].sort(
+  (a, b) => (b.population ?? -1) - (a.population ?? -1),
+)
 
 function isMelbournePostcode(value: string): boolean {
   const code = Number(value)
@@ -13,6 +19,17 @@ function isMelbournePostcode(value: string): boolean {
 
 export function suburbKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+}
+
+export function suggestSuburbs(input: string): SuburbSuggestion[] {
+  const needle = input.trim().toLowerCase()
+  if (!needle) return []
+  const matches = /^\d+$/.test(needle)
+    ? UNIQUE_SUBURBS.filter((s) => s.postcode.startsWith(needle))
+    : UNIQUE_SUBURBS.filter((s) => s.name.toLowerCase().startsWith(needle))
+  return matches
+    .slice(0, SUGGESTION_LIMIT)
+    .map((s) => ({ name: s.name, postcode: s.postcode, meta: s.council.name }))
 }
 
 export function lookupSuburb(input: string): SuburbLookup {
