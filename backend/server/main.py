@@ -1,4 +1,4 @@
-"""HTTP layer for Grow Melbourne. Wraps the scoring engine in four endpoints."""
+"""HTTP layer for Grow Melbourne. Wraps the scoring engine in five endpoints."""
 import hashlib
 import os
 import sys
@@ -14,7 +14,7 @@ sys.path.insert(0, str(BACKEND / "engine"))
 
 from score_engine import build_spots, load_context  # noqa: E402
 
-from .geocode import street_name  # noqa: E402
+from .geocode import GeocodeServiceError, forward_geocode, street_name  # noqa: E402
 from .store import PostgresReportStore, ReportStore  # noqa: E402
 
 TTL_DAYS = 60
@@ -77,6 +77,26 @@ def current_spots() -> list[dict]:
 @app.get("/api/spots")
 def list_spots():
     return current_spots()
+
+
+@app.get("/api/geocode")
+def geocode(q: str):
+    """Address search for the Explore page. One address at a time, interactive use only --
+    see server/geocode.py's module docstring for why this can't be called in a loop."""
+    query = q.strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="q is required")
+
+    try:
+        result = forward_geocode(query)
+    except GeocodeServiceError:
+        raise HTTPException(status_code=502, detail="Geocoding service unavailable")
+
+    if not result:
+        raise HTTPException(status_code=404, detail=f"No address found for {query!r}")
+
+    lat, lng, display_name = result
+    return {"lat": lat, "lng": lng, "displayName": display_name}
 
 
 @app.post("/api/reports")

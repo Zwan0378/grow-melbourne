@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 __pycache__/
+
+# Phase 0 exploration dumps -- regenerate with engine/phase0_explore.py, don't commit
+backend/engine/phase0_data/

@@ -1,6 +1,6 @@
 # Grow Melbourne API
 
-Wraps `engine/score_engine.py` in the four endpoints the frontend calls.
+Wraps `engine/score_engine.py` in the five endpoints the frontend calls.
 `frontend/src/library/api.ts` is the only place the frontend talks to it.
 
 ## Run it
@@ -28,11 +28,22 @@ connection failure surfaces as an error rather than as stale data.
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
 | GET | `/api/spots` | — | `Spot[]` |
+| GET | `/api/geocode?q=` | — | `{ lat, lng, displayName }` |
 | POST | `/api/reports` | `ReportDraft` | `{ reference }` |
 | POST | `/api/spots/{id}/support` | — | `{ supports, alreadyCounted }` |
 | DELETE | `/api/spots/{id}/support` | — | `{ supports }` |
 
-The shapes are the TypeScript interfaces in `frontend/src/types/index.ts`. Spot ids are
+`/api/geocode` is forward geocoding for the address search box (`q` is a free-text
+address). 400 if `q` is missing/blank, 404 if nothing matched, 502 if Nominatim
+itself couldn't be reached -- those are different failures and the frontend should
+show different messages for them. Results are restricted to the same lat/lng box
+`ReportDraft` validates against, so an address with the same name outside Melbourne
+won't match. Backed by the public Nominatim instance: throttled to 1 request/second
+process-wide and cached in memory, per its usage policy
+(https://operations.osmfoundation.org/policies/nominatim/). Not for batch/bulk
+geocoding -- see `server/geocode.py`'s module docstring. `frontend/src/types/index.ts`
+doesn't have a type for this response yet; the shapes for the other four endpoints
+are the TypeScript interfaces there. Spot ids are
 the score engine's grid cells (`cell_<x>_<y>`), so a location keeps the same id
 as reports arrive and expire.
 
