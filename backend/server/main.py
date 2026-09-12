@@ -1,4 +1,4 @@
-"""HTTP layer for Grow Melbourne. Wraps the scoring engine in five endpoints."""
+"""HTTP layer for Grow Melbourne. Wraps the scoring engine in seven endpoints."""
 import hashlib
 import os
 import sys
@@ -15,6 +15,7 @@ sys.path.insert(0, str(BACKEND / "engine"))
 from score_engine import build_spots, load_context  # noqa: E402
 
 from .geocode import GeocodeServiceError, forward_geocode, street_name  # noqa: E402
+from .grey_to_green import list_areas, load_area  # noqa: E402
 from .store import PostgresReportStore, ReportStore  # noqa: E402
 
 TTL_DAYS = 60
@@ -97,6 +98,24 @@ def geocode(q: str):
 
     lat, lng, display_name = result
     return {"lat": lat, "lng": lng, "displayName": display_name}
+
+
+@app.get("/api/grey-to-green/areas")
+def grey_to_green_areas():
+    """Which pilot areas have street-level Grey-to-Green data ready, and
+    their bbox/stats -- so the frontend can tell whether the address someone
+    searched falls inside coverage, or should fall back to the suburb-level
+    canopy figure already in each spot's `context`. Static, offline-generated
+    data -- see engine/build_grey_to_green.py."""
+    return list_areas()
+
+
+@app.get("/api/grey-to-green/{area}")
+def grey_to_green_area(area: str):
+    """The per-street GeoJSON for one pilot area (see /api/grey-to-green/areas
+    for what's available and its bbox). 404 if that area hasn't been built
+    yet. Static, offline-generated data -- see engine/build_grey_to_green.py."""
+    return load_area(area)
 
 
 @app.post("/api/reports")

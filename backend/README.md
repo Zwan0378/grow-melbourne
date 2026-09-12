@@ -1,6 +1,6 @@
 # Grow Melbourne API
 
-Wraps `engine/score_engine.py` in the five endpoints the frontend calls.
+Wraps `engine/score_engine.py` in the seven endpoints the frontend calls.
 `frontend/src/library/api.ts` is the only place the frontend talks to it.
 
 ## Run it
@@ -29,6 +29,8 @@ connection failure surfaces as an error rather than as stale data.
 | --- | --- | --- | --- |
 | GET | `/api/spots` | — | `Spot[]` |
 | GET | `/api/geocode?q=` | — | `{ lat, lng, displayName }` |
+| GET | `/api/grey-to-green/areas` | — | `{ area, bbox, streetCount, meanGreenRate, generatedAt }[]` |
+| GET | `/api/grey-to-green/{area}` | — | GeoJSON `FeatureCollection` of street `LineString`s |
 | POST | `/api/reports` | `ReportDraft` | `{ reference }` |
 | POST | `/api/spots/{id}/support` | — | `{ supports, alreadyCounted }` |
 | DELETE | `/api/spots/{id}/support` | — | `{ supports }` |
@@ -49,6 +51,24 @@ as reports arrive and expire.
 
 There is no per-spot GET: `/api/spots` already returns every field the detail
 panel and the petition PDF use, so the frontend selects from the list it holds.
+
+`/api/grey-to-green/*` serves the Epic 4 canopy layer -- static, offline-generated
+data, not computed per request. `server/grey_to_green.py` just reads whatever
+is under `engine/data/grey_to_green/` (one `<area>.geojson` per pilot area plus
+a `manifest.json` index) and returns it. New data comes from re-running
+`engine/build_grey_to_green.py`, which writes both the `.geojson` and updates
+`manifest.json` -- there is nothing else to wire up server-side. Call
+`/api/grey-to-green/areas` first: it returns each covered area's `bbox` and
+stats without downloading the full dataset, so the frontend can tell whether
+a searched address falls inside a pilot area or should fall back to the
+suburb-level `canopy` figure already in each spot's `context`
+(`neighborhood_green_rate()` in `engine/grey_to_green.py` returns `None` for
+points outside every covered bbox -- that `None` is this fallback's trigger).
+`/api/grey-to-green/{area}` 404s for an area not in that list. **Because
+Vercel's serverless functions only see what's committed, the `.geojson` files
+and `manifest.json` under `engine/data/grey_to_green/` are data the API
+depends on at runtime, not build output -- they are intentionally not
+gitignored, unlike `engine/phase0_data/`.**
 
 `GM_ALLOWED_ORIGINS` sets the CORS allow-list, comma separated. It defaults to
 the two local dev origins, so deploying means setting it to the real site.
