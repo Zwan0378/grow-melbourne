@@ -11,6 +11,8 @@ interface SuburbComboboxProps {
   suggest: (query: string) => SuburbSuggestion[]
   onSearch: (query: string) => void
   onChange: () => void
+  autoFocus?: boolean
+  onCancel?: () => void
 }
 
 export function SuburbCombobox({
@@ -20,6 +22,8 @@ export function SuburbCombobox({
   suggest,
   onSearch,
   onChange,
+  autoFocus,
+  onCancel,
 }: SuburbComboboxProps) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -45,6 +49,7 @@ export function SuburbCombobox({
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape' && onCancel) return onCancel()
     if (!options.length) return
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
@@ -82,6 +87,7 @@ export function SuburbCombobox({
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
+          autoFocus={autoFocus}
           autoComplete="off"
           role="combobox"
           aria-expanded={options.length > 0}

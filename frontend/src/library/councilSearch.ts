@@ -4,7 +4,6 @@ import { COUNCILS } from '@/data/councils'
 import { SUBURBS } from '@/data/suburbs'
 import type { Council, CouncilLookup, Locality, SuburbSuggestion } from '@/types'
 
-const SESSION_KEY = 'gm-suburb'
 const SUGGESTION_LIMIT = 6
 
 const councilById = new Map(COUNCILS.map((council) => [council.id, council]))
@@ -52,15 +51,6 @@ export function lookupCouncils(input: string): CouncilLookup {
     LOCALITIES.find((l) => l.name.toLowerCase() === needle) ??
     LOCALITIES.find((l) => l.name.toLowerCase().startsWith(needle))
   return hit ? { kind: 'found', place: hit.name, councils: hit.councils } : { kind: 'unknown', query }
-}
-
-// The home page remembers the suburb so the Councils page can start from it.
-export function rememberSuburb(name: string) {
-  sessionStorage.setItem(SESSION_KEY, name)
-}
-
-export function rememberedSuburb(): string | null {
-  return sessionStorage.getItem(SESSION_KEY)
 }
 
 type Ring = number[][]

@@ -208,12 +208,12 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
         className={`report-card absolute z-[600] overflow-hidden border border-[var(--line)] shadow-[var(--shadow-pop)] ${
           reportOpen ? 'is-open' : ''
         } ${closing ? 'is-closing' : ''}`}
-        style={{ background: 'rgba(255,253,248,0.97)' }}
+        style={{ background: reportOpen || closing ? 'rgba(255,253,248,0.97)' : 'var(--leaf-deep)' }}
       >
         <a
           href="#/explore/report"
           inert={reportOpen}
-          className="report-card-tab group flex items-center justify-between gap-3 px-6 text-[var(--ink)] transition-colors hover:bg-[var(--sunk)]"
+          className="report-card-tab group flex items-center justify-between gap-3 px-6 text-[var(--on-leaf)] transition-colors hover:bg-[var(--leaf)]"
         >
           <span>
             <span className="block text-[16px] font-semibold tracking-[-0.02em]">
@@ -224,9 +224,9 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
             </span>
           </span>
           <ArrowUpRight
-            size={18}
-            strokeWidth={2}
-            className="shrink-0 text-[var(--leaf)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            size={20}
+            strokeWidth={2.5}
+            className="shrink-0 text-[var(--leaf-bright)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           />
         </a>
 

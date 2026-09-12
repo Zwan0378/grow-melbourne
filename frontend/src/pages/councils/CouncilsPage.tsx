@@ -9,13 +9,7 @@ import { SuburbCombobox } from '@/components/ui/SuburbCombobox'
 import { channelsFor } from '@/data/councilChannels'
 import { COUNCILS } from '@/data/councils'
 import { prefersReducedMotion } from '@/library/animationHelpers'
-import {
-  councilAt,
-  findCouncil,
-  lookupCouncils,
-  rememberedSuburb,
-  suggestLocalities,
-} from '@/library/councilSearch'
+import { councilAt, findCouncil, lookupCouncils, suggestLocalities } from '@/library/councilSearch'
 import { CouncilCard } from '@/pages/councils/CouncilCard'
 import type { Council } from '@/types'
 
@@ -29,25 +23,15 @@ interface Picked {
   via: string | null
 }
 
-// Start from the Explore link, else the suburb chosen on the home page.
-function initial(councilId: string | null): { picked: Picked | null; choice: Choice | null } {
-  if (councilId) {
-    const council = findCouncil(councilId)
-    return { picked: council ? { council, via: 'From the Explore map' } : null, choice: null }
-  }
-  const remembered = rememberedSuburb()
-  if (!remembered) return { picked: null, choice: null }
-  const result = lookupCouncils(remembered)
-  if (result.kind !== 'found') return { picked: null, choice: null }
-  if (result.councils.length === 1)
-    return { picked: { council: result.councils[0], via: result.place }, choice: null }
-  return { picked: null, choice: result }
+// Preselected only when the Explore map links here with a council id.
+function initial(councilId: string | null): Picked | null {
+  const council = councilId ? findCouncil(councilId) : undefined
+  return council ? { council, via: 'From the Explore map' } : null
 }
 
 export function CouncilsPage({ councilId }: { councilId: string | null }) {
-  const [start] = useState(() => initial(councilId))
-  const [picked, setPicked] = useState(start.picked)
-  const [choice, setChoice] = useState(start.choice)
+  const [picked, setPicked] = useState(() => initial(councilId))
+  const [choice, setChoice] = useState<Choice | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
