@@ -9,7 +9,7 @@
     ],
     "streetCount": 2861,
     "meanGreenRate": 0.1697,
-    "generatedAt": "2026-09-12T03:39:24Z"
+    "generatedAt": "2026-09-12T05:06:03Z"
   },
   {
     "area": "essendon",
@@ -21,7 +21,7 @@
     ],
     "streetCount": 816,
     "meanGreenRate": 0.1482,
-    "generatedAt": "2026-09-12T03:39:34Z"
+    "generatedAt": "2026-09-12T05:06:19Z"
   },
   {
     "area": "tarneit",
@@ -33,6 +33,6 @@
     ],
     "streetCount": 716,
     "meanGreenRate": 0.1029,
-    "generatedAt": "2026-09-12T03:32:38Z"
+    "generatedAt": "2026-09-12T05:06:42Z"
   }
 ]
