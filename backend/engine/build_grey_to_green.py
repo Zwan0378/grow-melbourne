@@ -30,6 +30,7 @@ from grey_to_green import (  # noqa: E402
     build_geometries,
     compute_street_greenery,
     export_geojson,
+    export_green_layers,
     fetch_osm,
     fetch_trees,
     neighborhood_green_rate,
@@ -128,6 +129,9 @@ def main():
     fc = export_geojson(results, out_path)
     update_manifest(OUT_DIR, args.name, fc)
 
+    green_layers_path = OUT_DIR / f"{args.name}.green.geojson"
+    green_fc = export_green_layers(tree_circles, green_areas, green_layers_path)
+
     grades = [r["grade"] for r in results]
     grade_counts = {g: grades.count(g) for g in sorted(set(grades))}
     rates = [r["green_rate"] for r in results]
@@ -136,6 +140,8 @@ def main():
     print(f"  {len(results)} streets scored, saved -> {out_path}")
     print(f"  green_rate: min {min(rates):.2%}, max {max(rates):.2%}, mean {sum(rates)/len(rates):.2%}")
     print(f"  grade distribution (1=greyest, 5=greenest): {grade_counts}")
+    layer_names = [f["properties"]["layer"] for f in green_fc["features"]]
+    print(f"  canopy/park layers -> {green_layers_path} ({layer_names or 'none -- empty bbox'})")
 
 
 if __name__ == "__main__":

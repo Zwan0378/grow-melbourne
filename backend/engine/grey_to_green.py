@@ -37,7 +37,8 @@ from urllib.parse import urlencode
 
 import requests
 from pyproj import Transformer
-from shapely.geometry import Point, Polygon, shape
+from shapely.geometry import LineString, Point, Polygon, mapping, shape
+from shapely.ops import transform as shapely_transform
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
@@ -177,8 +178,6 @@ def _way_geometry_metric(way: dict, transformer: Transformer):
     pts = [transformer.transform(p["lon"], p["lat"]) for p in way["geometry"]]
     if len(pts) >= 4 and pts[0] == pts[-1]:
         return Polygon(pts)
-    from shapely.geometry import LineString
-
     return LineString(pts)
 
 
@@ -359,6 +358,42 @@ def neighborhood_green_rate(
     }
 
 
+def neighborhood_score_from_geojson(
+    query_lonlat: tuple[float, float],
+    fc: dict,
+    radius_m: float = DEFAULT_NEIGHBORHOOD_RADIUS_M,
+):
+    """Same aggregation as neighborhood_green_rate(), but starting from an
+    already-exported street FeatureCollection (WGS84 LineStrings with
+    `corridor_area_m2`/`green_rate` properties, as export_geojson() writes
+    and server/grey_to_green.py serves) instead of the in-memory
+    street_results dicts that still carry shapely `line_metric` objects.
+
+    This is what the API's /api/grey-to-green/neighborhood endpoint calls:
+    by request time the original pipeline run (and its shapely geometries)
+    is long gone -- only the persisted GeoJSON exists -- so this reprojects
+    each street's coordinates back into METRIC_CRS on the fly. That's a
+    cheap coordinate transform over data that's already been computed and
+    stored, not a re-fetch of trees/OSM, so it stays fast enough to call
+    per request (see the "not real-time" note in the Phase 1 progress doc --
+    the expensive pipeline still only ever runs offline).
+    """
+    to_metric = Transformer.from_crs("EPSG:4326", METRIC_CRS, always_xy=True)
+
+    street_results = []
+    for feature in fc.get("features", []):
+        coords = feature["geometry"]["coordinates"]
+        line_metric = LineString([to_metric.transform(lon, lat) for lon, lat in coords])
+        props = feature["properties"]
+        street_results.append({
+            "line_metric": line_metric,
+            "corridor_area_m2": props["corridor_area_m2"],
+            "green_rate": props["green_rate"],
+        })
+
+    return neighborhood_green_rate(query_lonlat, street_results, radius_m=radius_m)
+
+
 def export_geojson(street_results: list[dict], out_path):
     """Write street_results as a GeoJSON FeatureCollection of LineStrings in
     WGS84 (lon/lat) -- reprojects back from METRIC_CRS for MapLibre."""
@@ -393,6 +428,57 @@ def export_geojson(street_results: list[dict], out_path):
         lats = [pt[1] for feat in features for pt in feat["geometry"]["coordinates"]]
         fc["bbox"] = [min(lons), min(lats), max(lons), max(lats)]
 
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(fc, f)
+    return fc
+
+
+def export_green_layers(tree_circles: list[Polygon], green_areas: list[Polygon], out_path):
+    """Write the union of tree-crown polygons and the union of park/grass
+    polygons as their own small FeatureCollection (WGS84), separate from the
+    per-street results in export_geojson() -- so the frontend can show
+    canopy and park coverage as their own shapes on the map, not only
+    baked into each street's green_rate number. This is what the Epic 4 DoD's
+    "park/canopy 可对比" line needs: something to actually compare against,
+    not just a derived per-street colour grade.
+
+    Unioned into one polygon per layer, not one feature per tree/park -- a
+    few thousand individual tree circles (Carlton alone has 4359) would make
+    this file far bigger than the street GeoJSON for no visual benefit at
+    normal map zoom levels. Lightly simplified (0.5m tolerance, invisible at
+    map scale) to keep the union's boundary from ballooning with every
+    tree-circle's arc segments.
+
+    Skips a layer entirely if there's nothing to show (e.g. a bbox with no
+    parks) rather than writing an empty geometry.
+
+    Existing pilot areas built before this function existed don't have a
+    layer yet -- their raw tree/park geometry wasn't persisted anywhere, so
+    backfilling means re-running build_grey_to_green.py for them, not a
+    cheap offline patch like update_manifest()'s backfill.
+    """
+    to_geographic = Transformer.from_crs(METRIC_CRS, "EPSG:4326", always_xy=True)
+
+    def reproject(geom):
+        return shapely_transform(to_geographic.transform, geom.simplify(0.5, preserve_topology=True))
+
+    features = []
+    if tree_circles:
+        canopy_union = unary_union(tree_circles)
+        features.append({
+            "type": "Feature",
+            "geometry": mapping(reproject(canopy_union)),
+            "properties": {"layer": "canopy", "area_m2": round(canopy_union.area, 1)},
+        })
+    if green_areas:
+        park_union = unary_union(green_areas)
+        features.append({
+            "type": "Feature",
+            "geometry": mapping(reproject(park_union)),
+            "properties": {"layer": "park", "area_m2": round(park_union.area, 1)},
+        })
+
+    fc = {"type": "FeatureCollection", "features": features}
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(fc, f)
     return fc
