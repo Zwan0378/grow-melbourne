@@ -3,3 +3,14 @@ uvicorn[standard]>=0.30
 pydantic>=2.7
 
 psycopg[binary]>=3.2
+
+# engine/grey_to_green.py's Grey-to-Green pipeline -- these were only ever
+# needed for the offline build scripts (build_grey_to_green.py,
+# phase2_sample_test.py) until server/grey_to_green.py started importing
+# from the engine module for the neighbourhood-score endpoint. Now the API
+# process itself imports them at startup, so a fresh `pip install -r
+# requirements.txt` (or a Vercel build) needs them listed here too, not just
+# installed by hand per the pipeline scripts' own docstrings.
+requests>=2.31
+shapely>=2.0
+pyproj>=3.6

@@ -1,6 +1,6 @@
 # Grow Melbourne API
 
-Wraps `engine/score_engine.py` in the seven endpoints the frontend calls.
+Wraps `engine/score_engine.py` in the nine endpoints the frontend calls.
 `frontend/src/library/api.ts` is the only place the frontend talks to it.
 
 ## Run it
@@ -30,7 +30,9 @@ connection failure surfaces as an error rather than as stale data.
 | GET | `/api/spots` | — | `Spot[]` |
 | GET | `/api/geocode?q=` | — | `{ lat, lng, displayName }` |
 | GET | `/api/grey-to-green/areas` | — | `{ area, bbox, streetCount, meanGreenRate, generatedAt }[]` |
+| GET | `/api/grey-to-green/neighborhood?lat=&lng=` | — | `{ green_rate, grade, streets_considered, radius_m, area } \| null` |
 | GET | `/api/grey-to-green/{area}` | — | GeoJSON `FeatureCollection` of street `LineString`s |
+| GET | `/api/grey-to-green/{area}/green-layers` | — | GeoJSON `FeatureCollection` of 0-2 canopy/park `Polygon`s |
 | POST | `/api/reports` | `ReportDraft` | `{ reference }` |
 | POST | `/api/spots/{id}/support` | — | `{ supports, alreadyCounted }` |
 | DELETE | `/api/spots/{id}/support` | — | `{ supports }` |
@@ -69,6 +71,30 @@ Vercel's serverless functions only see what's committed, the `.geojson` files
 and `manifest.json` under `engine/data/grey_to_green/` are data the API
 depends on at runtime, not build output -- they are intentionally not
 gitignored, unlike `engine/phase0_data/`.**
+
+`/api/grey-to-green/neighborhood?lat=&lng=` is the address-level score (Epic 4
+DoD, US1): what the frontend calls right after `/api/geocode` resolves a
+searched address, to get that address's own Grey-to-Green score rather than
+the whole area's street layer. It returns `null` (not a 404) when the point
+isn't covered by any pilot area yet -- same fallback-to-suburb-canopy signal
+as above, just checked server-side against the manifest's `bbox`es instead of
+requiring the frontend to do that check itself first. Still no per-request
+Vicmap/OSM fetch: it re-derives the score from the already-exported
+per-street GeoJSON (`engine.grey_to_green.neighborhood_score_from_geojson`) --
+a coordinate reprojection and a weighted average over numbers that are
+already sitting on disk.
+
+`/api/grey-to-green/{area}/green-layers` is the canopy/park polygon layer for
+one area -- a unioned tree-crown shape and a unioned park/grass shape (each
+its own `Feature`, `properties.layer` is `"canopy"` or `"park"`; either or
+both can be missing from a bbox with nothing to show), so the frontend can
+render canopy/park extent as actual shapes rather than only implying it
+through a street's colour grade. Written by `build_grey_to_green.py`
+alongside the main `.geojson` (`engine.grey_to_green.export_green_layers`).
+Existing pilot areas built before this existed don't have one yet -- re-run
+`build_grey_to_green.py` for them to backfill it; there's no cheap patch like
+`update_manifest()`'s backfill, since the raw tree/park geometry behind this
+layer isn't persisted anywhere else once the pipeline run finishes.
 
 `GM_ALLOWED_ORIGINS` sets the CORS allow-list, comma separated. It defaults to
 the two local dev origins, so deploying means setting it to the real site.

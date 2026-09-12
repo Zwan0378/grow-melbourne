@@ -25,9 +25,18 @@ the corridor/canopy-union geometry. The expensive pipeline still only ever
 runs offline.
 """
 import json
+import sys
 from pathlib import Path
 
 from fastapi import HTTPException
+
+# Don't rely on main.py having already done this before importing this
+# module (it does today, but that's an implicit ordering dependency this
+# file previously had no reason to need) -- insert engine/ ourselves so
+# `import grey_to_green` below works regardless of import order.
+_ENGINE_DIR = str(Path(__file__).resolve().parents[1] / "engine")
+if _ENGINE_DIR not in sys.path:
+    sys.path.insert(0, _ENGINE_DIR)
 
 from grey_to_green import neighborhood_score_from_geojson  # noqa: E402
 
