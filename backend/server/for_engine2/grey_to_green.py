@@ -1,14 +1,14 @@
-"""Serves the pre-built Grey-to-Green GeoJSON exports for the Explore page's
+"""Epic 4, engine2: serves the pre-built Grey-to-Green GeoJSON exports for the Explore page's
 canopy layer, plus a cheap request-time aggregation on top of them (the
 neighbourhood score) -- see the module docstring split below for which is
 which.
 
 The per-street and canopy/park GeoJSON files are NOT generated at request
 time. They're produced offline, one pilot area at a time, by
-engine/build_grey_to_green.py against Vicmap + Overpass data (see that
-script and engine/grey_to_green.py's module docstrings for the method).
+engine2/build_grey_to_green.py against Vicmap + Overpass data (see that
+script and engine2/grey_to_green.py's module docstrings for the method).
 This module only reads what's already on disk under
-engine/data/grey_to_green/ and serves it -- adding a new area means
+engine2/data/grey_to_green/ and serves it -- adding a new area means
 re-running the CLI script and committing the new .geojson files plus the
 updated manifest.json, same as any other static content. Vercel's serverless
 functions only see what's in the deployment, so these files (data,
@@ -18,7 +18,7 @@ in production -- they are deliberately not in .gitignore.
 neighborhood_score() is the one thing here that does any work at request
 time: given an address's (lat, lng), it re-derives the area-weighted
 Grey-to-Green score for that point from the already-precomputed per-street
-data (engine.grey_to_green.neighborhood_score_from_geojson) -- a cheap
+data (engine2.grey_to_green.neighborhood_score_from_geojson) -- a cheap
 coordinate transform + weighted average over numbers that are already
 sitting in the exported GeoJSON, not a re-fetch of trees/OSM or a redo of
 the corridor/canopy-union geometry. The expensive pipeline still only ever
@@ -32,15 +32,15 @@ from fastapi import HTTPException
 
 # Don't rely on main.py having already done this before importing this
 # module (it does today, but that's an implicit ordering dependency this
-# file previously had no reason to need) -- insert engine/ ourselves so
+# file previously had no reason to need) -- insert engine2/ ourselves so
 # `import grey_to_green` below works regardless of import order.
-_ENGINE_DIR = str(Path(__file__).resolve().parents[1] / "engine")
+_ENGINE_DIR = str(Path(__file__).resolve().parents[2] / "engine2")
 if _ENGINE_DIR not in sys.path:
     sys.path.insert(0, _ENGINE_DIR)
 
 from grey_to_green import neighborhood_score_from_geojson  # noqa: E402
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "engine" / "data" / "grey_to_green"
+DATA_DIR = Path(__file__).resolve().parents[2] / "engine2" / "data" / "grey_to_green"
 MANIFEST_PATH = DATA_DIR / "manifest.json"
 
 
@@ -72,7 +72,7 @@ def load_area(area: str) -> dict:
 
 def load_green_layers(area: str) -> dict:
     """The canopy/park polygon layer for one pilot area -- see
-    engine.grey_to_green.export_green_layers for what it contains and why
+    engine2.grey_to_green.export_green_layers for what it contains and why
     it's separate from the per-street data in load_area(). 404 if this
     area's pipeline run predates that function (existing pilot areas need
     build_grey_to_green.py re-run to backfill it -- there's no cheap patch

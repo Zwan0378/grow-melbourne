@@ -24,13 +24,14 @@ frontend/       React app, deployed as its own Vercel project
     library/    Map, API, PDF and animation helpers
 backend/        FastAPI service, deployed as its own Vercel project
   api/          Vercel entry point
-  server/       HTTP layer and the storage boundary
-  engine/       Scoring engine and the scripts that generate its data
+  server/       HTTP layer: main.py and geocode.py are shared, for_engine1/ and for_engine2/ serve one engine each
+  engine1/      Scoring engine for reported locations and the scripts that generate its data
+  engine2/      Grey-to-Green street greening pipeline and its pilot-area data
   schema.sql    Database tables
 ```
 
-The frontend holds the canonical open data. `backend/engine/build_context.py`
-turns it into `backend/engine/data/context.json`, so the backend never reads
+The frontend holds the canonical open data. `backend/engine1/build_context.py`
+turns it into `backend/engine1/data/context.json`, so the backend never reads
 frontend files at run time.
 
 ## Run locally
@@ -67,8 +68,8 @@ Secrets are set on the hosting platform. They are never committed.
 ## Regenerating the generated files
 
 ```bash
-python backend/engine/build_context.py    # after editing suburbs.ts or councils.ts
-python backend/engine/fetch_abs_data.py   # re-downloads the ABS figures
+python backend/engine1/build_context.py    # after editing suburbs.ts or councils.ts
+python backend/engine1/fetch_abs_data.py   # re-downloads the ABS figures
 ```
 
 ## API
@@ -77,7 +78,7 @@ See `backend/README.md`.
 
 ## Scoring
 
-Each location scores 0-100: canopy gap 30, heat 25, disadvantage 20, density 15, demand 10. Only demand decays, over 60 days. See `backend/engine/score_engine.py`.
+Each location scores 0-100: canopy gap 30, heat 25, disadvantage 20, density 15, demand 10. Only demand decays, over 60 days. See `backend/engine1/score_engine.py`.
 
 ## Database
 

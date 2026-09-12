@@ -4,13 +4,13 @@ Run from backend/, after `schema.sql` has been applied and DATABASE_URL is set:
 
     python load_seed_reports.py
 
-Not used by the running service — server/store.py and main.py never import this.
+Not used by the running service — server/for_engine1/store.py and main.py never import this.
 """
 import json
 import os
 from pathlib import Path
 
-from server.store import PostgresReportStore
+from server.for_engine1.store import PostgresReportStore
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if not DATABASE_URL:
@@ -18,7 +18,7 @@ if not DATABASE_URL:
 
 store = PostgresReportStore(DATABASE_URL)
 
-seed_path = Path(__file__).parent / "engine" / "seed_reports.json"
+seed_path = Path(__file__).parent / "engine1" / "seed_reports.json"
 data = json.loads(seed_path.read_text(encoding="utf-8"))
 reports = data["reports"]
 

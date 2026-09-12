@@ -10,7 +10,7 @@ Sample points are NOT hand-guessed. They're computed from the same data
 Epic 5 already downloaded and committed:
 
   * frontend/src/data/lgaPolygons.json -- each council's actual boundary
-    polygon (Vicmap Admin, via backend/engine/build_council_areas.py). For
+    polygon (Vicmap Admin, via backend/engine1/build_council_areas.py). For
     each council this script picks a "representative point": a point
     algorithmically guaranteed to fall strictly inside that council's real
     boundary (see representative_point() below), so the sample bbox can
@@ -26,9 +26,9 @@ Epic 5 already downloaded and committed:
     the named locality is illustrative only and may not be the closest
     place to the actual sampled coordinates.
 
-This does NOT touch engine/data/grey_to_green/ or its manifest.json -- those
+This does NOT touch engine2/data/grey_to_green/ or its manifest.json -- those
 are the production pilot areas server/grey_to_green.py actually serves.
-Output goes to engine/data/phase2_samples/ with its own summary.json, kept
+Output goes to engine2/data/phase2_samples/ with its own summary.json, kept
 deliberately separate so a smoke-test run can never accidentally get served
 to the frontend as if it were validated pilot data.
 
@@ -36,9 +36,9 @@ Each sample area is a small ~1.3km bbox (same size as the Carlton/Tarneit/
 Essendon Phase 1 test areas) centred on the council's representative point,
 NOT the council's full administrative boundary.
 
-    python engine/phase2_sample_test.py
-    python engine/phase2_sample_test.py --only wyndham hume casey   # a subset
-    python engine/phase2_sample_test.py --skip-known                # skip councils already validated in Phase 1
+    python engine2/phase2_sample_test.py
+    python engine2/phase2_sample_test.py --only wyndham hume casey   # a subset
+    python engine2/phase2_sample_test.py --skip-known                # skip councils already validated in Phase 1
 
 Takes roughly 31 * (fetch time + 1.5s politeness delay) -- expect several
 minutes total, longer if Overpass rate-limits and this has to retry.
@@ -66,7 +66,7 @@ SUMMARY_PATH = OUT_DIR / "summary.json"
 HALF_LON = 0.0075
 HALF_LAT = 0.0065
 
-# repo root is two levels up from backend/engine/
+# repo root is two levels up from backend/engine2/
 FRONTEND_DATA_DIR = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data"
 LGA_POLYGONS_JSON = FRONTEND_DATA_DIR / "lgaPolygons.json"
 COUNCILS_TS = FRONTEND_DATA_DIR / "councils.ts"

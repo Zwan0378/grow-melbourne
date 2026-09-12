@@ -13,8 +13,8 @@ neighbourhood-radius comparison for that pair.
 No third-party dependencies -- safe to run anywhere Python 3 is installed,
 even without shapely/pyproj/requests.
 
-    python engine/inspect_geojson.py engine/data/grey_to_green/tarneit.geojson
-    python engine/inspect_geojson.py engine/data/grey_to_green/tarneit.geojson --top 8
+    python engine2/inspect_geojson.py engine2/data/grey_to_green/tarneit.geojson
+    python engine2/inspect_geojson.py engine2/data/grey_to_green/tarneit.geojson --top 8
 """
 import argparse
 import json

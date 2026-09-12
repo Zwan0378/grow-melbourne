@@ -1,5 +1,5 @@
 """
-One-off: build engine/data/grey_to_green/manifest.json from GeoJSON files
+One-off: build engine2/data/grey_to_green/manifest.json from GeoJSON files
 that were already exported before update_manifest() existed (carlton.geojson,
 tarneit.geojson from before 2026-09-12) -- and backfill the `bbox` member
 into those files too, since export_geojson() didn't write one back then.
@@ -8,7 +8,7 @@ New exports from build_grey_to_green.py call update_manifest() themselves,
 so this script only needs to run once to catch up on old files. No network
 access needed -- everything comes from the GeoJSON already on disk.
 
-    python engine/backfill_manifest.py
+    python engine2/backfill_manifest.py
 """
 import json
 import sys

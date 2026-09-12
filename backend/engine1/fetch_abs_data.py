@@ -9,7 +9,7 @@ Sources (ABS 2021)
 
 Suburbs with almost no residents get no IRSD score, so those come out null.
 
-Run:  python backend/engine/fetch_abs_data.py  (needs requests, openpyxl)
+Run:  python backend/engine1/fetch_abs_data.py  (needs requests, openpyxl)
 Writes: abs_suburb_stats.csv, absSuburbStats.ts, unmatched.txt
 """
 import csv, json, re, sys

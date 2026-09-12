@@ -25,9 +25,9 @@ dist-ssr
 
 __pycache__/
 
-# Phase 0 exploration dumps -- regenerate with engine/phase0_explore.py, don't commit
-backend/engine/phase0_data/
+# Phase 0 exploration dumps -- regenerate with engine2/phase0_explore.py, don't commit
+backend/engine2/phase0_data/
 
-# Phase 2 breadth smoke-test output -- regenerate with engine/phase2_sample_test.py.
-# Not served by the API and not validated pilot data, unlike engine/data/grey_to_green/ -- don't commit.
-backend/engine/data/phase2_samples/
+# Phase 2 breadth smoke-test output -- regenerate with engine2/phase2_sample_test.py.
+# Not served by the API and not validated pilot data, unlike engine2/data/grey_to_green/ -- don't commit.
+backend/engine2/data/phase2_samples/

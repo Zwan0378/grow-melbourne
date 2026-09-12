@@ -2,14 +2,14 @@
 Phase 1 CLI: export a per-street Grey-to-Green GeoJSON for one council/area.
 
     pip install requests shapely pyproj  # already installed if you did Phase 0
-    python engine/build_grey_to_green.py --name carlton --bbox 144.960 -37.808 144.975 -37.795
+    python engine2/build_grey_to_green.py --name carlton --bbox 144.960 -37.808 144.975 -37.795
 
-Writes engine/data/grey_to_green/<name>.geojson -- a FeatureCollection of
+Writes engine2/data/grey_to_green/<name>.geojson -- a FeatureCollection of
 street LineStrings, each with a `grade` (1-5) property for the frontend to
 colour by. See grey_to_green.py's module docstring for the method (corridor
 width by road class, crown-union canopy, what counts as "green").
 
-Also updates engine/data/grey_to_green/manifest.json with this area's bbox
+Also updates engine2/data/grey_to_green/manifest.json with this area's bbox
 and stats -- server/grey_to_green.py serves both of these over
 /api/grey-to-green/areas and /api/grey-to-green/{area}, so re-running this
 for a new area is the whole deploy step (commit the new .geojson +

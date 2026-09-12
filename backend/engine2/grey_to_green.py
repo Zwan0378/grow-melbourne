@@ -333,7 +333,7 @@ def neighborhood_green_rate(
     means the point is outside whatever pilot area street_results covers,
     not that the neighbourhood truly has zero streets. The caller should
     fall back to the existing suburb-level canopy figure in
-    engine/data/context.json for that case. This function doesn't do that
+    engine1/data/context.json for that case. This function doesn't do that
     fallback itself: turning a lat/lng into a suburbKey is already solved on
     the frontend (ReportDraft.suburbKey, sent when a report is submitted),
     so reuse that rather than re-implementing point-in-suburb lookup here.
@@ -493,7 +493,7 @@ def update_manifest(out_dir, area: str, fc: dict) -> list[dict]:
     Takes the FeatureCollection export_geojson() already built (not raw
     street_results), so this also works as a one-off backfill for GeoJSON
     files exported before this function existed -- see
-    engine/backfill_manifest.py.
+    engine2/backfill_manifest.py.
     """
     from pathlib import Path
 

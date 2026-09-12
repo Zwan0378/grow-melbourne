@@ -1,14 +1,14 @@
 """Builds the suburb context the scoring engine reads.
 
 Parses the canonical open data in the frontend's suburbs.ts and councils.ts,
-merges the ABS figures, and writes engine/data/context.json.
+merges the ABS figures, and writes engine1/data/context.json.
 
 The frontend keeps the single source of truth. The backend reads only the JSON
 this script produces, so it never has to reach into the frontend at run time.
 
 Run it again whenever suburbs.ts, councils.ts or the ABS CSV changes.
 
-Run:  python backend/engine/build_context.py
+Run:  python backend/engine1/build_context.py
 """
 import csv
 import json

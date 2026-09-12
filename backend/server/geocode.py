@@ -1,11 +1,12 @@
-"""Turns a reported point into a street name, so the list reads as a place, not a coordinate.
+"""Shared by both engines: talks to OpenStreetMap Nominatim.
 
-Also does the reverse direction -- an address string into coordinates -- for the
-Explore page's address search. Both talk to the public Nominatim instance and
-must respect its usage policy: max 1 request/second, and results must be
-cached (https://operations.osmfoundation.org/policies/nominatim/). Neither
-function is safe to call in a loop over many addresses; that needs a paid
-provider or a self-hosted Nominatim instead.
+Epic 2, engine1: street_name() turns a reported point into a street name.
+Epic 4, engine2: forward_geocode() turns an address into coordinates.
+
+Both must respect Nominatim's usage policy: max 1 request/second, results cached
+(https://operations.osmfoundation.org/policies/nominatim/). Neither function is
+safe to call in a loop over many addresses; that needs a paid provider or a
+self-hosted Nominatim instead.
 """
 import json
 import threading
@@ -20,7 +21,7 @@ NOMINATIM_SEARCH = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = "GrowMelbourne/1.0 (grow-melbourne.com)"
 TIMEOUT_SECONDS = 4
 
-# Same service area ReportDraft validates against in server/main.py
+# Same service area ReportDraft validates against in server/main.py (Epic 4 search only)
 # (lat -38.6..-37.45, lng 144.15..145.65). Used to bias/restrict search
 # results to Melbourne so "Clayton" doesn't resolve to one in another state.
 VIEWBOX = "144.15,-37.45,145.65,-38.6"  # left,top,right,bottom
@@ -28,6 +29,9 @@ VIEWBOX = "144.15,-37.45,145.65,-38.6"  # left,top,right,bottom
 _geocode_lock = threading.Lock()
 _last_geocode_at = 0.0
 MIN_INTERVAL_SECONDS = 1.1  # a little over Nominatim's 1 req/s ceiling
+
+
+# ---- Epic 2, engine1: point -> street name ----
 
 
 def street_name(lat: float, lng: float) -> str | None:
@@ -40,6 +44,9 @@ def street_name(lat: float, lng: float) -> str | None:
     except (OSError, ValueError):
         return None
     return address.get("road") or address.get("pedestrian") or None
+
+
+# ---- Epic 4, engine2: address -> point ----
 
 
 class GeocodeServiceError(Exception):

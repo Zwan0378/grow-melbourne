@@ -1,4 +1,6 @@
-"""Storage boundary. Swap in another database by implementing these five methods."""
+"""Epic 2, engine1: storage for resident reports and supports.
+
+Swap in another database by implementing these five methods."""
 from datetime import timezone
 from typing import Protocol
 
