@@ -1,6 +1,6 @@
 // Home page. Handles suburb search and geolocation; the sections below render
 // once a suburb is chosen.
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { CircleAlert, Crosshair, Loader2 } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
@@ -8,8 +8,6 @@ import { NavBar } from '@/components/layout/NavBar'
 import { SuburbCombobox } from '@/components/ui/SuburbCombobox'
 import { SUBURB_NAME_COUNT } from '@/data/suburbs'
 import { prefersReducedMotion } from '@/library/animationHelpers'
-import { rememberSuburb } from '@/library/councilSearch'
-import { openHome } from '@/library/goHome'
 import { lookupSuburb, suburbAt, suggestSuburbs } from '@/library/suburbSearch'
 import { CityComparison } from '@/pages/home/CityComparison'
 import { CommunityGoal } from '@/pages/home/CommunityGoal'
@@ -27,9 +25,11 @@ export function HomePage() {
   const anchorRef = useRef<HTMLDivElement>(null)
 
   const showSuburb = (next: Suburb) => {
+    // Swapping from far down the page: jump to the top of the block first, so the
+    // new sections mount with the page already there instead of scrolling up through them.
+    if (suburb) anchorRef.current!.scrollIntoView({ block: 'start' })
     setSuburb(next)
     setError(null)
-    rememberSuburb(next.name)
 
     // Wait a beat: GSAP pins the goal section right after render and shifts the page.
     const reduced = prefersReducedMotion()
@@ -64,22 +64,20 @@ export function HomePage() {
     )
   }
 
-  const handleSearch = (query: string) => {
+  // Shows the suburb, or returns the message to display when nothing matched.
+  const search = (query: string): string | null => {
     const result = lookupSuburb(query)
 
     switch (result.kind) {
       case 'found':
-        return showSuburb(result.suburb)
+        showSuburb(result.suburb)
+        return null
       case 'empty':
-        return setError('Enter your suburb or postcode, for example Clayton or 3168.')
+        return 'Enter your suburb or postcode, for example Clayton or 3168.'
       case 'outside':
-        return setError(
-          `${result.query} is outside Greater Melbourne. This site covers the Greater Melbourne area only.`,
-        )
+        return `${result.query} is outside Greater Melbourne. This site covers the Greater Melbourne area only.`
       case 'unknown':
-        return setError(
-          `We could not match "${result.query}" to one of the ${SUBURB_NAME_COUNT} Melbourne suburbs. Try Clayton, Box Hill or 3150.`,
-        )
+        return `We could not match "${result.query}" to one of the ${SUBURB_NAME_COUNT} Melbourne suburbs. Try Clayton, Box Hill or 3150.`
     }
   }
 
@@ -128,7 +126,7 @@ export function HomePage() {
               action="Show me"
               invalid={!!error}
               suggest={suggestSuburbs}
-              onSearch={handleSearch}
+              onSearch={(query) => setError(search(query))}
               onChange={() => setError(null)}
             />
 
@@ -164,15 +162,18 @@ export function HomePage() {
         {suburb && (
           <>
             <div ref={anchorRef} className="scroll-mt-[81px]" />
-            <SuburbSummary suburb={suburb} onSwap={openHome} />
-            <CityComparison suburb={suburb} />
-            {suburb.canopy >= suburb.goal ? (
-              <GoalReached suburb={suburb} />
-            ) : (
-              <CommunityGoal suburb={suburb} />
-            )}
-            <WhyCanopy />
-            <NextSteps suburb={suburb} />
+            {/* Keyed so a swap unmounts the old sections first: the pinned goal section must release its GSAP pin before the new one mounts. */}
+            <Fragment key={suburb.name}>
+              <SuburbSummary suburb={suburb} onSwap={search} />
+              <CityComparison suburb={suburb} />
+              {suburb.canopy >= suburb.goal ? (
+                <GoalReached suburb={suburb} />
+              ) : (
+                <CommunityGoal suburb={suburb} />
+              )}
+              <WhyCanopy />
+              <NextSteps suburb={suburb} />
+            </Fragment>
           </>
         )}
         <Footer />

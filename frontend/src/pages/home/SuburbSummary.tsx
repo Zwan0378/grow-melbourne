@@ -1,18 +1,39 @@
 // The three headline figures for the chosen suburb. Sources sit behind the info button.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Search } from 'lucide-react'
+import { CircleAlert, Search } from 'lucide-react'
 
 import { InfoNote } from '@/components/ui/InfoNote'
 import { SectionLabel } from '@/components/ui/SectionLabel'
+import { SuburbCombobox } from '@/components/ui/SuburbCombobox'
 import { bandColour, DATA_NOTES, HEAT_BANDS } from '@/data/councils'
 import { useCountUp } from '@/hooks/useCountUp'
 import { useReveal } from '@/hooks/useReveal'
 import { trackCardPointer, type StyleWithVars } from '@/library/animationHelpers'
+import { suggestSuburbs } from '@/library/suburbSearch'
 import type { HeatBand, Suburb } from '@/types'
 
-export function SuburbSummary({ suburb, onSwap }: { suburb: Suburb; onSwap: () => void }) {
+interface SuburbSummaryProps {
+  suburb: Suburb
+  // Shows another suburb, or returns the message to display when nothing matched.
+  onSwap: (query: string) => string | null
+}
+
+export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
   const council = suburb.council
   const { ref, state, shown } = useReveal()
+  const [editing, setEditing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const editRef = useRef<HTMLDivElement>(null)
+
+  // A click anywhere outside the search box turns it back into the button.
+  useEffect(() => {
+    if (!editing) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!editRef.current!.contains(event.target as Node)) setEditing(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [editing])
 
   const canopy = useCountUp(suburb.canopy, shown)
   const heat = useCountUp(Math.abs(suburb.heat), shown)
@@ -24,6 +45,7 @@ export function SuburbSummary({ suburb, onSwap }: { suburb: Suburb; onSwap: () =
   const swapRef = useRef<HTMLButtonElement>(null)
   const [restHeight, setRestHeight] = useState<number>()
   const [pin, setPin] = useState<{ top: number; right: number; height: number; from: number } | null>(null)
+
 
   useEffect(() => {
     const slot = slotRef.current!
@@ -94,23 +116,52 @@ export function SuburbSummary({ suburb, onSwap }: { suburb: Suburb; onSwap: () =
             </p>
           </div>
 
-          <div ref={slotRef} style={{ height: restHeight }}>
-            <button
-              ref={swapRef}
-              type="button"
-              onClick={onSwap}
-              className={`flex items-center gap-2 rounded-full bg-[var(--leaf)] px-5 py-2.5 text-[14px] font-semibold text-[var(--on-leaf)] transition-[height,box-shadow,background-color,opacity,transform] duration-300 hover:bg-[var(--leaf-bright)] ${
-                pin ? 'pin-in swap-pinned fixed z-[900] shadow-[var(--shadow-card)]' : ''
-              }`}
-              style={
-                (pin
-                  ? { top: pin.top, right: pin.right, height: pin.height, '--pin-from': `${pin.from}px` }
-                  : { height: restHeight }) as StyleWithVars
-              }
-            >
-              {!pin && <Search size={14} strokeWidth={1.75} />}
-              Change Suburb
-            </button>
+          <div ref={slotRef} className={editing && !pin ? 'w-full sm:w-[440px]' : ''} style={editing && !pin ? undefined : { height: restHeight }}>
+            {editing ? (
+              // The search box opens where the button was, pinned beside the nav or in the row.
+              <div
+                ref={editRef}
+                className={pin ? 'pin-in swap-pinned fixed z-[900] w-[min(440px,calc(100vw-32px))]' : ''}
+                style={pin ? ({ top: pin.top, right: pin.right, '--pin-from': `${pin.from}px` } as StyleWithVars) : undefined}
+              >
+                <SuburbCombobox
+                  placeholder="Another suburb or postcode"
+                  action="Show me"
+                  invalid={!!error}
+                  suggest={suggestSuburbs}
+                  onSearch={(query) => setError(onSwap(query))}
+                  onChange={() => setError(null)}
+                  onCancel={() => setEditing(false)}
+                  autoFocus
+                />
+                {error && (
+                  <p
+                    role="alert"
+                    className="fade-up mt-3 flex items-start gap-2 text-[13.5px] leading-relaxed text-[var(--heat)]"
+                  >
+                    <CircleAlert size={15} strokeWidth={2} className="mt-[3px] shrink-0" />
+                    {error}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <button
+                ref={swapRef}
+                type="button"
+                onClick={() => setEditing(true)}
+                className={`flex items-center gap-2 rounded-full bg-[var(--leaf)] px-5 py-2.5 text-[14px] font-semibold text-[var(--on-leaf)] transition-[height,box-shadow,background-color,opacity,transform] duration-300 hover:bg-[var(--leaf-bright)] ${
+                  pin ? 'pin-in swap-pinned fixed z-[900] shadow-[var(--shadow-card)]' : ''
+                }`}
+                style={
+                  (pin
+                    ? { top: pin.top, right: pin.right, height: pin.height, '--pin-from': `${pin.from}px` }
+                    : { height: restHeight }) as StyleWithVars
+                }
+              >
+                <Search size={14} strokeWidth={1.75} />
+                Change Suburb
+              </button>
+            )}
           </div>
         </div>
 
