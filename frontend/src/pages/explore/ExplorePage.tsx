@@ -8,7 +8,7 @@ import { NavBar } from '@/components/layout/NavBar'
 import { MapModeToggle } from '@/components/map/MapModeToggle'
 import { MapStack } from '@/components/map/MapStack'
 import { useStackedMaps } from '@/components/map/useStackedMaps'
-import { MELBOURNE_CENTRE, dropElement, scoreColour, scoreInk, spotElement } from '@/library/map'
+import { MELBOURNE_CENTRE, TILT_PITCH, dropElement, scoreColour, scoreInk, spotElement } from '@/library/map'
 import { prefersReducedMotion } from '@/library/animationHelpers'
 import { fetchSpots, supportSpot, unsupportSpot } from '@/library/api'
 import { highlightBlocks, setBlocks, setFocus } from '@/library/greenLayers'
@@ -49,10 +49,12 @@ function switchMode(green: boolean) {
   window.location.hash = green ? '#/explore/green' : '#/explore'
 }
 
+// Lands tilted, so the buildings around the spot stand up.
 function flyToSpot(map: MapLibreMap, spot: Spot) {
   map.flyTo({
     center: [spot.lng, spot.lat],
-    zoom: Math.max(map.getZoom(), 15),
+    zoom: Math.max(map.getZoom(), 16),
+    pitch: TILT_PITCH,
     duration: duration(),
     essential: true,
   })
@@ -133,7 +135,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
         select(spot)
         flyToSpot(map, spot)
       })
-      const marker = new Marker({ element, anchor: 'center' })
+      const marker = new Marker({ element, anchor: 'bottom' })
         .setLngLat([spot.lng, spot.lat])
         .addTo(map)
       markersRef.current.set(spot.id, marker)
@@ -222,7 +224,14 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     setHighlighted(null)
     setGreenState({ kind: 'idle' })
     setSearchKey((key) => key + 1)
-    map.flyTo({ center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat], zoom: 11, duration: duration(), essential: true })
+    map.flyTo({
+      center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
+      zoom: 11,
+      pitch: 0,
+      bearing: 0,
+      duration: duration(),
+      essential: true,
+    })
   }
 
   // Outlines the blocks of one land use; clicking it again clears the outline.

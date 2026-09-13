@@ -592,6 +592,13 @@
   background: var(--sunk) !important;
 }
 
+.maplibregl-ctrl-group button.gm-pitch {
+  font: 600 11.5px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+/* Reported-location pin: a teardrop whose tip sits on the spot, pulse at the tip, card above. */
 .gm-pin {
   display: block;
   padding: 0;
@@ -601,20 +608,25 @@
   cursor: pointer;
 }
 
+.gm-pin:hover,
+.gm-pin:focus-visible {
+  z-index: 2;
+}
+
 .gm-pin-drop {
   position: relative;
   display: block;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 46px;
   animation: pinDrop 0.55s var(--ease-spring) both;
 }
 
 .gm-pin-pulse {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 34px;
-  height: 34px;
+  top: calc(100% - 2px);
+  width: 22px;
+  height: 10px;
   border-radius: 9999px;
   background: var(--tone);
   animation: pinPulse 3.4s ease-out infinite;
@@ -622,36 +634,74 @@
 
 .gm-pin-body {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9999px;
-  background: var(--tone);
-  color: var(--tone-ink);
-  border: 2.5px solid rgb(255 253 248 / 95%);
-  box-shadow: 0 8px 18px -8px rgb(38 52 40 / 70%);
+  display: block;
+  width: 36px;
+  height: 46px;
+  transform-origin: 50% 100%;
   transition: transform 0.35s var(--ease-spring);
+  filter: drop-shadow(0 6px 8px rgb(38 52 40 / 35%));
+}
+
+.gm-pin-body svg {
+  display: block;
+  width: 36px;
+  height: 46px;
+  fill: var(--tone);
+  stroke: rgb(255 253 248 / 95%);
+  stroke-width: 2.5;
+}
+
+.gm-pin-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  text-align: center;
+  color: var(--tone-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 17px;
+  letter-spacing: -0.02em;
 }
 
 .gm-pin:hover .gm-pin-body,
 .gm-pin:focus-visible .gm-pin-body {
-  transform: scale(1.16);
+  transform: scale(1.12);
 }
 
 .gm-pin-body.is-active {
-  transform: scale(1.26);
+  transform: scale(1.22);
+}
+
+.gm-pin-card {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translate(-50%, 4px);
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: 500 12px/1.3 Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
+}
+
+.gm-pin:hover .gm-pin-card,
+.gm-pin:focus-visible .gm-pin-card {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .is-moving .gm-pin-pulse {
   animation-play-state: paused;
-}
-
-.gm-pin-count {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
 }
 
 .gm-drop {
