@@ -438,9 +438,9 @@ def export_green_layers(tree_circles: list[Polygon], green_areas: list[Polygon],
     polygons as their own small FeatureCollection (WGS84), separate from the
     per-street results in export_geojson() -- so the frontend can show
     canopy and park coverage as their own shapes on the map, not only
-    baked into each street's green_rate number. This is what the Epic 4 DoD's
-    "park/canopy 可对比" line needs: something to actually compare against,
-    not just a derived per-street colour grade.
+    baked into each street's green_rate number. This gives park and canopy
+    coverage something real to compare against, not just a derived
+    per-street colour grade.
 
     Unioned into one polygon per layer, not one feature per tree/park -- a
     few thousand individual tree circles (Carlton alone has 4359) would make
