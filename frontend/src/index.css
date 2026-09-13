@@ -597,6 +597,11 @@
   cursor: pointer;
 }
 
+/* Reported-location pins stay mounted but hidden in the Grey-to-Green mode. */
+.is-green .gm-pin {
+  display: none;
+}
+
 .gm-pin-drop {
   position: relative;
   display: block;

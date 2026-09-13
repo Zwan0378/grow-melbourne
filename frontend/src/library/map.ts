@@ -10,6 +10,8 @@ import type { LatLng, Spot } from '@/types'
 setWorkerUrl(workerUrl)
 
 export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
+// Grey base for the Grey-to-Green mode, so only the graded streets carry colour.
+export const GREY_MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron'
 export const MAP_ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> &copy; OpenMapTiles'
 
@@ -29,6 +31,19 @@ export function scoreColour(score: number): string {
   if (score >= 70) return 'var(--heat)'
   if (score >= 45) return 'var(--warn)'
   return 'var(--canopy)'
+}
+
+// Grey-to-Green grades 1-5 shown as three bands.
+export function gradeColour(grade: number): string {
+  if (grade >= 4) return '#2f9e5b'
+  if (grade === 3) return '#e6b400'
+  return '#d9432f'
+}
+
+export function gradeLabel(grade: number): string {
+  if (grade >= 4) return 'Green cover'
+  if (grade === 3) return 'Moderate green cover'
+  return 'Little green cover'
 }
 
 export function scoreInk(score: number): string {

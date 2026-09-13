@@ -17,7 +17,7 @@ export default function App() {
   if (hash.startsWith('#/explore'))
     return (
       <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
-        <ExplorePage reportOpen={hash.startsWith('#/explore/report')} />
+        <ExplorePage green={hash.startsWith('#/explore/green')} reportOpen={hash.endsWith('/report')} />
       </Suspense>
     )
 

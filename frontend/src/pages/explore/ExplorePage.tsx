@@ -1,30 +1,54 @@
 // Explore page. Loads every location once, then filters and sorts in memory.
+// The Grey-to-Green mode (Epic 4) shares the same map with a grey base style.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AttributionControl, MapLibreMap, Marker, NavigationControl } from 'maplibre-gl'
 import { ArrowUpRight, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
 
 import { NavBar } from '@/components/layout/NavBar'
 import {
+  GREY_MAP_STYLE,
   MAP_ATTRIBUTION,
   MAP_STYLE,
   MAX_ZOOM,
   MELBOURNE_BOUNDS,
   MELBOURNE_CENTRE,
   MIN_ZOOM,
+  dropElement,
   scoreColour,
   scoreInk,
   spotElement,
 } from '@/library/map'
 import { prefersReducedMotion } from '@/library/animationHelpers'
 import { fetchSpots, supportSpot, unsupportSpot } from '@/library/api'
+import {
+  RADIUS_M,
+  areaAt,
+  fetchGreenLayers,
+  fetchGreenStreets,
+  geocode,
+  neighbourhoodGreen,
+  streetsWithin,
+} from '@/library/greyToGreen'
 import { downloadPetition } from '@/library/petitionPdf'
+import { suburbAt } from '@/library/suburbSearch'
+import { GreenPanel, type GreenState } from '@/pages/explore/GreenPanel'
+import {
+  addGreenLayers,
+  highlightStreet,
+  setFocus,
+  setPilotAreas,
+  setStreets,
+} from '@/pages/explore/greenLayers'
 import { SpotDetailPanel } from '@/pages/explore/SpotDetailPanel'
 import { ReportPage } from '@/pages/report/ReportPage'
-import type { Spot } from '@/types'
+import { GREEN_AREAS } from '@/data/greenAreas'
+import type { GreenArea, GreenLayers, GreenStreets, Spot } from '@/types'
 
 const NAV_BOTTOM = 92
 const PANEL_EDGE = 404
 const SHEET_BAR = 68
+
+const WORST_LIMIT = 5
 
 type Sort = 'score' | 'reports' | 'recent'
 
@@ -33,6 +57,19 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'reports', label: 'Most reports' },
   { id: 'recent', label: 'Newest' },
 ]
+
+interface AreaData {
+  streets: GreenStreets
+  green: GreenLayers | null
+}
+
+// Everything drawn by the green layers, kept so a style reload can redraw it.
+interface GreenData {
+  streets: GreenStreets | null
+  green: GreenLayers | null
+  focus: { lat: number; lng: number; radiusM: number } | null
+  highlight: number | null
+}
 
 function viewPadding() {
   const wide = window.matchMedia('(min-width: 1024px)').matches
@@ -44,10 +81,32 @@ function viewPadding() {
   }
 }
 
-export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
+function duration() {
+  return prefersReducedMotion() ? 0 : 900
+}
+
+// Named streets, least green first, one entry per name.
+function worstOf(nearby: GreenStreets['features']) {
+  const seen = new Set<string>()
+  return [...nearby]
+    .sort((a, b) => a.properties.green_rate - b.properties.green_rate)
+    .filter((feature) => {
+      const name = feature.properties.name
+      if (!name || seen.has(name)) return false
+      seen.add(name)
+      return true
+    })
+    .slice(0, WORST_LIMIT)
+}
+
+export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const markersRef = useRef(new Map<string, Marker>())
+  const styleRef = useRef(green ? GREY_MAP_STYLE : MAP_STYLE)
+  const addressMarkerRef = useRef<Marker | null>(null)
+  const greenDataRef = useRef<GreenData>({ streets: null, green: null, focus: null, highlight: null })
+  const areaCache = useRef(new Map<string, Promise<AreaData>>())
 
   const [spots, setSpots] = useState<Spot[]>([])
   const [failed, setFailed] = useState(false)
@@ -57,12 +116,22 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   const [panelOpen, setPanelOpen] = useState(false)
   const [supported, setSupported] = useState<Set<string>>(new Set())
   const [supportFailed, setSupportFailed] = useState(false)
+  const [greenState, setGreenState] = useState<GreenState>({ kind: 'idle' })
+  const [highlighted, setHighlighted] = useState<number | null>(null)
   // Keeps the form mounted while the card shrinks. Set during render so it never remounts.
   const [closing, setClosing] = useState(false)
   const [wasOpen, setWasOpen] = useState(reportOpen)
   if (wasOpen !== reportOpen) {
     setWasOpen(reportOpen)
     setClosing(!reportOpen && !prefersReducedMotion())
+  }
+  // Each mode starts clean: the green panel resets, and no pin stays selected under it.
+  const [wasGreen, setWasGreen] = useState(green)
+  if (wasGreen !== green) {
+    setWasGreen(green)
+    setGreenState({ kind: 'idle' })
+    setHighlighted(null)
+    if (green) setSelected(null)
   }
 
   useEffect(() => {
@@ -92,7 +161,7 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   useEffect(() => {
     const map = new MapLibreMap({
       container: containerRef.current!,
-      style: MAP_STYLE,
+      style: styleRef.current,
       center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
       zoom: 11,
       minZoom: MIN_ZOOM,
@@ -133,7 +202,7 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
     map.flyTo({
       center: [spot.lng, spot.lat],
       zoom: Math.max(map.getZoom(), 15),
-      duration: prefersReducedMotion() ? 0 : 900,
+      duration: duration(),
       essential: true,
     })
   }, [])
@@ -163,6 +232,129 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
         .classList.toggle('is-active', id === selected?.id)
     })
   }, [selected])
+
+  // Swapping the style drops every source, so the green layers are rebuilt on each load.
+  useEffect(() => {
+    const map = mapRef.current!
+    const data = greenDataRef.current
+    map.getContainer().classList.toggle('is-green', green)
+
+    const style = green ? GREY_MAP_STYLE : MAP_STYLE
+    if (styleRef.current !== style) {
+      styleRef.current = style
+      map.setStyle(style, { diff: false })
+    }
+
+    if (!green) {
+      addressMarkerRef.current?.remove()
+      addressMarkerRef.current = null
+      Object.assign(data, { streets: null, green: null, focus: null, highlight: null })
+      return
+    }
+
+    const draw = () => {
+      if (!map.getSource('g2g-streets')) {
+        addGreenLayers(map)
+        setPilotAreas(map, GREEN_AREAS)
+      }
+      setStreets(map, data.streets, data.green)
+      setFocus(map, data.focus)
+      highlightStreet(map, data.highlight)
+    }
+    if (map.isStyleLoaded()) draw()
+    else map.once('style.load', draw)
+  }, [green])
+
+  const loadArea = (area: string) => {
+    let entry = areaCache.current.get(area)
+    if (!entry) {
+      entry = Promise.all([fetchGreenStreets(area), fetchGreenLayers(area).catch(() => null)]).then(
+        ([streets, layers]) => ({ streets, green: layers }),
+      )
+      entry.catch(() => areaCache.current.delete(area))
+      areaCache.current.set(area, entry)
+    }
+    return entry
+  }
+
+  const showArea = async (area: string) => {
+    const loaded = await loadArea(area)
+    const map = mapRef.current!
+    Object.assign(greenDataRef.current, { streets: loaded.streets, green: loaded.green })
+    if (map.getSource('g2g-streets')) setStreets(map, loaded.streets, loaded.green)
+    return loaded.streets
+  }
+
+  const onSearch = async (input: string) => {
+    const text = input.trim()
+    if (!text) return
+    setGreenState({ kind: 'loading' })
+
+    let point
+    try {
+      point = await geocode(text)
+    } catch {
+      setGreenState({ kind: 'down' })
+      return
+    }
+    if (!point) {
+      setGreenState({ kind: 'noAddress', query: text })
+      return
+    }
+
+    const map = mapRef.current!
+    addressMarkerRef.current?.remove()
+    addressMarkerRef.current = new Marker({ element: dropElement(), anchor: 'bottom' })
+      .setLngLat([point.lng, point.lat])
+      .addTo(map)
+    const focus = { lat: point.lat, lng: point.lng, radiusM: RADIUS_M }
+    greenDataRef.current.focus = focus
+    if (map.getSource('g2g-focus')) setFocus(map, focus)
+
+    const outside = () => {
+      setGreenState({ kind: 'outside', address: point.displayName, suburb: suburbAt(point.lat, point.lng) })
+      map.flyTo({ center: [point.lng, point.lat], zoom: 15, duration: duration(), essential: true })
+    }
+    const area = areaAt(point)
+    if (!area) {
+      outside()
+      return
+    }
+    try {
+      const nearby = streetsWithin(await showArea(area.area), point)
+      const score = neighbourhoodGreen(nearby, area.area)
+      if (!score) {
+        outside()
+        return
+      }
+      setGreenState({ kind: 'covered', address: point.displayName, score, worst: worstOf(nearby) })
+      map.flyTo({ center: [point.lng, point.lat], zoom: 16, duration: duration(), essential: true })
+    } catch {
+      setGreenState({ kind: 'down' })
+    }
+  }
+
+  const onPilot = async (area: GreenArea) => {
+    const map = mapRef.current!
+    map.fitBounds(area.bbox, { duration: duration(), essential: true })
+    try {
+      await showArea(area.area)
+      setGreenState({ kind: 'area', area })
+    } catch {
+      setGreenState({ kind: 'down' })
+    }
+  }
+
+  const onStreet = (feature: GreenStreets['features'][number]) => {
+    const map = mapRef.current!
+    const id = feature.properties.osm_id
+    greenDataRef.current.highlight = id
+    setHighlighted(id)
+    highlightStreet(map, id)
+    const points = feature.geometry.coordinates
+    const [lng, lat] = points[Math.floor(points.length / 2)]
+    map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 17), duration: duration(), essential: true })
+  }
 
   const togglePanel = () => setPanelOpen((open) => !open)
 
@@ -199,10 +391,31 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
     }
   }
 
+  const base = green ? '#/explore/green' : '#/explore'
+  const modeLink = (active: boolean) =>
+    `rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors ${
+      active ? 'bg-[var(--leaf)] text-[var(--on-leaf)]' : 'text-[var(--ink-2)] hover:text-[var(--leaf)]'
+    }`
+
   return (
     <div className="relative h-[100dvh] overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
       <NavBar active="Explore" />
       <div ref={containerRef} className="absolute inset-0 z-0" />
+
+      <nav
+        aria-label="Map mode"
+        className={`absolute bottom-6 left-1/2 z-[500] flex -translate-x-1/2 gap-1 rounded-full border border-[var(--line)] p-1 shadow-[var(--shadow-pop)] max-lg:bottom-[80px] ${
+          panelOpen ? 'max-lg:hidden' : ''
+        }`}
+        style={{ background: 'rgba(255,253,248,0.97)' }}
+      >
+        <a href="#/explore" aria-current={green ? undefined : 'page'} className={modeLink(!green)}>
+          Reported locations
+        </a>
+        <a href="#/explore/green" aria-current={green ? 'page' : undefined} className={modeLink(green)}>
+          Grey-to-Green
+        </a>
+      </nav>
 
       <div
         className={`report-card absolute z-[600] overflow-hidden border border-[var(--line)] shadow-[var(--shadow-pop)] ${
@@ -211,7 +424,7 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
         style={{ background: reportOpen || closing ? 'rgba(255,253,248,0.97)' : 'var(--leaf-deep)' }}
       >
         <a
-          href="#/explore/report"
+          href={`${base}/report`}
           inert={reportOpen}
           className="report-card-tab group flex items-center justify-between gap-3 px-6 text-[var(--on-leaf)] transition-colors hover:bg-[var(--leaf)]"
         >
@@ -238,7 +451,7 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
             }}
           >
             <a
-              href="#/explore"
+              href={base}
               aria-label="Close report"
               className="absolute right-5 top-5 z-10 grid h-12 w-12 place-items-center rounded-full bg-[var(--heat)] text-white shadow-[var(--shadow-card)] transition-transform hover:scale-105"
             >
@@ -266,10 +479,10 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
           className="flex h-[56px] shrink-0 items-center justify-between gap-3 px-5 text-left lg:hidden"
         >
           <span className="text-[15.5px] font-semibold tracking-[-0.02em]">
-            {selected ? selected.suburb : 'Where residents asked for trees'}
+            {green ? 'Grey-to-Green' : selected ? selected.suburb : 'Where residents asked for trees'}
           </span>
           <span className="flex items-center gap-2 text-[12.5px] text-[var(--ink-3)]">
-            {selected ? `${selected.reports}` : visible.length}
+            {green ? '' : selected ? `${selected.reports}` : visible.length}
             <ChevronUp
               size={17}
               strokeWidth={2}
@@ -278,7 +491,15 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
           </span>
         </button>
 
-        {selected ? (
+        {green ? (
+          <GreenPanel
+            state={greenState}
+            highlighted={highlighted}
+            onSearch={onSearch}
+            onPilot={onPilot}
+            onStreet={onStreet}
+          />
+        ) : selected ? (
           <SpotDetailPanel
             spot={selected}
             supported={supported.has(selected.id)}

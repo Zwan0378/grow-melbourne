@@ -28,3 +28,4 @@ export function supportSpot(id: string): Promise<{ supports: number }> {
 export function unsupportSpot(id: string): Promise<{ supports: number }> {
   return request(`/api/spots/${id}/support`, { method: 'DELETE' })
 }
+
