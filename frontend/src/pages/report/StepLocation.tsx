@@ -1,82 +1,53 @@
 // Step one: pick a point on the map. Warns if it is outside Melbourne or close
 // to an existing report.
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { AttributionControl, MapLibreMap, Marker, NavigationControl } from 'maplibre-gl'
+import { Marker, type MapLibreMap } from 'maplibre-gl'
 import { MapPin, Search, TriangleAlert } from 'lucide-react'
 
+import { CanopyLegend } from '@/components/map/CanopyLegend'
+import { MapModeToggle } from '@/components/map/MapModeToggle'
+import { MapStack } from '@/components/map/MapStack'
+import { useStackedMaps } from '@/components/map/useStackedMaps'
 import { Panel } from '@/components/ui/Panel'
 import { SUBURBS } from '@/data/suburbs'
-import {
-  dropElement,
-  MAP_ATTRIBUTION,
-  MAP_STYLE,
-  MAX_ZOOM,
-  MELBOURNE_BOUNDS,
-  MELBOURNE_CENTRE,
-  MIN_ZOOM,
-} from '@/library/map'
+import { dropElement } from '@/library/map'
 import type { LatLng, Spot } from '@/types'
 
 interface StepLocationProps {
   point: LatLng | null
   setPoint: (point: LatLng) => void
+  green: boolean
+  setGreen: (green: boolean) => void
   suburb?: string
   duplicates: Spot[]
   actions: ReactNode
 }
 
-export function StepLocation({ point, setPoint, suburb, duplicates, actions }: StepLocationProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<MapLibreMap | null>(null)
-  const pinRef = useRef<Marker | null>(null)
+export function StepLocation({ point, setPoint, green, setGreen, suburb, duplicates, actions }: StepLocationProps) {
+  const pinsRef = useRef<Marker[]>([])
   const [jump, setJump] = useState('')
 
+  const onMap = useCallback(
+    (map: MapLibreMap) => {
+      map.on('click', (event) => setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng }))
+    },
+    [setPoint],
+  )
+  const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({ green, onMap })
+
+  // The pin sits on both maps. Runs on a mode change too, so a newly made green map gets it.
   useEffect(() => {
-    const map = new MapLibreMap({
-      container: containerRef.current!,
-      style: MAP_STYLE,
-      center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
-      zoom: 11,
-      minZoom: MIN_ZOOM,
-      maxZoom: MAX_ZOOM,
-      maxBounds: MELBOURNE_BOUNDS,
-      renderWorldCopies: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-      attributionControl: false,
-    })
-
-    map.touchZoomRotate.disableRotation()
-    map.addControl(
-      new AttributionControl({ customAttribution: MAP_ATTRIBUTION, compact: true }),
-    )
-    map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
-
-    const container = map.getContainer()
-    map.on('movestart', () => container.classList.add('is-moving'))
-    map.on('moveend', () => container.classList.remove('is-moving'))
-    map.on('click', (event) => setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng }))
-    mapRef.current = map
-
-    return () => {
-      map.remove()
-      mapRef.current = null
+    pinsRef.current.forEach((pin) => pin.remove())
+    pinsRef.current = []
+    if (!point) return
+    for (const map of [baseMap.current, greenMap.current]) {
+      if (!map) continue
+      pinsRef.current.push(
+        new Marker({ element: dropElement(), anchor: 'bottom' }).setLngLat([point.lng, point.lat]).addTo(map),
+      )
     }
-  }, [setPoint])
-
-  useEffect(() => {
-    const map = mapRef.current!
-    if (pinRef.current) {
-      pinRef.current.remove()
-      pinRef.current = null
-    }
-    if (point) {
-      pinRef.current = new Marker({ element: dropElement(), anchor: 'bottom' })
-        .setLngLat([point.lng, point.lat])
-        .addTo(map)
-    }
-  }, [point])
+  }, [point, green, baseMap, greenMap])
 
   const flyToSuburb = () => {
     const needle = jump.trim().toLowerCase()
@@ -86,8 +57,9 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
       SUBURBS.find((s) => s.postcode === needle) ??
       SUBURBS.find((s) => s.name.toLowerCase().startsWith(needle)) ??
       SUBURBS.find((s) => s.name.toLowerCase().includes(needle))
-    if (match && mapRef.current) {
-      mapRef.current.flyTo({ center: [match.lng, match.lat], zoom: 14, duration: 900 })
+    if (match) {
+      const map = (green ? greenMap.current : baseMap.current)!
+      map.flyTo({ center: [match.lng, match.lat], zoom: 14, duration: 900 })
     }
   }
 
@@ -95,7 +67,22 @@ export function StepLocation({ point, setPoint, suburb, duplicates, actions }: S
     <div className="grid min-h-0 gap-4 lg:h-full lg:grid-cols-[1.38fr_0.62fr]">
       <Panel className="flex min-h-[360px] flex-col">
         <div className="relative min-h-0 flex-1 overflow-hidden rounded-[var(--r-lg)]">
-          <div ref={containerRef} className="absolute inset-0" />
+          <MapStack green={green} baseContainer={baseContainer} greenContainer={greenContainer} />
+          <MapModeToggle
+            green={green}
+            labels={['Map', 'Tree canopy']}
+            width={240}
+            onChange={setGreen}
+            className="absolute bottom-3 left-1/2 z-[500] -translate-x-1/2"
+          />
+          <div
+            inert={!green}
+            className={`absolute bottom-3 left-3 z-[500] w-[176px] rounded-2xl border border-[var(--line)] bg-[rgba(255,253,248,.94)] px-3.5 py-2.5 shadow-[var(--shadow-card)] backdrop-blur transition-opacity duration-500 max-sm:bottom-[64px] ${
+              green ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <CanopyLegend />
+          </div>
           <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] p-3">
             <form
               onSubmit={(event) => {

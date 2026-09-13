@@ -1,5 +1,5 @@
 // Shared data shapes used across the whole app.
-import type { FeatureCollection, LineString, MultiPolygon } from 'geojson'
+import type { FeatureCollection, Polygon } from 'geojson'
 
 export type HeatBand = 'Very high' | 'High' | 'Moderate' | 'Low'
 
@@ -122,39 +122,34 @@ export type CouncilLookup =
   | { kind: 'found'; place: string; councils: Council[] }
   | { kind: 'unknown'; query: string }
 
-// Epic 4: Grey-to-Green data built offline by engine2, plus the Nominatim result.
+// Epic 4: the Nominatim result and the mesh block canopy file in public/canopy.
 export interface GeocodeResult {
   lat: number
   lng: number
   displayName: string
 }
 
-export interface GreenArea {
-  area: string
-  bbox: [number, number, number, number]
-  streetCount: number
+export interface CanopyBlock {
+  mb: string
+  canopy: number
+  cat: string
 }
 
-export interface NeighbourhoodGreen {
-  green_rate: number
+export type CanopyBlocks = FeatureCollection<Polygon, CanopyBlock>
+
+// Area-weighted canopy of one land use within the search radius, with its block ids.
+export interface LandUseCover {
+  cat: string
+  canopy: number
+  ids: string[]
+}
+
+export interface NeighbourhoodCanopy {
+  canopy: number
   grade: number
-  streets_considered: number
-  radius_m: number
-  area: string
+  blocks: number
+  landUse: LandUseCover[]
 }
-
-export interface GreenStreet {
-  osm_id: number
-  name: string | null
-  highway: string
-  green_rate: number
-  grade: number
-  corridor_area_m2: number
-  green_area_m2: number
-}
-
-export type GreenStreets = FeatureCollection<LineString, GreenStreet>
-export type GreenLayers = FeatureCollection<MultiPolygon, { layer: 'canopy' | 'park'; area_m2: number }>
 
 export interface ReportDraft {
   lat: number

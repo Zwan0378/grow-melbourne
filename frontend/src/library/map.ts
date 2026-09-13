@@ -1,6 +1,5 @@
 // Settings, score colours and markers shared by the Explore and Report maps.
 import { setWorkerUrl } from 'maplibre-gl'
-import type { LngLatBoundsLike } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 import type { LatLng, Spot } from '@/types'
@@ -17,7 +16,7 @@ export const MAP_ATTRIBUTION =
 
 export const MELBOURNE_CENTRE: LatLng = { lat: -37.8136, lng: 144.9631 }
 
-export const MELBOURNE_BOUNDS: LngLatBoundsLike = [
+export const MELBOURNE_BOUNDS: [[number, number], [number, number]] = [
   [144.15, -38.6],
   [145.65, -37.45],
 ]

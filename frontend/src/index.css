@@ -290,20 +290,29 @@
 
   /* Report card on the Explore page: a small tab that grows to fill the page below the nav. */
   /* The tab and the form both sit at the top right with fixed sizes, so only the clip animates. */
+  /* Closing uses an even curve: the opening ease-out covers most of the distance in its
+     first frames, which reads as a snap when reversed. The green shows only once the card
+     is back to tab size, so a closing card stays cream. */
   .report-card {
     top: 88px;
     right: 12px;
     width: 224px;
     height: 84px;
     border-radius: var(--r-lg);
+    background: var(--leaf-deep);
     transition:
-      width 0.55s var(--ease-out),
-      height 0.55s var(--ease-out);
+      width 0.55s var(--ease-nav),
+      height 0.55s var(--ease-nav),
+      background-color 0s 0.55s;
   }
 
   .report-card.is-open {
     width: calc(100% - 24px);
     height: calc(100% - 100px);
+    background: rgba(255, 253, 248, 0.97);
+    transition:
+      width 0.55s var(--ease-out),
+      height 0.55s var(--ease-out);
   }
 
   .report-card-tab,
@@ -318,19 +327,23 @@
     height: 84px;
   }
 
+  /* Always mounted: fades in as the card grows, and stays in view while it shrinks,
+     fading only over the last part. */
   .report-card-body {
     width: calc(100vw - 24px);
     height: calc(100dvh - 100px);
     background: var(--card);
-    animation: fadeIn 0.3s var(--ease-out); /* no fill mode, so the closing fade can win */
-    transition: opacity 0.25s var(--ease-out);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s var(--ease-out) 0.35s,
+      visibility 0s 0.55s;
   }
 
-  /* Fade starts once the card has nearly finished shrinking. */
-  .report-card.is-closing .report-card-body {
-    opacity: 0;
-    pointer-events: none;
-    transition-delay: 0.35s;
+  .report-card.is-open .report-card-body {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s var(--ease-out);
   }
 
   @media (min-width: 1024px) {
@@ -505,15 +518,6 @@
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -595,11 +599,6 @@
   background: none;
   line-height: 0;
   cursor: pointer;
-}
-
-/* Reported-location pins stay mounted but hidden in the Grey-to-Green mode. */
-.is-green .gm-pin {
-  display: none;
 }
 
 .gm-pin-drop {

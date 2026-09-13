@@ -13,14 +13,30 @@ import type { LatLng, Spot } from '@/types'
 const STEPS = ['Choose the location', 'Describe the problem', 'Check and send']
 const DUPLICATE_RADIUS_M = 150
 
-export function ReportPage() {
+// Mounted all the time inside the Explore card, hidden while `open` is false. Opening
+// copies the Explore page's map mode (`canopy`); closing clears the form for next time.
+export function ReportPage({ open, canopy }: { open: boolean; canopy: boolean }) {
   const [step, setStep] = useState(0)
+  const [green, setGreen] = useState(canopy)
   const [point, setPoint] = useState<LatLng | null>(null)
   const [reason, setReason] = useState('')
   const [reference, setReference] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
   const [spots, setSpots] = useState<Spot[]>([])
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) {
+      setGreen(canopy)
+    } else {
+      setStep(0)
+      setPoint(null)
+      setReason('')
+      setReference(null)
+      setFailed(false)
+    }
+  }
 
   const nearest = useMemo(() => (point ? suburbAt(point.lat, point.lng) : null), [point])
 
@@ -170,6 +186,8 @@ export function ReportPage() {
             <StepLocation
               point={point}
               setPoint={setPoint}
+              green={green}
+              setGreen={setGreen}
               suburb={nearest?.name}
               duplicates={duplicates}
               actions={<div className="flex justify-center">{advance}</div>}
