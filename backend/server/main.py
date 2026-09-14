@@ -1,11 +1,11 @@
-"""HTTP layer for Grow Melbourne. Wraps the scoring engine in nine endpoints."""
+"""HTTP layer for Grow Melbourne. Wraps the scoring engine in five endpoints."""
 import hashlib
 import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -15,14 +15,7 @@ sys.path.insert(0, str(BACKEND / "engine"))
 from score_engine import build_spots, load_context  # noqa: E402
 
 from .geocode import GeocodeServiceError, forward_geocode, street_name  # noqa: E402
-from .grey_to_green import list_areas, load_area, load_green_layers, neighborhood_score  # noqa: E402
 from .store import PostgresReportStore, ReportStore  # noqa: E402
-
-# Same Greater Melbourne box ReportDraft validates addresses against --
-# reused here so /api/grey-to-green/neighborhood rejects the same
-# out-of-region coordinates with the same bounds, not a different box.
-LAT_BOUNDS = {"ge": -38.6, "le": -37.45}
-LNG_BOUNDS = {"ge": 144.15, "le": 145.65}
 
 TTL_DAYS = 60
 SALT = "grow-melbourne"
@@ -104,60 +97,6 @@ def geocode(q: str):
 
     lat, lng, display_name = result
     return {"lat": lat, "lng": lng, "displayName": display_name}
-
-
-@app.get("/api/grey-to-green/areas")
-def grey_to_green_areas():
-    """Which pilot areas have street-level Grey-to-Green data ready, and
-    their bbox/stats -- so the frontend can tell whether the address someone
-    searched falls inside coverage, or should fall back to the suburb-level
-    canopy figure already in each spot's `context`. Static, offline-generated
-    data -- see engine/build_grey_to_green.py."""
-    return list_areas()
-
-
-@app.get("/api/grey-to-green/neighborhood")
-def grey_to_green_neighborhood(
-    lat: float = Query(..., **LAT_BOUNDS),
-    lng: float = Query(..., **LNG_BOUNDS),
-):
-    """Epic 4 DoD: the Grey-to-Green score for an address's immediate
-    neighbourhood (area-weighted over every street within
-    engine.grey_to_green.DEFAULT_NEIGHBORHOOD_RADIUS_M) -- what the frontend
-    calls after /api/geocode resolves a searched address to (lat, lng).
-
-    Returns null, not a 404, when the point isn't covered by any pilot area
-    yet -- that's the cue to fall back to the suburb-level canopy figure
-    already in each spot's `context`, not an error. Declared before the
-    /{area} route below so a request to /neighborhood isn't swallowed by
-    {area} matching the literal string "neighborhood" -- same reason /areas
-    is declared before it too.
-
-    Cheap to call per request: re-derives the score from the already
-    precomputed per-street GeoJSON (a coordinate transform + weighted
-    average), not a re-fetch of trees/OSM -- see server/grey_to_green.py's
-    module docstring."""
-    return neighborhood_score(lat, lng)
-
-
-@app.get("/api/grey-to-green/{area}")
-def grey_to_green_area(area: str):
-    """The per-street GeoJSON for one pilot area (see /api/grey-to-green/areas
-    for what's available and its bbox). 404 if that area hasn't been built
-    yet. Static, offline-generated data -- see engine/build_grey_to_green.py."""
-    return load_area(area)
-
-
-@app.get("/api/grey-to-green/{area}/green-layers")
-def grey_to_green_area_green_layers(area: str):
-    """Auxiliary canopy/park polygon layer for area -- unioned tree-crown
-    coverage and unioned park/grass coverage, each as one polygon -- so the
-    frontend can show canopy and park extent as their own shapes on the map
-    alongside the graded streets, not only implied by a street's colour.
-    404 if not built yet: existing pilot areas need
-    engine/build_grey_to_green.py re-run to backfill this layer. Static,
-    offline-generated data, same as /api/grey-to-green/{area}."""
-    return load_green_layers(area)
 
 
 @app.post("/api/reports")

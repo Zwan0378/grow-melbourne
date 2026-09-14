@@ -1,10 +1,11 @@
 """Builds frontend/public/canopy/melbourne-canopy.geojson: a mesh-block-level
 tree canopy layer covering all of Greater Melbourne, for Epic 4's city-wide
-Grey-to-Green heatmap.
+Grey-to-Green heatmap. This is the only Grey-to-Green data source now --
+the earlier street-level pipeline (three small pilot areas, Vicmap tree
+points + OSM road corridors) has been removed; this script's output covers
+the whole region on its own.
 
-Two official sources, joined by 2016 ABS mesh block code. Neither is engine2's
-Vicmap tree-point/OSM pipeline -- this is a separate, coarser, city-wide layer;
-engine2's per-street corridor data for the three pilot areas is untouched.
+Two official sources, joined by 2016 ABS mesh block code.
 
 1. GEOMETRY + mesh block code + land-use category
    ABS ASGS 2016 Mesh Blocks, "MB_GEN" (generalised -- i.e. already
@@ -44,6 +45,19 @@ engine2's per-street corridor data for the three pilot areas is untouched.
       pick the "HEATURBANHEAT2018" resource, format Shapefile (SHP).
    3. Unzip anywhere, then pass that folder as --heat-shp below.
 
+3. NEIGHBOURHOOD SCORE per mesh block (computed here, not sourced from
+   either dataset above)
+   Each mesh block's own canopy % is a single, narrow answer for "how green
+   is it right here" -- a mesh block can be one specific parcel (a building,
+   a strip of parkland), so its own figure isn't a great stand-in for "how
+   green is this neighbourhood". compute_neighborhood_scores() bakes an
+   area-weighted mean canopy % over every mesh block within
+   DEFAULT_NEIGHBORHOOD_RADIUS_M (200m, the same radius already chosen for
+   the old street-level pilot areas) into every mesh block's own properties
+   as nbhd_canopy/nbhd_grade -- so the frontend's address-search feature is
+   one point-in-polygon lookup, not a live 200m spatial query over 55k
+   polygons in the browser.
+
 Run:
   pip install requests shapely pyproj pyshp
 
@@ -81,6 +95,7 @@ import shapefile  # pyshp
 from pyproj import Transformer
 from shapely.geometry import shape, mapping
 from shapely.ops import transform as shapely_transform
+from shapely.strtree import STRtree
 
 ABS_MB_QUERY = "https://geo.abs.gov.au/arcgis/rest/services/ASGS2016/MB/FeatureServer/1/query"
 """MB_GEN layer -- see module docstring. Layer 2 on this same FeatureServer
@@ -93,10 +108,18 @@ the ABS query to this box server-side, rather than fetching all of Victoria
 (~89,000 mesh blocks) and clipping locally, is why this script only pulls
 around 50,000-60,000 features."""
 
-METRIC_CRS = "EPSG:7855"  # GDA2020 / MGA zone 55 -- same choice engine/grey_to_green.py makes
+METRIC_CRS = "EPSG:7855"  # GDA2020 / MGA zone 55 -- same CRS used for all the buffering/area/distance math below
 SIMPLIFY_TOLERANCE_M = 8.0  # simplification tolerance in metres, chosen to keep file size down without losing visible detail
 COORD_DECIMALS = 5  # ~1.1m precision at this latitude -- plenty for a web map, keeps the file small
 PAGE_SIZE = 2000  # ABS FeatureServer's max per query
+
+DEFAULT_NEIGHBORHOOD_RADIUS_M = 200.0
+"""The team's existing 200m choice for "how far around a point counts as its
+neighbourhood" (originally decided 2026-09-12 for the street-level pilot
+areas, on evidence from real Carlton data -- see the project's Phase 1
+progress notes). Reused here as-is for the city-wide mesh-block layer, not
+re-derived from mesh-block data, so a neighbourhood grade means the same
+"radius looked at" everywhere in the app regardless of which data backs it."""
 
 
 def fetch_abs_mesh_blocks(bbox: tuple[float, float, float, float]) -> list[dict]:
@@ -190,11 +213,93 @@ def _round_geojson_coords(geometry: dict, ndigits: int) -> dict:
     return geometry
 
 
+def grade_from_canopy_pct(pct: float) -> int:
+    """canopy percentage (0-100) -> a 1-5 grade for map colour/legend use.
+
+    Same fixed thresholds as the street-level pilot areas' grade_from_rate()
+    (which took a 0-1 fraction) -- expressed directly in percent here since
+    `canopy` is already 0-100, so no /100 conversion is needed before
+    comparing. Fixed thresholds, not quantiles of this run's data, so a grade
+    means the same thing across different runs, same reasoning as the
+    street-level version."""
+    if pct < 5:
+        return 1
+    if pct < 15:
+        return 2
+    if pct < 30:
+        return 3
+    if pct < 50:
+        return 4
+    return 5
+
+
+def compute_neighborhood_scores(kept: list[dict], radius_m: float = DEFAULT_NEIGHBORHOOD_RADIUS_M) -> None:
+    """Bake a 200m-neighbourhood-weighted canopy score into every mesh block
+    in `kept`, in place -- adds `nbhd_canopy` (float) and `nbhd_grade` (int)
+    to each entry's dict, alongside its own `canopy`/`geom_metric`.
+
+    Why a neighbourhood score at all, instead of just using a mesh block's
+    own `canopy`: mesh blocks are ABS statistical units, not neighbourhoods --
+    a single one can be one specific parcel (a commercial building, a strip
+    of parkland) whose own figure is a narrow, single-sample answer for "how
+    green is it around here". Averaging over every mesh block within
+    radius_m, weighted by area, smooths that out and also avoids the score
+    jumping sharply just because a search point happened to land a few
+    metres on one side of a mesh block boundary rather than the other.
+
+    Method mirrors the street-level neighbourhood_green_rate() this replaces:
+    STRtree for a cheap broad-phase candidate lookup (bounding-box overlap
+    only), then an exact geometry.distance() <= radius_m filter, then an
+    area-weighted mean so a large neighbouring mesh block counts for more
+    than a sliver. A mesh block always includes itself (distance 0).
+
+    Runs once, offline, over all ~55k mesh blocks -- this is what makes the
+    per-search frontend computation unnecessary; the client just does one
+    point-in-polygon lookup and reads nbhd_canopy/nbhd_grade straight off
+    the mesh block it lands in.
+
+    Mesh blocks with no measured canopy figure were already dropped before
+    this runs (see build_features) -- they neither get a neighbourhood score
+    themselves nor contribute one to their neighbours' averages. That keeps
+    the existing "no data here" meaning intact rather than quietly filling
+    unmeasured areas with a number inferred from nearby ones.
+    """
+    geoms = [entry["geom_metric"] for entry in kept]
+    tree = STRtree(geoms)
+    total = len(kept)
+
+    for i, entry in enumerate(kept):
+        geom = entry["geom_metric"]
+        candidate_idx = tree.query(geom.buffer(radius_m))  # broad phase: bbox overlap only
+
+        total_weight = 0.0
+        weighted_sum = 0.0
+        for j in candidate_idx:
+            other = kept[j]
+            other_geom = other["geom_metric"]
+            if geom.distance(other_geom) > radius_m:  # narrow phase: exact distance
+                continue
+            weight = other_geom.area
+            if weight <= 0:
+                continue
+            total_weight += weight
+            weighted_sum += weight * other["canopy"]
+
+        # total_weight == 0 only if every candidate (including this mesh
+        # block itself) somehow has zero area -- fall back to its own figure
+        # rather than leaving the field unset.
+        entry["nbhd_canopy"] = round(weighted_sum / total_weight, 1) if total_weight else round(entry["canopy"], 1)
+        entry["nbhd_grade"] = grade_from_canopy_pct(entry["nbhd_canopy"])
+
+        if (i + 1) % 10_000 == 0:
+            print(f"  neighbourhood score: {i + 1}/{total} mesh blocks done...")
+
+
 def build_features(abs_features: list[dict], canopy_by_mb: dict[str, float]) -> list[dict]:
     to_metric = Transformer.from_crs("EPSG:4326", METRIC_CRS, always_xy=True)
     to_geographic = Transformer.from_crs(METRIC_CRS, "EPSG:4326", always_xy=True)
 
-    out: list[dict] = []
+    kept: list[dict] = []
     dropped_no_canopy = 0
     dropped_empty_geom = 0
     for feat in abs_features:
@@ -211,24 +316,40 @@ def build_features(abs_features: list[dict], canopy_by_mb: dict[str, float]) -> 
         if simplified.is_empty:
             dropped_empty_geom += 1
             continue
-        geom_out = shapely_transform(to_geographic.transform, simplified)
-        geometry = _round_geojson_coords(mapping(geom_out), COORD_DECIMALS)
 
+        kept.append(
+            {
+                "mb": mb,
+                "canopy": round(float(canopy), 1),
+                "cat": props.get("MB_CATEGORY_NAME_2016") or "Other",
+                "geom_metric": simplified,
+            }
+        )
+    print(
+        f"  {len(kept)} mesh blocks kept, {dropped_no_canopy} dropped (no canopy "
+        f"figure), {dropped_empty_geom} dropped (simplified to nothing)"
+    )
+
+    print(f"  computing {DEFAULT_NEIGHBORHOOD_RADIUS_M:.0f}m neighbourhood-weighted score for each mesh block...")
+    compute_neighborhood_scores(kept)
+
+    out: list[dict] = []
+    for entry in kept:
+        geom_out = shapely_transform(to_geographic.transform, entry["geom_metric"])
+        geometry = _round_geojson_coords(mapping(geom_out), COORD_DECIMALS)
         out.append(
             {
                 "type": "Feature",
                 "geometry": geometry,
                 "properties": {
-                    "mb": mb,
-                    "canopy": round(float(canopy), 1),
-                    "cat": props.get("MB_CATEGORY_NAME_2016") or "Other",
+                    "mb": entry["mb"],
+                    "canopy": entry["canopy"],
+                    "cat": entry["cat"],
+                    "nbhd_canopy": entry["nbhd_canopy"],
+                    "nbhd_grade": entry["nbhd_grade"],
                 },
             }
         )
-    print(
-        f"  {len(out)} mesh blocks kept, {dropped_no_canopy} dropped (no canopy "
-        f"figure), {dropped_empty_geom} dropped (simplified to nothing)"
-    )
     return out
 
 
@@ -250,11 +371,28 @@ Generated {generated_at} by `build_canopy_heatmap.py`.
   already the sum of the PerTr3_10m / PerTr10_15m / PerTr15mPl height
   bands) -> `canopy`, rounded to 1 decimal place.
 - Both licensed CC BY 4.0.
+- **Neighbourhood score** (`nbhd_canopy`/`nbhd_grade`): not a separate data
+  source -- computed by this script itself, see Method step 4 below.
 
 ## Mesh block edition
 
 2016 ASGS mesh blocks (both sources use this edition; codes match exactly,
 joined 1:1 on `MB_CODE_2016` / `MB_CODE16`).
+
+## Properties on each feature
+
+- `mb`: 2016 ABS mesh block code (string).
+- `canopy`: this mesh block's own tree canopy percentage, 0-100, 1 decimal
+  place.
+- `cat`: ABS mesh block land-use category (Residential, Commercial,
+  Industrial, Primary Production, Education, Hospital/Medical, Parkland,
+  Transport, Water, or Other).
+- `nbhd_canopy`: area-weighted mean `canopy` over every mesh block within
+  {radius_m:.0f}m of this one (this one included), 0-100, 1 decimal place.
+  This is what the frontend's address-search "neighbourhood score" should
+  read -- not `canopy`, which is only this one parcel's figure.
+- `nbhd_grade`: `nbhd_canopy` graded 1-5 (thresholds: <5, <15, <30, <50,
+  else), the same fixed thresholds used everywhere else in Grey-to-Green.
 
 ## Method
 
@@ -264,8 +402,14 @@ joined 1:1 on `MB_CODE_2016` / `MB_CODE16`).
 2. Read `PerAnyTree` per mesh block from the DTP shapefile's attribute
    table (its own geometry was not used).
 3. Joined on mesh block code. Mesh blocks with no canopy figure in the DTP
-   dataset were dropped, not filled with 0.
-4. Simplified each polygon ({tolerance}m tolerance, in EPSG:7855) and
+   dataset were dropped, not filled with 0 -- and don't contribute to any
+   neighbour's nbhd_canopy either, since there's no reliable figure to
+   contribute.
+4. Computed `nbhd_canopy`/`nbhd_grade` for every remaining mesh block: the
+   area-weighted mean `canopy` of every mesh block (itself included) whose
+   boundary is within {radius_m:.0f}m, then graded the same way `canopy`
+   would be if you graded it directly.
+5. Simplified each polygon ({tolerance}m tolerance, in EPSG:7855) and
    rounded coordinates to {decimals} decimal places.
 
 ## Counts
@@ -349,6 +493,7 @@ def main() -> None:
                 lat_max=bbox[3],
                 tolerance=SIMPLIFY_TOLERANCE_M,
                 decimals=COORD_DECIMALS,
+                radius_m=DEFAULT_NEIGHBORHOOD_RADIUS_M,
                 kept=len(features),
                 dropped_no_canopy=dropped_no_canopy,
                 dropped_empty_geom=len(abs_features) - len(features) - dropped_no_canopy,
