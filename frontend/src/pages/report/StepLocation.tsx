@@ -1,5 +1,5 @@
-// Step one: pick a point on the map. Warns if it is outside Melbourne or close
-// to an existing report.
+// Step one: pick a point on the map. Refuses a point on a building, and warns if it is
+// outside Melbourne or close to an existing report.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Marker, type MapLibreMap } from 'maplibre-gl'
@@ -11,8 +11,14 @@ import { MapStack } from '@/components/map/MapStack'
 import { useStackedMaps } from '@/components/map/useStackedMaps'
 import { Panel } from '@/components/ui/Panel'
 import { SUBURBS } from '@/data/suburbs'
-import { dropElement } from '@/library/map/mapSetup'
+import { TILT_ZOOM, dropElement } from '@/library/map/mapSetup'
 import type { LatLng, Spot } from '@/types'
+
+// Building footprints are drawn from this zoom, so that is where a click can be checked.
+const PIN_ZOOM = TILT_ZOOM
+const BUILDING_LAYERS = ['building', 'building-3d']
+
+type Refusal = 'zoom' | 'building'
 
 interface StepLocationProps {
   point: LatLng | null
@@ -27,10 +33,24 @@ interface StepLocationProps {
 export function StepLocation({ point, setPoint, green, setGreen, suburb, duplicates, actions }: StepLocationProps) {
   const pinsRef = useRef<Marker[]>([])
   const [jump, setJump] = useState('')
+  const [refusal, setRefusal] = useState<Refusal | null>(null)
+  // The form clears the point when the card closes; the refusal goes with it.
+  const [seenPoint, setSeenPoint] = useState(point)
+  if (seenPoint !== point) {
+    setSeenPoint(point)
+    if (!point) setRefusal(null)
+  }
 
+  // A tree cannot go on a roof: a click that lands on a building footprint is refused.
   const onMap = useCallback(
     (map: MapLibreMap) => {
-      map.on('click', (event) => setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng }))
+      map.on('click', (event) => {
+        if (map.getZoom() < PIN_ZOOM) return setRefusal('zoom')
+        const layers = BUILDING_LAYERS.filter((id) => map.getLayer(id))
+        if (map.queryRenderedFeatures(event.point, { layers }).length) return setRefusal('building')
+        setRefusal(null)
+        setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng })
+      })
     },
     [setPoint],
   )
@@ -125,12 +145,22 @@ export function StepLocation({ point, setPoint, green, setGreen, suburb, duplica
             <div
               className="mt-5 rounded-[var(--r-sm)] border p-4"
               style={
-                point && !suburb
+                refusal || (point && !suburb)
                   ? { borderColor: 'rgba(138,97,4,.3)', background: 'rgba(242,183,5,.1)' }
                   : { borderColor: 'var(--line)', background: 'var(--sunk)' }
               }
             >
-              {!point ? (
+              {refusal ? (
+                <p
+                  className="flex items-start gap-2 text-[13.5px] font-medium leading-snug"
+                  style={{ color: 'var(--warn-ink)' }}
+                >
+                  <TriangleAlert size={14} strokeWidth={2} className="mt-[3px] shrink-0" />
+                  {refusal === 'zoom'
+                    ? 'Zoom in closer to place the pin.'
+                    : 'That spot is a building. Choose the footpath, nature strip or park edge beside it.'}
+                </p>
+              ) : !point ? (
                 <p className="text-[13px] leading-relaxed text-[var(--ink-3)]">
                   No point chosen yet.
                 </p>
