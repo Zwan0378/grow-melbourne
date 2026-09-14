@@ -1,5 +1,5 @@
 // Shared data shapes used across the whole app.
-import type { FeatureCollection, Polygon } from 'geojson'
+import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 
 export type HeatBand = 'Very high' | 'High' | 'Moderate' | 'Low'
 
@@ -122,7 +122,7 @@ export type CouncilLookup =
   | { kind: 'found'; place: string; councils: Council[] }
   | { kind: 'unknown'; query: string }
 
-// Epic 4: the Nominatim result and the mesh block canopy file in public/canopy.
+// Epic 4: one Photon match and the mesh block canopy file in public/canopy.
 export interface GeocodeResult {
   lat: number
   lng: number
@@ -135,9 +135,9 @@ export interface CanopyBlock {
   cat: string
 }
 
-export type CanopyBlocks = FeatureCollection<Polygon, CanopyBlock>
+export type CanopyBlocks = FeatureCollection<Polygon | MultiPolygon, CanopyBlock>
 
-// Area-weighted canopy of one land use within the search radius, with its block ids.
+// Canopy of one land use within the search radius, weighted by ground covered, with its block ids.
 export interface LandUseCover {
   cat: string
   canopy: number
@@ -154,7 +154,7 @@ export interface NeighbourhoodCanopy {
 export interface ReportDraft {
   lat: number
   lng: number
+  street: string | null
   reason: string
   suburbKey: string
-  createdAt: string
 }

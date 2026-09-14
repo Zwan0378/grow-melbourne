@@ -2,7 +2,7 @@
 import { ArrowUpRight } from 'lucide-react'
 
 import { useReveal } from '@/hooks/useReveal'
-import { trackCardPointer, type StyleWithVars } from '@/library/animationHelpers'
+import { trackCardPointer, type StyleWithVars } from '@/library/animation'
 import type { Suburb } from '@/types'
 
 export function NextSteps({ suburb }: { suburb: Suburb }) {

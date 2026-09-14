@@ -9,8 +9,8 @@ import { InfoNote } from '@/components/ui/InfoNote'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { DATA_NOTES } from '@/data/councils'
 import { useReveal } from '@/hooks/useReveal'
-import { prefersReducedMotion, trackCardPointer } from '@/library/animationHelpers'
-import { CanopyPlan } from '@/pages/home/CanopyPlan'
+import { prefersReducedMotion, trackCardPointer } from '@/library/animation'
+import { StreetPlan } from '@/pages/home/StreetPlan'
 import type { Suburb } from '@/types'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -151,7 +151,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 'radial-gradient(120% 100% at 50% 40%, black 30%, rgba(0,0,0,0.35) 66%, transparent 88%)',
             }}
           >
-            <CanopyPlan progress={coverage} seed={9721} className="h-full w-full" />
+            <StreetPlan progress={coverage} seed={9721} className="h-full w-full" />
           </div>
 
           <span

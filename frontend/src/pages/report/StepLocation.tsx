@@ -11,7 +11,7 @@ import { MapStack } from '@/components/map/MapStack'
 import { useStackedMaps } from '@/components/map/useStackedMaps'
 import { Panel } from '@/components/ui/Panel'
 import { SUBURBS } from '@/data/suburbs'
-import { dropElement } from '@/library/map'
+import { dropElement } from '@/library/map/mapSetup'
 import type { LatLng, Spot } from '@/types'
 
 interface StepLocationProps {
@@ -165,8 +165,7 @@ export function StepLocation({ point, setPoint, green, setGreen, suburb, duplica
             </div>
 
             <p className="mt-4 text-[11.5px] leading-relaxed text-[var(--ink-3)]">
-              The coloured dots are locations already on the map. The shipped version resolves the
-              pin to a street address; this iteration shows coordinates.
+              The pin is matched to the nearest street when the report is sent.
             </p>
           </div>
         </Panel>

@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react'
 import { AttributionControl, MapLibreMap, NavigationControl, type PaddingOptions } from 'maplibre-gl'
 
-import { PitchControl } from '@/components/map/PitchControl'
-import { addGreenLayers } from '@/library/greenLayers'
+import { PitchControl } from '@/components/map/pitchControl'
+import { addGreenLayers } from '@/library/map/canopyLayers'
 import {
   GREY_MAP_STYLE,
   MAP_ATTRIBUTION,
@@ -15,7 +15,7 @@ import {
   MIN_ZOOM,
   TILT_PITCH,
   TILT_ZOOM,
-} from '@/library/map'
+} from '@/library/map/mapSetup'
 
 // Callbacks must be stable (module functions or useCallback), or the maps are rebuilt.
 interface StackedMapsOptions {
@@ -53,6 +53,7 @@ function createMap(container: HTMLElement, style: string, flat: boolean, padding
   if (flat) {
     FLAT.add(map)
     map.touchZoomRotate.disableRotation()
+    map.keyboard.disableRotation()
     return map
   }
 

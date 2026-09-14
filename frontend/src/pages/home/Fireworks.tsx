@@ -1,6 +1,6 @@
 // Fireworks beside the "ahead of target" message. Each burst opens as the reader scrolls.
 import { useEffect, useRef } from 'react'
-import { makeRandom, prefersReducedMotion, type RGB } from '@/library/animationHelpers'
+import { makeRandom, prefersReducedMotion, type RGB } from '@/library/animation'
 
 // One per burst, in grid order: top row then bottom row.
 const COLOURS: RGB[] = [

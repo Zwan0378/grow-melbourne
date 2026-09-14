@@ -2,7 +2,7 @@
 import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Search } from 'lucide-react'
 
-import { suggestAddresses } from '@/library/greyToGreen'
+import { suggestAddresses } from '@/library/search/addressSearch'
 import type { GeocodeResult } from '@/types'
 
 interface AddressSearchProps {
@@ -93,6 +93,7 @@ export function AddressSearch({ busy, onSearch }: AddressSearchProps) {
           aria-expanded={open && options.length > 0}
           aria-controls={listId}
           aria-autocomplete="list"
+          aria-activedescendant={cursor >= 0 ? `${listId}-${cursor}` : undefined}
           className="min-w-0 flex-1 bg-transparent py-2 text-[14px] outline-none placeholder:text-[var(--ink-3)]"
         />
         <button
@@ -119,6 +120,7 @@ export function AddressSearch({ busy, onSearch }: AddressSearchProps) {
           {options.map((option, index) => (
             <li
               key={`${option.lat},${option.lng}`}
+              id={`${listId}-${index}`}
               role="option"
               aria-selected={index === cursor}
               onMouseDown={(event) => {

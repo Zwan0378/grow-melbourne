@@ -10,7 +10,7 @@ interface MapStackProps {
 export function MapStack({ green, baseContainer, greenContainer }: MapStackProps) {
   return (
     <>
-      <div ref={baseContainer} className="absolute inset-0 z-0" />
+      <div ref={baseContainer} inert={green} className="absolute inset-0 z-0" />
       <div
         ref={greenContainer}
         inert={!green}

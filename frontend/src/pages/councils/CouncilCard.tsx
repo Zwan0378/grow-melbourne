@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, Check, CircleAlert, Copy } from 'lucide-react'
 
-import { channelsFor } from '@/data/councilChannels'
+import { channelsFor } from '@/data/councilContacts'
 import type { Council, CouncilChannels } from '@/types'
 
 const BUTTON =

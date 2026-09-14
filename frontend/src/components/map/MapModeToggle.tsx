@@ -4,13 +4,14 @@ interface MapModeToggleProps {
   labels: [string, string]
   width?: number
   className?: string
+  inert?: boolean
   onChange: (green: boolean) => void
 }
 
 const OPTION =
   'relative z-10 rounded-full py-2 text-center text-[13.5px] font-medium transition-colors duration-300'
 
-export function MapModeToggle({ green, labels, width = 320, className = '', onChange }: MapModeToggleProps) {
+export function MapModeToggle({ green, labels, width = 320, className = '', inert, onChange }: MapModeToggleProps) {
   const option = (active: boolean) =>
     `${OPTION} ${active ? 'text-[var(--on-leaf)]' : 'text-[var(--ink-2)] hover:text-[var(--leaf)]'}`
 
@@ -18,6 +19,7 @@ export function MapModeToggle({ green, labels, width = 320, className = '', onCh
     <div
       role="group"
       aria-label="Map mode"
+      inert={inert}
       className={`grid max-w-[calc(100vw-24px)] grid-cols-2 rounded-full border border-[var(--line)] p-1 shadow-[var(--shadow-pop)] ${className}`}
       style={{ width, background: 'rgba(255,253,248,0.97)' }}
     >
