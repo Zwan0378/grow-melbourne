@@ -1,4 +1,6 @@
-"""Storage boundary. Swap in another database by implementing these five methods."""
+"""Storage for resident reports and supports.
+
+Swap in another database by implementing these four methods."""
 from datetime import timezone
 from typing import Protocol
 
@@ -10,7 +12,7 @@ class ReportStore(Protocol):
     def add_report(self, report: dict) -> str:
         ...
 
-    def all_reports(self) -> list[dict]:
+    def snapshot(self, days: int) -> tuple[list[dict], dict[str, int]]:
         ...
 
     def add_support(self, spot_id: str, client: str) -> bool:
@@ -19,16 +21,14 @@ class ReportStore(Protocol):
     def remove_support(self, spot_id: str, client: str) -> bool:
         ...
 
-    def supports(self) -> dict[str, int]:
-        ...
-
 
 class PostgresReportStore:
     def __init__(self, dsn: str):
         self.dsn = dsn
 
     def _connect(self):
-        return psycopg.connect(self.dsn, row_factory=dict_row)
+        # A database that is down fails the request in seconds, not at the function's own limit.
+        return psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=5)
 
     def add_report(self, report: dict) -> str:
         with self._connect() as conn:
@@ -79,7 +79,9 @@ class PostgresReportStore:
                 )
                 return reference
 
-    def all_reports(self) -> list[dict]:
+    def snapshot(self, days: int) -> tuple[list[dict], dict[str, int]]:
+        """Reports from the last `days` days, oldest first, and the support count per
+        spot, read on one connection. Older reports have expired and would only be dropped."""
         with self._connect() as conn:
             with conn.cursor() as cur:
                 cur.execute(
@@ -96,10 +98,20 @@ class PostgresReportStore:
                         reason,
                         reference
                     FROM reports
+                    WHERE reported_at > NOW() - make_interval(days => %s)
                     ORDER BY reported_at ASC
-                    """
+                    """,
+                    (days,),
                 )
                 rows = cur.fetchall()
+                cur.execute(
+                    """
+                    SELECT spot_id, COUNT(*) AS supports
+                    FROM spot_supports
+                    GROUP BY spot_id
+                    """
+                )
+                counted = {row["spot_id"]: row["supports"] for row in cur.fetchall()}
 
         for row in rows:
             # reported_at is TIMESTAMPTZ, so the driver returns it in the session's
@@ -107,7 +119,7 @@ class PostgresReportStore:
             # as UTC and every report looks older or newer than it is.
             row["at"] = row["at"].astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-        return rows
+        return rows, counted
 
     def add_support(self, spot_id: str, client: str) -> bool:
         with self._connect() as conn:
@@ -133,17 +145,3 @@ class PostgresReportStore:
                     (spot_id, client),
                 )
                 return cur.rowcount == 1
-
-    def supports(self) -> dict[str, int]:
-        with self._connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT spot_id, COUNT(*) AS supports
-                    FROM spot_supports
-                    GROUP BY spot_id
-                    """
-                )
-                rows = cur.fetchall()
-
-        return {row["spot_id"]: row["supports"] for row in rows}

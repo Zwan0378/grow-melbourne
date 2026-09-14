@@ -5,11 +5,11 @@ import { CircleAlert, Crosshair, Loader2 } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
 import { NavBar } from '@/components/layout/NavBar'
-import { SuburbCombobox } from '@/components/ui/SuburbCombobox'
-import { channelsFor } from '@/data/councilChannels'
+import { SearchBox } from '@/components/ui/SearchBox'
+import { channelsFor } from '@/data/councilContacts'
 import { COUNCILS } from '@/data/councils'
-import { prefersReducedMotion } from '@/library/animationHelpers'
-import { councilAt, findCouncil, lookupCouncils, suggestLocalities } from '@/library/councilSearch'
+import { prefersReducedMotion } from '@/library/animation'
+import { councilAt, findCouncil, lookupCouncils, suggestLocalities } from '@/library/search/councilSearch'
 import { CouncilCard } from '@/pages/councils/CouncilCard'
 import type { Council } from '@/types'
 
@@ -35,6 +35,14 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
   const [error, setError] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
+  // A new council id in the URL starts the page over, as a fresh visit would.
+  const [seenId, setSeenId] = useState(councilId)
+  if (seenId !== councilId) {
+    setSeenId(councilId)
+    setPicked(initial(councilId))
+    setChoice(null)
+    setError(null)
+  }
 
   const reveal = () => {
     requestAnimationFrame(() =>
@@ -76,10 +84,15 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
 
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
-        const council = await councilAt(coords.latitude, coords.longitude)
-        setLocating(false)
-        if (council) return pick(council, 'Your location')
-        setError('Your location is outside the Greater Melbourne councils this site covers. Try typing your suburb.')
+        try {
+          const council = await councilAt(coords.latitude, coords.longitude)
+          if (council) return pick(council, 'Your location')
+          setError('Your location is outside the Greater Melbourne councils this site covers. Try typing your suburb.')
+        } catch {
+          setError('We could not match your location right now. Try typing your suburb above.')
+        } finally {
+          setLocating(false)
+        }
       },
       () => {
         setLocating(false)
@@ -104,7 +117,7 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
         </p>
 
         <div className="mt-8">
-          <SuburbCombobox
+          <SearchBox
             placeholder="Suburb or postcode"
             action="Find my council"
             invalid={!!error}

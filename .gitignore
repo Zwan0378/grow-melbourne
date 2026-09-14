@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Secrets and local tooling
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+.vercel/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -24,10 +32,3 @@ dist-ssr
 *.sw?
 
 __pycache__/
-
-# Phase 0 exploration dumps -- regenerate with engine/phase0_explore.py, don't commit
-backend/engine/phase0_data/
-
-# Phase 2 breadth smoke-test output -- regenerate with engine/phase2_sample_test.py.
-# Not served by the API and not validated pilot data, unlike engine/data/grey_to_green/ -- don't commit.
-backend/engine/data/phase2_samples/

@@ -1,4 +1,6 @@
 // Shared data shapes used across the whole app.
+import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
+
 export type HeatBand = 'Very high' | 'High' | 'Moderate' | 'Low'
 
 export type CanopyLevel = 'suburb' | 'council'
@@ -120,10 +122,39 @@ export type CouncilLookup =
   | { kind: 'found'; place: string; councils: Council[] }
   | { kind: 'unknown'; query: string }
 
+// Epic 4: one Photon match and the mesh block canopy file in public/canopy.
+export interface GeocodeResult {
+  lat: number
+  lng: number
+  displayName: string
+}
+
+export interface CanopyBlock {
+  mb: string
+  canopy: number
+  cat: string
+}
+
+export type CanopyBlocks = FeatureCollection<Polygon | MultiPolygon, CanopyBlock>
+
+// Canopy of one land use within the search radius, weighted by ground covered, with its block ids.
+export interface LandUseCover {
+  cat: string
+  canopy: number
+  ids: string[]
+}
+
+export interface NeighbourhoodCanopy {
+  canopy: number
+  grade: number
+  blocks: number
+  landUse: LandUseCover[]
+}
+
 export interface ReportDraft {
   lat: number
   lng: number
+  street: string | null
   reason: string
   suburbKey: string
-  createdAt: string
 }

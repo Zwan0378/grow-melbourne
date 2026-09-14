@@ -2,7 +2,7 @@
 import { jsPDF } from 'jspdf'
 import { MapLibreMap } from 'maplibre-gl'
 
-import { MAP_STYLE } from '@/library/map'
+import { MAP_STYLE } from '@/library/map/mapSetup'
 import type { Spot } from '@/types'
 
 const MARGIN = 52
@@ -13,6 +13,8 @@ const PAGE_BOTTOM = 760
 const MAP_WIDTH = 220
 const MAP_HEIGHT = 150
 const MAP_ZOOM = 15.5
+// A snapshot that has not finished by then gives up, so the button never stays stuck.
+const SNAPSHOT_TIMEOUT_MS = 15000
 
 function when(value: string) {
   return new Date(value).toLocaleDateString('en-AU', {
@@ -22,8 +24,29 @@ function when(value: string) {
   })
 }
 
-// Renders a small map centred on the point, with a marker drawn over it.
-function mapSnapshot(lat: number, lng: number): Promise<string> {
+// Draws the marker over a copy of the rendered map.
+function withMarker(source: HTMLCanvasElement): string {
+  const canvas = document.createElement('canvas')
+  canvas.width = source.width
+  canvas.height = source.height
+  const ctx = canvas.getContext('2d')!
+  ctx.drawImage(source, 0, 0)
+
+  const x = canvas.width / 2
+  const y = canvas.height / 2
+  ctx.fillStyle = '#d92d20'
+  ctx.strokeStyle = '#fffdf8'
+  ctx.lineWidth = 4
+  ctx.beginPath()
+  ctx.arc(x, y, 14, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+  return canvas.toDataURL('image/png')
+}
+
+// Renders a small map centred on the point, with a marker drawn over it. Rejects when the
+// map fails to load or takes too long; the map is removed either way.
+async function mapSnapshot(lat: number, lng: number): Promise<string> {
   const holder = document.createElement('div')
   holder.style.cssText = `position:fixed;left:-9999px;top:0;width:${MAP_WIDTH * 2}px;height:${MAP_HEIGHT * 2}px`
   document.body.appendChild(holder)
@@ -38,31 +61,24 @@ function mapSnapshot(lat: number, lng: number): Promise<string> {
     canvasContextAttributes: { preserveDrawingBuffer: true },
   })
 
-  return new Promise((resolve) => {
-    map.once('idle', () => {
-      const source = map.getCanvas()
-      const canvas = document.createElement('canvas')
-      canvas.width = source.width
-      canvas.height = source.height
-      const ctx = canvas.getContext('2d')!
-      ctx.drawImage(source, 0, 0)
-
-      const x = canvas.width / 2
-      const y = canvas.height / 2
-      ctx.fillStyle = '#d92d20'
-      ctx.strokeStyle = '#fffdf8'
-      ctx.lineWidth = 4
-      ctx.beginPath()
-      ctx.arc(x, y, 14, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.stroke()
-
-      const image = canvas.toDataURL('image/png')
-      map.remove()
-      holder.remove()
-      resolve(image)
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('map snapshot timed out')), SNAPSHOT_TIMEOUT_MS)
+      map.once('idle', () => {
+        clearTimeout(timer)
+        resolve(withMarker(map.getCanvas()))
+      })
+      // A missing tile still ends in idle; only a style that never loads never gets there.
+      map.on('error', ({ error }) => {
+        if (map.isStyleLoaded()) return
+        clearTimeout(timer)
+        reject(error)
+      })
     })
-  })
+  } finally {
+    map.remove()
+    holder.remove()
+  }
 }
 
 export async function downloadPetition(spot: Spot) {

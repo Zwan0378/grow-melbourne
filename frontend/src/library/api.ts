@@ -2,6 +2,18 @@
 import type { ReportDraft, Spot } from '@/types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
+const CLIENT_KEY = 'gm-client'
+
+// A random id kept in this browser, so the server can count one support per person
+// without seeing an address. The server stores only a hash of it.
+function clientId(): string {
+  let id = localStorage.getItem(CLIENT_KEY)
+  if (!id) {
+    id = crypto.randomUUID()
+    localStorage.setItem(CLIENT_KEY, id)
+  }
+  return id
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE}${path}`, init)
@@ -22,9 +34,10 @@ export function submitReport(draft: ReportDraft): Promise<{ reference: string }>
 }
 
 export function supportSpot(id: string): Promise<{ supports: number }> {
-  return request(`/api/spots/${id}/support`, { method: 'POST' })
+  return request(`/api/spots/${id}/support`, { method: 'POST', headers: { 'X-Client-Id': clientId() } })
 }
 
 export function unsupportSpot(id: string): Promise<{ supports: number }> {
-  return request(`/api/spots/${id}/support`, { method: 'DELETE' })
+  return request(`/api/spots/${id}/support`, { method: 'DELETE', headers: { 'X-Client-Id': clientId() } })
 }
+

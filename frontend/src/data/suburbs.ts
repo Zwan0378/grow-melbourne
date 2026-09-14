@@ -1,5 +1,5 @@
-// The 503 Melbourne suburbs, stored as pipe-separated rows, parsed at load.
-import { ABS_SUBURB_STATS } from '@/data/absSuburbStats'
+// The 503 Melbourne suburb rows (a few names sit in two councils), pipe-separated, parsed at load.
+import { ABS_SUBURB_STATS } from '@/data/suburbStats'
 import { COUNCILS, heatBand, METRO } from '@/data/councils'
 import type { CanopyLevel, Suburb } from '@/types'
 
@@ -413,6 +413,9 @@ const PARSED = SUBURB_ROWS.map((row) => {
 
   const measured = Number(canopyRaw)
   const hasOwnFigure = measured >= 0
+  // A suburb can have its own canopy figure but no planting figures (-1): those come from the council.
+  const trees = Number(treesRaw)
+  const perYear = Number(perYearRaw)
 
   const abs = ABS_SUBURB_STATS[name.toLowerCase().replace(/[^a-z0-9]+/g, '-')]
 
@@ -425,8 +428,8 @@ const PARSED = SUBURB_ROWS.map((row) => {
     canopy: hasOwnFigure ? measured : council.canopy,
     heat: hasOwnFigure ? Number(heatRaw) : council.heat,
     tall: hasOwnFigure ? Number(tallRaw) : council.tall,
-    treesNeeded: hasOwnFigure ? Number(treesRaw) : council.trees,
-    perYear: hasOwnFigure ? Number(perYearRaw) : council.perYear,
+    treesNeeded: trees >= 0 ? trees : council.trees,
+    perYear: perYear >= 0 ? perYear : council.perYear,
     canopyLevel: (hasOwnFigure ? 'suburb' : 'council') as CanopyLevel,
     population: abs?.population ?? null,
     populationDensity: abs?.densityPerKm2 ?? null,

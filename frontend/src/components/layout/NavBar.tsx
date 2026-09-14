@@ -95,6 +95,7 @@ export function NavBar({ active = 'Home', collapsible = false }: NavBarProps) {
                 key={link.label}
                 href={link.href}
                 onClick={link.href === '#/' ? goHome : undefined}
+                aria-current={link.label === active ? 'page' : undefined}
                 className={`nav-link whitespace-nowrap rounded-full px-5 py-1.5 text-[14px] font-medium ${
                   link.label === active ? 'is-current' : ''
                 }`}

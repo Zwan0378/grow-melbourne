@@ -1,9 +1,11 @@
 // Report form. Lives inside the card on the Explore page and submits the report.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
-import { fetchSpots, submitReport } from '@/library/api'
-import { suburbAt, suburbKey } from '@/library/suburbSearch'
+import { submitReport } from '@/library/api'
+import { streetAt } from '@/library/search/addressSearch'
+import { withinMelbourne } from '@/library/map/mapSetup'
+import { suburbAt, suburbKey } from '@/library/search/suburbSearch'
 import { ReportSubmitted } from '@/pages/report/ReportSubmitted'
 import { StepDescribe } from '@/pages/report/StepDescribe'
 import { StepLocation } from '@/pages/report/StepLocation'
@@ -13,16 +15,46 @@ import type { LatLng, Spot } from '@/types'
 const STEPS = ['Choose the location', 'Describe the problem', 'Check and send']
 const DUPLICATE_RADIUS_M = 150
 
-export function ReportPage() {
+interface ReportPageProps {
+  open: boolean
+  canopy: boolean
+  // The Explore page's spots, for the duplicate warning; onSubmitted asks it to reload them.
+  spots: Spot[]
+  onSubmitted: () => void
+}
+
+// Mounted all the time inside the Explore card, hidden while `open` is false. Opening
+// copies the Explore page's map mode (`canopy`); closing clears the form for next time.
+export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps) {
   const [step, setStep] = useState(0)
+  const [green, setGreen] = useState(canopy)
   const [point, setPoint] = useState<LatLng | null>(null)
   const [reason, setReason] = useState('')
   const [reference, setReference] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [spots, setSpots] = useState<Spot[]>([])
+  // Counts submissions; closing the card bumps it, so a result arriving later is dropped.
+  const sendRef = useRef(0)
+  useEffect(() => {
+    if (!open) sendRef.current += 1
+  }, [open])
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) {
+      setGreen(canopy)
+    } else {
+      setStep(0)
+      setPoint(null)
+      setReason('')
+      setReference(null)
+      setSending(false)
+      setFailed(false)
+    }
+  }
 
-  const nearest = useMemo(() => (point ? suburbAt(point.lat, point.lng) : null), [point])
+  // Same box the API accepts, so a pin just outside it is refused here, not on submit.
+  const nearest = useMemo(() => (point && withinMelbourne(point) ? suburbAt(point.lat, point.lng) : null), [point])
 
   const duplicates = useMemo(() => {
     if (!point) return []
@@ -33,28 +65,27 @@ export function ReportPage() {
     })
   }, [point, spots])
 
-  useEffect(() => {
-    fetchSpots()
-      .then(setSpots)
-      .catch(() => {})
-  }, [])
-
   const canContinue =
     step === 0 ? !!point && !!nearest : step === 1 ? !!reason : true
 
-  const submit = () => {
+  // The street comes from the pin, so the report reads as an address; none is fine too.
+  const submit = async () => {
+    const send = ++sendRef.current
+    const live = () => send === sendRef.current
     setSending(true)
     setFailed(false)
-    submitReport({
-      lat: point!.lat,
-      lng: point!.lng,
-      reason,
-      suburbKey: suburbKey(nearest!.name),
-      createdAt: new Date().toISOString(),
-    })
-      .then((result) => setReference(result.reference))
-      .catch(() => setFailed(true))
-      .finally(() => setSending(false))
+    const at = point!
+    const street = await streetAt(at).catch(() => null)
+    if (!live()) return
+    try {
+      const result = await submitReport({ lat: at.lat, lng: at.lng, street, reason, suburbKey: suburbKey(nearest!.name) })
+      onSubmitted()
+      if (live()) setReference(result.reference)
+    } catch {
+      if (live()) setFailed(true)
+    } finally {
+      if (live()) setSending(false)
+    }
   }
 
   if (reference) {
@@ -170,6 +201,8 @@ export function ReportPage() {
             <StepLocation
               point={point}
               setPoint={setPoint}
+              green={green}
+              setGreen={setGreen}
               suburb={nearest?.name}
               duplicates={duplicates}
               actions={<div className="flex justify-center">{advance}</div>}

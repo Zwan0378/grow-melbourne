@@ -1,26 +1,24 @@
 // Explore page. Loads every location once, then filters and sorts in memory.
+// The Grey-to-Green mode (Epic 4) is the second map of the stack, with its own panel.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AttributionControl, MapLibreMap, Marker, NavigationControl } from 'maplibre-gl'
+import { Marker, type MapLibreMap } from 'maplibre-gl'
 import { ArrowUpRight, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
 
 import { NavBar } from '@/components/layout/NavBar'
-import {
-  MAP_ATTRIBUTION,
-  MAP_STYLE,
-  MAX_ZOOM,
-  MELBOURNE_BOUNDS,
-  MELBOURNE_CENTRE,
-  MIN_ZOOM,
-  scoreColour,
-  scoreInk,
-  spotElement,
-} from '@/library/map'
-import { prefersReducedMotion } from '@/library/animationHelpers'
+import { MapModeToggle } from '@/components/map/MapModeToggle'
+import { MapStack } from '@/components/map/MapStack'
+import { useStackedMaps } from '@/components/map/useStackedMaps'
+import { MELBOURNE_CENTRE, TILT_PITCH, dropElement, scoreColour, scoreInk, spotElement } from '@/library/map/mapSetup'
+import { prefersReducedMotion } from '@/library/animation'
 import { fetchSpots, supportSpot, unsupportSpot } from '@/library/api'
+import { highlightBlocks, setBlocks, setFocus } from '@/library/map/canopyLayers'
+import { RADIUS_M, fetchCanopyBlocks, neighbourhoodCanopy } from '@/library/map/canopyScore'
+import { geocode } from '@/library/search/addressSearch'
 import { downloadPetition } from '@/library/petitionPdf'
-import { SpotDetailPanel } from '@/pages/explore/SpotDetailPanel'
+import { CanopyPanel, type CanopyState } from '@/pages/explore/CanopyPanel'
+import { SpotPanel } from '@/pages/explore/SpotPanel'
 import { ReportPage } from '@/pages/report/ReportPage'
-import type { Spot } from '@/types'
+import type { CanopyBlocks, GeocodeResult, LandUseCover, Spot } from '@/types'
 
 const NAV_BOTTOM = 92
 const PANEL_EDGE = 404
@@ -34,20 +32,59 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'recent', label: 'Newest' },
 ]
 
+function wide() {
+  return window.matchMedia('(min-width: 1024px)').matches
+}
+
 function viewPadding() {
-  const wide = window.matchMedia('(min-width: 1024px)').matches
+  const desktop = wide()
   return {
     top: NAV_BOTTOM,
-    left: wide ? PANEL_EDGE : 0,
+    left: desktop ? PANEL_EDGE : 0,
     right: 0,
-    bottom: wide ? 0 : SHEET_BAR,
+    bottom: desktop ? 0 : SHEET_BAR,
   }
 }
 
-export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<MapLibreMap | null>(null)
+function duration() {
+  return prefersReducedMotion() ? 0 : 900
+}
+
+function switchMode(green: boolean) {
+  window.location.hash = green ? '#/explore/green' : '#/explore'
+}
+
+// Lands tilted, so the buildings around the spot stand up. On a phone the sheet opens
+// to 76vh, so the spot is centred in the strip that stays visible above it.
+function flyToSpot(map: MapLibreMap, spot: Spot) {
+  map.flyTo({
+    center: [spot.lng, spot.lat],
+    zoom: Math.max(map.getZoom(), 16),
+    pitch: TILT_PITCH,
+    padding: wide() ? viewPadding() : { top: NAV_BOTTOM, left: 0, right: 0, bottom: window.innerHeight * 0.76 },
+    duration: duration(),
+    essential: true,
+  })
+}
+
+export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen: boolean }) {
   const markersRef = useRef(new Map<string, Marker>())
+  const spotsRef = useRef(new Map<string, Spot>())
+  const addressMarkerRef = useRef<Marker | null>(null)
+  const closeRef = useRef<HTMLAnchorElement>(null)
+  // The mesh block file is fetched once, on the first search; a failed fetch is forgotten.
+  const blocksRef = useRef<Promise<CanopyBlocks> | null>(null)
+  // Counts searches, so a result arriving after a newer search or a mode change is dropped.
+  const searchRef = useRef(0)
+  const [download, setDownload] = useState<'idle' | 'busy' | 'failed'>('idle')
+  const onGreenReady = useCallback((map: MapLibreMap) => {
+    blocksRef.current?.then((blocks) => setBlocks(map, blocks)).catch(() => {})
+  }, [])
+  const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({
+    green,
+    padding: viewPadding,
+    onGreenReady,
+  })
 
   const [spots, setSpots] = useState<Spot[]>([])
   const [failed, setFailed] = useState(false)
@@ -57,19 +94,33 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
   const [panelOpen, setPanelOpen] = useState(false)
   const [supported, setSupported] = useState<Set<string>>(new Set())
   const [supportFailed, setSupportFailed] = useState(false)
-  // Keeps the form mounted while the card shrinks. Set during render so it never remounts.
-  const [closing, setClosing] = useState(false)
-  const [wasOpen, setWasOpen] = useState(reportOpen)
-  if (wasOpen !== reportOpen) {
-    setWasOpen(reportOpen)
-    setClosing(!reportOpen && !prefersReducedMotion())
+  const [canopyState, setCanopyState] = useState<CanopyState>({ kind: 'idle' })
+  const [searchKey, setSearchKey] = useState(0)
+  const [highlighted, setHighlighted] = useState<string | null>(null)
+  // Each mode starts clean: the green panel resets, and no pin stays selected under it.
+  const [wasGreen, setWasGreen] = useState(green)
+  if (wasGreen !== green) {
+    setWasGreen(green)
+    setCanopyState({ kind: 'idle' })
+    setHighlighted(null)
+    if (green) setSelected(null)
   }
 
-  useEffect(() => {
+  const loadSpots = useCallback(() => {
     fetchSpots()
-      .then(setSpots)
+      .then((list) => {
+        setSpots(list)
+        setFailed(false)
+      })
       .catch(() => setFailed(true))
   }, [])
+
+  useEffect(loadSpots, [loadSpots])
+
+  // Focus moves into the report card when it opens, so keyboard users land inside it.
+  useEffect(() => {
+    if (reportOpen) closeRef.current?.focus()
+  }, [reportOpen])
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -89,71 +140,40 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
     })
   }, [spots, query, sort])
 
-  useEffect(() => {
-    const map = new MapLibreMap({
-      container: containerRef.current!,
-      style: MAP_STYLE,
-      center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
-      zoom: 11,
-      minZoom: MIN_ZOOM,
-      maxZoom: MAX_ZOOM,
-      maxBounds: MELBOURNE_BOUNDS,
-      renderWorldCopies: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-      attributionControl: false,
-    })
-
-    map.touchZoomRotate.disableRotation()
-    map.setPadding(viewPadding())
-    map.addControl(new AttributionControl({ customAttribution: MAP_ATTRIBUTION, compact: true }))
-    map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
-
-    const container = map.getContainer()
-    map.on('movestart', () => container.classList.add('is-moving'))
-    map.on('moveend', () => container.classList.remove('is-moving'))
-
-    const onResize = () => map.setPadding(viewPadding())
-    window.addEventListener('resize', onResize)
-    mapRef.current = map
-
-    return () => {
-      window.removeEventListener('resize', onResize)
-      map.remove()
-      mapRef.current = null
-    }
-  }, [])
-
   const select = useCallback((spot: Spot) => {
-    const map = mapRef.current!
     setSelected(spot)
-
-    if (!window.matchMedia('(min-width: 1024px)').matches) setPanelOpen(true)
-
-    map.flyTo({
-      center: [spot.lng, spot.lat],
-      zoom: Math.max(map.getZoom(), 15),
-      duration: prefersReducedMotion() ? 0 : 900,
-      essential: true,
-    })
+    setDownload('idle')
+    if (!wide()) setPanelOpen(true)
   }, [])
 
-  // Two effects on purpose: this one rebuilds the markers when the list changes,
-  // the next only toggles a class. Rebuilding on every click made the map stutter.
+  // Markers are kept by id: only spots that enter or leave the list are added or removed,
+  // so typing in the search box or supporting a spot never replays the drop animation.
+  // A click reads the latest copy of the spot, which may carry a newer support count.
   useEffect(() => {
-    const map = mapRef.current!
-    markersRef.current.forEach((marker) => marker.remove())
-    markersRef.current.clear()
+    const map = baseMap.current!
+    const keep = new Set(visible.map((spot) => spot.id))
+    markersRef.current.forEach((marker, id) => {
+      if (keep.has(id)) return
+      marker.remove()
+      markersRef.current.delete(id)
+    })
+    spotsRef.current = new Map(visible.map((spot) => [spot.id, spot]))
 
-    visible.forEach((spot, index) => {
-      const element = spotElement(spot, index)
-      element.addEventListener('click', () => select(spot))
-      const marker = new Marker({ element, anchor: 'center' })
+    let added = 0
+    visible.forEach((spot) => {
+      if (markersRef.current.has(spot.id)) return
+      const element = spotElement(spot, added++)
+      element.addEventListener('click', () => {
+        const latest = spotsRef.current.get(spot.id)!
+        select(latest)
+        flyToSpot(map, latest)
+      })
+      const marker = new Marker({ element, anchor: 'bottom' })
         .setLngLat([spot.lng, spot.lat])
         .addTo(map)
       markersRef.current.set(spot.id, marker)
     })
-  }, [visible, select])
+  }, [visible, select, baseMap])
 
   useEffect(() => {
     markersRef.current.forEach((marker, id) => {
@@ -163,6 +183,127 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
         .classList.toggle('is-active', id === selected?.id)
     })
   }, [selected])
+
+  const loadBlocks = () => {
+    if (!blocksRef.current) {
+      const map = greenMap.current
+      blocksRef.current = fetchCanopyBlocks().then((blocks) => {
+        if (map && greenMap.current === map && map.getSource('canopy')) setBlocks(map, blocks)
+        return blocks
+      })
+      blocksRef.current.catch(() => {
+        blocksRef.current = null
+      })
+    }
+    return blocksRef.current
+  }
+
+  // Takes the search marks off the green map.
+  const clearMarks = () => {
+    const map = greenMap.current
+    addressMarkerRef.current?.remove()
+    addressMarkerRef.current = null
+    if (map?.getSource('canopy')) {
+      setFocus(map, null)
+      highlightBlocks(map, [])
+    }
+  }
+
+  // Leaving the green mode drops any search still running and takes its marks off the map.
+  useEffect(() => {
+    const map = greenMap.current
+    if (green || !map) return
+    searchRef.current += 1
+    addressMarkerRef.current?.remove()
+    addressMarkerRef.current = null
+    if (map.getSource('canopy')) {
+      setFocus(map, null)
+      highlightBlocks(map, [])
+    }
+  }, [green, greenMap])
+
+  // A picked suggestion already has its point; typed text is resolved to the best match first.
+  // Every await checks that no newer search (or a mode change) has taken over meanwhile.
+  const onSearch = async (place: GeocodeResult | string) => {
+    const search = ++searchRef.current
+    const stale = () => search !== searchRef.current
+    setCanopyState({ kind: 'loading' })
+    clearMarks()
+    setHighlighted(null)
+
+    let point: GeocodeResult | null
+    if (typeof place === 'string') {
+      const text = place.trim()
+      if (!text) return setCanopyState({ kind: 'idle' })
+      try {
+        point = await geocode(text)
+      } catch {
+        if (!stale()) setCanopyState({ kind: 'down' })
+        return
+      }
+      if (stale()) return
+      if (!point) return setCanopyState({ kind: 'noAddress', query: text })
+    } else {
+      point = place
+    }
+
+    const map = greenMap.current!
+    addressMarkerRef.current = new Marker({ element: dropElement(), anchor: 'bottom' })
+      .setLngLat([point.lng, point.lat])
+      .addTo(map)
+    if (map.getSource('canopy')) setFocus(map, { lat: point.lat, lng: point.lng, radiusM: RADIUS_M })
+
+    try {
+      const blocks = await loadBlocks()
+      if (stale()) return
+      const score = neighbourhoodCanopy(blocks, point)
+      setCanopyState(
+        score
+          ? { kind: 'covered', address: point.displayName, score }
+          : { kind: 'outside', address: point.displayName },
+      )
+      map.flyTo({ center: [point.lng, point.lat], zoom: 15, duration: duration(), essential: true })
+    } catch {
+      if (!stale()) setCanopyState({ kind: 'down' })
+    }
+  }
+
+  // Back to the city view with nothing searched.
+  const onClear = () => {
+    const map = greenMap.current!
+    searchRef.current += 1
+    clearMarks()
+    setHighlighted(null)
+    setCanopyState({ kind: 'idle' })
+    setSearchKey((key) => key + 1)
+    map.flyTo({
+      center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
+      zoom: 11,
+      pitch: 0,
+      bearing: 0,
+      duration: duration(),
+      essential: true,
+    })
+  }
+
+  // Outlines the blocks of one land use; clicking it again clears the outline.
+  const onLandUse = (cover: LandUseCover) => {
+    const map = greenMap.current!
+    const ids = highlighted === cover.cat ? [] : cover.ids
+    setHighlighted(ids.length ? cover.cat : null)
+    if (map.getSource('canopy')) highlightBlocks(map, ids)
+  }
+
+  // One PDF at a time; the button reads "Preparing…" until it is saved or fails.
+  const onDownload = async () => {
+    setDownload('busy')
+    try {
+      await downloadPetition(selected!)
+      setDownload('idle')
+    } catch {
+      setDownload('failed')
+    }
+  }
 
   const togglePanel = () => setPanelOpen((open) => !open)
 
@@ -199,19 +340,31 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
     }
   }
 
+  const base = green ? '#/explore/green' : '#/explore'
+
   return (
     <div className="relative h-[100dvh] overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
       <NavBar active="Explore" />
-      <div ref={containerRef} className="absolute inset-0 z-0" />
+      <MapStack green={green} baseContainer={baseContainer} greenContainer={greenContainer} />
 
+      <MapModeToggle
+        green={green}
+        labels={['Reported locations', 'Grey-to-Green']}
+        onChange={switchMode}
+        inert={reportOpen}
+        className={`absolute bottom-6 left-1/2 z-[500] -translate-x-1/2 max-lg:bottom-[80px] ${
+          panelOpen ? 'max-lg:hidden' : ''
+        }`}
+      />
+
+      {/* The form and its maps stay mounted while closed, so opening is only a CSS animation. */}
       <div
         className={`report-card absolute z-[600] overflow-hidden border border-[var(--line)] shadow-[var(--shadow-pop)] ${
           reportOpen ? 'is-open' : ''
-        } ${closing ? 'is-closing' : ''}`}
-        style={{ background: reportOpen || closing ? 'rgba(255,253,248,0.97)' : 'var(--leaf-deep)' }}
+        }`}
       >
         <a
-          href="#/explore/report"
+          href={`${base}/report`}
           inert={reportOpen}
           className="report-card-tab group flex items-center justify-between gap-3 px-6 text-[var(--on-leaf)] transition-colors hover:bg-[var(--leaf)]"
         >
@@ -230,29 +383,29 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
           />
         </a>
 
-        {(reportOpen || closing) && (
-          <div
-            className="report-card-body text-[var(--ink)]"
-            onTransitionEnd={(event) => {
-              if (event.target === event.currentTarget) setClosing(false)
-            }}
+        <div
+          role="dialog"
+          aria-label="Report a location"
+          className="report-card-body text-[var(--ink)]"
+          inert={!reportOpen}
+        >
+          <a
+            ref={closeRef}
+            href={base}
+            aria-label="Close report"
+            className="absolute right-5 top-5 z-10 grid h-12 w-12 place-items-center rounded-full bg-[var(--heat)] text-white shadow-[var(--shadow-card)] transition-transform hover:scale-105"
           >
-            <a
-              href="#/explore"
-              aria-label="Close report"
-              className="absolute right-5 top-5 z-10 grid h-12 w-12 place-items-center rounded-full bg-[var(--heat)] text-white shadow-[var(--shadow-card)] transition-transform hover:scale-105"
-            >
-              <X size={22} strokeWidth={2.25} />
-            </a>
-            <div className="h-full overflow-auto">
-              <ReportPage />
-            </div>
+            <X size={22} strokeWidth={2.25} />
+          </a>
+          <div className="h-full overflow-auto">
+            <ReportPage open={reportOpen} canopy={green} spots={spots} onSubmitted={loadSpots} />
           </div>
-        )}
+        </div>
       </div>
 
       <aside
         id="explore-panel"
+        inert={reportOpen}
         className={`panel-in absolute z-[500] flex flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--line)] shadow-[var(--shadow-pop)] transition-[max-height] duration-500 ${
           panelOpen ? 'max-lg:max-h-[76vh]' : 'max-lg:max-h-[56px]'
         } max-lg:inset-x-3 max-lg:bottom-3 lg:bottom-6 lg:left-6 lg:top-[101px] lg:w-[380px]`}
@@ -266,10 +419,10 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
           className="flex h-[56px] shrink-0 items-center justify-between gap-3 px-5 text-left lg:hidden"
         >
           <span className="text-[15.5px] font-semibold tracking-[-0.02em]">
-            {selected ? selected.suburb : 'Where residents asked for trees'}
+            {green ? 'Grey-to-Green' : selected ? selected.suburb : 'Where residents asked for trees'}
           </span>
           <span className="flex items-center gap-2 text-[12.5px] text-[var(--ink-3)]">
-            {selected ? `${selected.reports}` : visible.length}
+            {green ? '' : selected ? `${selected.reports}` : visible.length}
             <ChevronUp
               size={17}
               strokeWidth={2}
@@ -278,15 +431,25 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
           </span>
         </button>
 
-        {selected ? (
-          <SpotDetailPanel
+        {green ? (
+          <CanopyPanel
+            state={canopyState}
+            searchKey={searchKey}
+            highlighted={highlighted}
+            onSearch={onSearch}
+            onClear={onClear}
+            onLandUse={onLandUse}
+          />
+        ) : selected ? (
+          <SpotPanel
             spot={selected}
             supported={supported.has(selected.id)}
             supportFailed={supportFailed}
             onBack={() => setSelected(null)}
             onSupport={onSupport}
             onUnsupport={onUnsupport}
-            onDownload={() => downloadPetition(selected)}
+            onDownload={onDownload}
+            download={download}
           />
         ) : (
           <>
@@ -357,7 +520,10 @@ export function ExplorePage({ reportOpen }: { reportOpen: boolean }) {
                     <li key={spot.id}>
                       <button
                         type="button"
-                        onClick={() => select(spot)}
+                        onClick={() => {
+                          select(spot)
+                          flyToSpot(baseMap.current!, spot)
+                        }}
                         className="group flex w-full items-start gap-3 rounded-[16px] px-3 py-3 text-left transition-colors hover:bg-[var(--sunk)]"
                       >
                         <span

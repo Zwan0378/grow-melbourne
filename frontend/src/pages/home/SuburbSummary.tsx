@@ -4,12 +4,12 @@ import { CircleAlert, Search } from 'lucide-react'
 
 import { InfoNote } from '@/components/ui/InfoNote'
 import { SectionLabel } from '@/components/ui/SectionLabel'
-import { SuburbCombobox } from '@/components/ui/SuburbCombobox'
+import { SearchBox } from '@/components/ui/SearchBox'
 import { bandColour, DATA_NOTES, HEAT_BANDS } from '@/data/councils'
 import { useCountUp } from '@/hooks/useCountUp'
 import { useReveal } from '@/hooks/useReveal'
-import { trackCardPointer, type StyleWithVars } from '@/library/animationHelpers'
-import { suggestSuburbs } from '@/library/suburbSearch'
+import { trackCardPointer, type StyleWithVars } from '@/library/animation'
+import { suggestSuburbs } from '@/library/search/suburbSearch'
 import type { HeatBand, Suburb } from '@/types'
 
 interface SuburbSummaryProps {
@@ -124,7 +124,7 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
                 className={pin ? 'pin-in swap-pinned fixed z-[900] w-[min(440px,calc(100vw-32px))]' : ''}
                 style={pin ? ({ top: pin.top, right: pin.right, '--pin-from': `${pin.from}px` } as StyleWithVars) : undefined}
               >
-                <SuburbCombobox
+                <SearchBox
                   placeholder="Another suburb or postcode"
                   action="Show me"
                   invalid={!!error}
@@ -182,7 +182,7 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
             i={1}
             label="Heat exposure"
             tag={suburb.canopyLevel === 'suburb' ? 'measured' : 'council'}
-            value={`${suburb.heat > 0 ? '+' : '−'}${heat}°`}
+            value={`${suburb.heat < 0 ? '−' : suburb.heat > 0 ? '+' : ''}${heat}°`}
             tone={bandColour(suburb.band)}
             foot={<HeatScale band={suburb.band} />}
           />

@@ -7,7 +7,7 @@ import { InfoNote } from '@/components/ui/InfoNote'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { DATA_NOTES } from '@/data/councils'
 import { useReveal } from '@/hooks/useReveal'
-import { prefersReducedMotion, trackCardPointer } from '@/library/animationHelpers'
+import { prefersReducedMotion, trackCardPointer } from '@/library/animation'
 import { Fireworks } from '@/pages/home/Fireworks'
 import type { Suburb } from '@/types'
 

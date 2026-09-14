@@ -1,6 +1,6 @@
 // Marks a section as seen when it scrolls into view, so CSS can animate it.
 import { useEffect, useRef, useState } from 'react'
-import { prefersReducedMotion } from '@/library/animationHelpers'
+import { prefersReducedMotion } from '@/library/animation'
 
 export function useReveal() {
   const ref = useRef<HTMLElement>(null)

@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { useReveal } from '@/hooks/useReveal'
-import { trackCardPointer, type StyleWithVars } from '@/library/animationHelpers'
+import { trackCardPointer, type StyleWithVars } from '@/library/animation'
 
 interface Reason {
   icon: LucideIcon

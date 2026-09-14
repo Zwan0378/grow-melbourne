@@ -1,6 +1,6 @@
 // Counts a number up from zero once its section is visible.
 import { useEffect, useRef, useState } from 'react'
-import { prefersReducedMotion } from '@/library/animationHelpers'
+import { prefersReducedMotion } from '@/library/animation'
 
 const DURATION = 1100
 

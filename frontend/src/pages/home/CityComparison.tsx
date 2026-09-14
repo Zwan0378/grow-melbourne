@@ -3,7 +3,7 @@ import { SectionLabel } from '@/components/ui/SectionLabel'
 import { METRO } from '@/data/councils'
 import { MEASURED_COUNT } from '@/data/suburbs'
 import { useReveal } from '@/hooks/useReveal'
-import { trackCardPointer, type StyleWithVars } from '@/library/animationHelpers'
+import { trackCardPointer, type StyleWithVars } from '@/library/animation'
 import type { Suburb } from '@/types'
 
 export function CityComparison({ suburb }: { suburb: Suburb }) {
@@ -105,7 +105,7 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
               className="mt-4 text-[68px] font-semibold leading-none tracking-[-0.05em] tabular-nums"
               style={{ color: below ? 'var(--heat)' : 'var(--leaf)' }}
             >
-              {canopyGap > 0 ? '+' : '−'}
+              {canopyGap < 0 ? '−' : canopyGap > 0 ? '+' : ''}
               {Math.abs(canopyGap).toFixed(1)}
             </p>
             <p className="mt-4 text-[14.5px] leading-relaxed text-[var(--ink-2)]">

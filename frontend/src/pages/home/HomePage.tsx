@@ -5,14 +5,14 @@ import { CircleAlert, Crosshair, Loader2 } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
 import { NavBar } from '@/components/layout/NavBar'
-import { SuburbCombobox } from '@/components/ui/SuburbCombobox'
+import { SearchBox } from '@/components/ui/SearchBox'
 import { SUBURB_NAME_COUNT } from '@/data/suburbs'
-import { prefersReducedMotion } from '@/library/animationHelpers'
-import { lookupSuburb, suburbAt, suggestSuburbs } from '@/library/suburbSearch'
+import { prefersReducedMotion } from '@/library/animation'
+import { lookupSuburb, suburbAt, suggestSuburbs } from '@/library/search/suburbSearch'
 import { CityComparison } from '@/pages/home/CityComparison'
 import { CommunityGoal } from '@/pages/home/CommunityGoal'
 import { GoalReached } from '@/pages/home/GoalReached'
-import { HeroCanvas } from '@/pages/home/HeroCanvas'
+import { Hero } from '@/pages/home/Hero'
 import { NextSteps } from '@/pages/home/NextSteps'
 import { SuburbSummary } from '@/pages/home/SuburbSummary'
 import { WhyCanopy } from '@/pages/home/WhyCanopy'
@@ -36,7 +36,7 @@ export function HomePage() {
     requestAnimationFrame(() =>
       setTimeout(
         () =>
-          anchorRef.current!.scrollIntoView({
+          anchorRef.current?.scrollIntoView({
             behavior: reduced ? 'auto' : 'smooth',
             block: 'start',
           }),
@@ -86,7 +86,7 @@ export function HomePage() {
       <NavBar active="Home" collapsible={!!suburb} />
 
       <section className="relative w-full overflow-hidden">
-        <HeroCanvas />
+        <Hero />
         <span
           aria-hidden="true"
           className="breathe pointer-events-none absolute -right-32 -top-40 z-30 h-[720px] w-[720px] rounded-full"
@@ -121,7 +121,7 @@ export function HomePage() {
             className="hero-anim hero-fade relative mt-9 w-full max-w-[540px]"
             style={{ animationDelay: '0.9s' }}
           >
-            <SuburbCombobox
+            <SearchBox
               placeholder="Your suburb or postcode"
               action="Show me"
               invalid={!!error}
