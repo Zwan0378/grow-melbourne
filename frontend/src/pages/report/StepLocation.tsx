@@ -1,5 +1,5 @@
-// Step one: pick a point on the map. Refuses a point on a building, and warns if it is
-// outside Melbourne or close to an existing report.
+// Step one: pick a point on the map. Refuses a point on a building or a road, and warns
+// if it is outside Melbourne or close to an existing report.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Marker, type MapLibreMap } from 'maplibre-gl'
@@ -17,8 +17,23 @@ import type { LatLng, Spot } from '@/types'
 // Building footprints are drawn from this zoom, so that is where a click can be checked.
 const PIN_ZOOM = TILT_ZOOM
 const BUILDING_LAYERS = ['building', 'building-3d']
+// Road layers: every drawn road line, at its drawn width; rail, paths and tunnels do not count.
+const NOT_A_ROAD = /rail|path|pedestrian|pier|hatch|dash|^tunnel_/
 
-type Refusal = 'zoom' | 'building'
+type Refusal = 'zoom' | 'building' | 'road'
+
+const REFUSALS: Record<Refusal, string> = {
+  zoom: 'Zoom in closer to place the pin.',
+  building: 'That spot is a building. Choose the footpath, nature strip or park edge beside it.',
+  road: 'That spot is on the road. Choose the footpath, nature strip or park edge beside it.',
+}
+
+function roadLayers(map: MapLibreMap): string[] {
+  return map
+    .getStyle()
+    .layers.filter((layer) => layer.type === 'line' && layer['source-layer'] === 'transportation' && !NOT_A_ROAD.test(layer.id))
+    .map((layer) => layer.id)
+}
 
 interface StepLocationProps {
   point: LatLng | null
@@ -41,13 +56,14 @@ export function StepLocation({ point, setPoint, green, setGreen, suburb, duplica
     if (!point) setRefusal(null)
   }
 
-  // A tree cannot go on a roof: a click that lands on a building footprint is refused.
+  // A tree cannot go on a roof or on the road: a click on either is refused.
   const onMap = useCallback(
     (map: MapLibreMap) => {
       map.on('click', (event) => {
         if (map.getZoom() < PIN_ZOOM) return setRefusal('zoom')
-        const layers = BUILDING_LAYERS.filter((id) => map.getLayer(id))
-        if (map.queryRenderedFeatures(event.point, { layers }).length) return setRefusal('building')
+        const buildings = BUILDING_LAYERS.filter((id) => map.getLayer(id))
+        if (map.queryRenderedFeatures(event.point, { layers: buildings }).length) return setRefusal('building')
+        if (map.queryRenderedFeatures(event.point, { layers: roadLayers(map) }).length) return setRefusal('road')
         setRefusal(null)
         setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng })
       })
@@ -156,9 +172,7 @@ export function StepLocation({ point, setPoint, green, setGreen, suburb, duplica
                   style={{ color: 'var(--warn-ink)' }}
                 >
                   <TriangleAlert size={14} strokeWidth={2} className="mt-[3px] shrink-0" />
-                  {refusal === 'zoom'
-                    ? 'Zoom in closer to place the pin.'
-                    : 'That spot is a building. Choose the footpath, nature strip or park edge beside it.'}
+                  {REFUSALS[refusal]}
                 </p>
               ) : !point ? (
                 <p className="text-[13px] leading-relaxed text-[var(--ink-3)]">
