@@ -110,10 +110,15 @@ def build_spots(reports, ctx, envp, now, ttl=60):
         reasons = {}
         for r in rs:
             reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
+        # The spot sits on the report closest to the middle of the cell, never on an
+        # averaged point that could fall on a roof between two reports.
+        mid_lat = sum(r["lat"] for r in rs) / len(rs)
+        mid_lng = sum(r["lng"] for r in rs) / len(rs)
+        anchor = min(rs, key=lambda r: (r["lat"] - mid_lat) ** 2 + ((r["lng"] - mid_lng) * LNG_M / LAT_M) ** 2)
         spots.append({
             "id": f"cell_{gx}_{gy}",
-            "lat": round(sum(r["lat"] for r in rs) / len(rs), 5),
-            "lng": round(sum(r["lng"] for r in rs) / len(rs), 5),
+            "lat": round(anchor["lat"], 5),
+            "lng": round(anchor["lng"], 5),
             "street": mode([r["street"] for r in rs if r["street"]] or [None]),
             "suburb": mode([r["suburb"] for r in rs]),
             "suburbKey": sk, "council": mode([r["council"] for r in rs]),
