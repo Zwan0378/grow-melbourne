@@ -1,7 +1,5 @@
-// Step one: pick a point on the map. Refuses a point on a building or a road, and warns
-// if it is outside Melbourne or close to an existing report.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Marker, type MapLibreMap } from 'maplibre-gl'
 import { MapPin, Search, TriangleAlert } from 'lucide-react'
 
@@ -10,14 +8,13 @@ import { MapModeToggle } from '@/components/map/MapModeToggle'
 import { MapStack } from '@/components/map/MapStack'
 import { useStackedMaps } from '@/components/map/useStackedMaps'
 import { Panel } from '@/components/ui/Panel'
-import { SUBURBS } from '@/data/suburbs'
+import { prefersReducedMotion } from '@/library/animation'
 import { TILT_ZOOM, dropElement } from '@/library/map/mapSetup'
+import { PLACE_NOTES, flyToPlace, locatePlace } from '@/library/search/placeSearch'
 import type { LatLng, Spot } from '@/types'
 
-// Building footprints are drawn from this zoom, so that is where a click can be checked.
 const PIN_ZOOM = TILT_ZOOM
 const BUILDING_LAYERS = ['building', 'building-3d']
-// Road layers: every drawn road line, at its drawn width; rail, paths and tunnels do not count.
 const NOT_A_ROAD = /rail|path|pedestrian|pier|hatch|dash|^tunnel_/
 
 type Refusal = 'zoom' | 'building' | 'road'
@@ -48,15 +45,16 @@ interface StepLocationProps {
 export function StepLocation({ point, setPoint, green, setGreen, suburb, duplicates, actions }: StepLocationProps) {
   const pinsRef = useRef<Marker[]>([])
   const [jump, setJump] = useState('')
+  const [jumpNote, setJumpNote] = useState<string | null>(null)
+  const [jumping, setJumping] = useState(false)
+  const jumpRef = useRef(0)
   const [refusal, setRefusal] = useState<Refusal | null>(null)
-  // The form clears the point when the card closes; the refusal goes with it.
   const [seenPoint, setSeenPoint] = useState(point)
   if (seenPoint !== point) {
     setSeenPoint(point)
     if (!point) setRefusal(null)
   }
 
-  // A tree cannot go on a roof or on the road: a click on either is refused.
   const onMap = useCallback(
     (map: MapLibreMap) => {
       map.on('click', (event) => {
@@ -72,7 +70,6 @@ export function StepLocation({ point, setPoint, green, setGreen, suburb, duplica
   )
   const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({ green, onMap })
 
-  // The pin sits on both maps. Runs on a mode change too, so a newly made green map gets it.
   useEffect(() => {
     pinsRef.current.forEach((pin) => pin.remove())
     pinsRef.current = []
@@ -85,17 +82,22 @@ export function StepLocation({ point, setPoint, green, setGreen, suburb, duplica
     }
   }, [point, green, baseMap, greenMap])
 
-  const flyToSuburb = () => {
-    const needle = jump.trim().toLowerCase()
-    if (!needle) return
-    const match =
-      SUBURBS.find((s) => s.name.toLowerCase() === needle) ??
-      SUBURBS.find((s) => s.postcode === needle) ??
-      SUBURBS.find((s) => s.name.toLowerCase().startsWith(needle)) ??
-      SUBURBS.find((s) => s.name.toLowerCase().includes(needle))
-    if (match) {
+  const onJump = async (event: FormEvent) => {
+    event.preventDefault()
+    const search = ++jumpRef.current
+    setJumpNote(null)
+    setJumping(true)
+    try {
+      const result = await locatePlace(jump)
+      if (search !== jumpRef.current) return
       const map = (green ? greenMap.current : baseMap.current)!
-      map.flyTo({ center: [match.lng, match.lat], zoom: 14, duration: 900 })
+      if (result.kind === 'found') flyToPlace(map, result.target, 40, prefersReducedMotion() ? 0 : 900)
+      else if (result.kind === 'outside') setJumpNote(PLACE_NOTES.outside(result.query))
+      else if (result.kind === 'unknown') setJumpNote(PLACE_NOTES.unknown(result.query))
+    } catch {
+      if (search === jumpRef.current) setJumpNote(PLACE_NOTES.down)
+    } finally {
+      if (search === jumpRef.current) setJumping(false)
     }
   }
 
@@ -121,30 +123,40 @@ export function StepLocation({ point, setPoint, green, setGreen, suburb, duplica
           </div>
           <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] p-3">
             <form
-              onSubmit={(event) => {
-                event.preventDefault()
-                flyToSuburb()
-              }}
+              onSubmit={onJump}
               className="pointer-events-auto mx-auto flex max-w-[420px] items-center gap-2 rounded-full border border-[var(--line)] bg-[rgba(255,253,248,.94)] py-1 pl-4 pr-1.5 shadow-[var(--shadow-card)] backdrop-blur"
             >
               <Search size={15} strokeWidth={1.75} className="shrink-0 text-[var(--ink-3)]" />
               <label htmlFor="jump" className="sr-only">
-                Jump to a suburb
+                Jump to a suburb, street or council
               </label>
               <input
                 id="jump"
                 value={jump}
-                onChange={(event) => setJump(event.target.value)}
-                placeholder="Jump to a suburb or postcode"
+                onChange={(event) => {
+                  setJump(event.target.value)
+                  setJumpNote(null)
+                }}
+                placeholder="Jump to a suburb, street or postcode"
+                autoComplete="off"
                 className="min-w-0 flex-1 bg-transparent py-2 text-[13.5px] outline-none placeholder:text-[var(--ink-3)]"
               />
               <button
                 type="submit"
-                className="rounded-full bg-[var(--leaf)] px-5 py-2 text-[13.5px] font-medium text-[var(--on-leaf)]"
+                disabled={jumping}
+                className="rounded-full bg-[var(--leaf)] px-5 py-2 text-[13.5px] font-medium text-[var(--on-leaf)] disabled:opacity-60"
               >
-                Go
+                {jumping ? 'Finding…' : 'Go'}
               </button>
             </form>
+            {jumpNote && (
+              <p
+                role="alert"
+                className="pointer-events-auto mx-auto mt-2 max-w-[420px] rounded-2xl border border-[rgba(217,45,32,.28)] bg-[rgba(255,253,248,.94)] px-4 py-2 text-[12.5px] leading-relaxed text-[var(--heat)] shadow-[var(--shadow-card)] backdrop-blur"
+              >
+                {jumpNote}
+              </p>
+            )}
           </div>
         </div>
       </Panel>

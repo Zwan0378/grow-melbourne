@@ -26,19 +26,16 @@ SEIFA_URL = ("https://www.abs.gov.au/statistics/people/people-and-communities/"
              "Suburbs%20and%20Localities%2C%20Indexes%2C%20SEIFA%202021.xlsx")
 SAL_QUERY = "https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/SAL/MapServer/0/query"
 
-
 def norm(s: str) -> str:
     s = s.lower()
-    s = re.sub(r"\(.*?\)", "", s)          # drop " (Vic.)" suffix
+    s = re.sub(r"\(.*?\)", "", s)
     s = s.replace("&", " and ")
     s = re.sub(r"\bmt\b", "mount", s)
     s = re.sub(r"\bst\b", "saint", s)
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
-
-def suburb_key(name: str) -> str:               # mirrors suburbKey() in the app
+def suburb_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower())
-
 
 def target_suburbs():
     src = SUBURBS_TS.read_text(encoding="utf-8")
@@ -52,7 +49,6 @@ def target_suburbs():
         out.append({"name": name, "postcode": postcode, "council": council})
     return out
 
-
 def load_seifa(path: Path):
     """Read the SEIFA workbook: Victoria's IRSD scores, plus the excluded suburbs."""
     if not path.exists():
@@ -62,15 +58,14 @@ def load_seifa(path: Path):
     irsd = {}
     for r in wb["Table 2"].iter_rows(min_row=7, values_only=True):
         code, name, urp, score = r[0], r[1], r[2], r[3]
-        dec, pct, state = r[6], r[7], r[9]      # national decile/percentile, state
+        dec, pct, state = r[6], r[7], r[9]
         if name and state == "VIC":
             irsd[norm(name)] = {"urp": urp, "score": score, "decile": dec, "pct": pct}
     excl = {}
     for r in wb["Table 6"].iter_rows(min_row=7, values_only=True):
         if r[1]:
-            excl[norm(r[1])] = r[2]             # URP for excluded areas
+            excl[norm(r[1])] = r[2]
     return irsd, excl
-
 
 def load_areas():
     areas, off = {}, 0
@@ -91,7 +86,6 @@ def load_areas():
         if off > 8000:
             break
     return areas
-
 
 def main():
     targets = target_suburbs()
@@ -144,7 +138,6 @@ def main():
     print(f"suburbs: {len(rows)}  density: {sum(r['density_per_km2'] is not None for r in rows)}"
           f"  SEIFA: {sum(r['irsd_decile'] is not None for r in rows)}")
     print("wrote data/suburbStats.csv, suburbStats.ts, unmatched.txt")
-
 
 if __name__ == "__main__":
     sys.exit(main())

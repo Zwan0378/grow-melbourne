@@ -30,19 +30,16 @@ WFS = "https://opendata.maps.vic.gov.au/geoserver/wfs"
 LGA_LAYER = "open-data-platform:ad_lga_area_polygon"
 LOCALITY_LAYER = "open-data-platform:ad_locality_area_polygon"
 
-MIN_SHARE = 0.03        # ignore boundary slivers below 3% of a locality
-MIN_COVERAGE = 0.5      # a locality mostly outside the 31 councils is outside
-SIMPLIFY_DEG = 0.0004   # about 40 m, enough for a point lookup
+MIN_SHARE = 0.03
+MIN_COVERAGE = 0.5
+SIMPLIFY_DEG = 0.0004
 
-
-def council_slug(name):  # councils.ts: replace(/[^a-z]+/g, '-')
+def council_slug(name):
     return re.sub(r"[^a-z]+", "-", name.lower())
-
 
 def councils():
     text = COUNCILS_TS.read_text(encoding="utf-8")
     return {council_slug(n): n for n in re.findall(r"^\s*\['([^']+)', '", text, re.M)}
-
 
 def fetch(layer, cql):
     params = {
@@ -54,15 +51,12 @@ def fetch(layer, cql):
     r.raise_for_status()
     return r.json()["features"]
 
-
-def lga_slug(official_name):  # "MORNINGTON PENINSULA SHIRE" -> "mornington-peninsula"
+def lga_slug(official_name):
     return council_slug(re.sub(r" (CITY|SHIRE)$", "", official_name))
 
-
-def title(name):  # "ST KILDA EAST" -> "St Kilda East", "MCCRAE" -> "McCrae"
+def title(name):
     out = name.title().replace(" Of ", " of ")
     return re.sub(r"\bMc(\w)", lambda m: "Mc" + m.group(1).upper(), out)
-
 
 def round_coords(geom):
     def walk(x):
@@ -70,7 +64,6 @@ def round_coords(geom):
             return [round(x[0], 4), round(x[1], 4)]
         return [walk(v) for v in x]
     return walk(mapping(geom)["coordinates"])
-
 
 def main():
     wanted = councils()
@@ -86,13 +79,11 @@ def main():
 
     metro = unary_union(list(lgas.values()))
     minx, miny, maxx, maxy = metro.bounds
-    # the server reads BBOX as lat/lon
     localities = fetch(LOCALITY_LAYER, f"state='VIC' AND BBOX(geom,{miny},{minx},{maxy},{maxx})")
 
     ids = list(lgas)
     tree = STRtree([lgas[i] for i in ids])
 
-    # locality name -> {council id: overlap area}; a name can appear as several polygons
     overlap, areas = {}, {}
     for f in localities:
         name = (f["properties"]["nonunique_locality"] or "").strip()
@@ -140,7 +131,6 @@ def main():
     multi = [r for r in rows if len(r) > 2]
     print(f"{len(rows)} localities, {len(multi)} in more than one council, {len(features)} council outlines")
     print(f"wrote {OUT_TS.relative_to(REPO)} and {OUT_JSON.relative_to(REPO)} ({OUT_JSON.stat().st_size // 1024} KB)")
-
 
 if __name__ == "__main__":
     main()

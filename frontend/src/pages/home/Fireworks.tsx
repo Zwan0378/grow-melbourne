@@ -1,8 +1,6 @@
-// Fireworks beside the "ahead of target" message. Each burst opens as the reader scrolls.
 import { useEffect, useRef } from 'react'
 import { makeRandom, prefersReducedMotion, type RGB } from '@/library/animation'
 
-// One per burst, in grid order: top row then bottom row.
 const COLOURS: RGB[] = [
   [62, 154, 99],
   [242, 183, 5],
@@ -64,7 +62,6 @@ export function Fireworks({ progress, seed, className }: FireworksProps) {
             tip: rand() < 0.5,
           })
         }
-        // Three across, two down, with a little jitter so they do not pile up.
         bursts.push({
           x: width * (((i % 3) + 0.5) / 3 + (rand() - 0.5) * 0.12),
           y: height * (((Math.floor(i / 3) + 0.5) / 2) * 0.7 + 0.08 + (rand() - 0.5) * 0.1),
@@ -102,7 +99,6 @@ export function Fireworks({ progress, seed, className }: FireworksProps) {
         const [r, g, b] = burst.colour
         const tone = (a: number) => `rgba(${r},${g},${b},${a})`
 
-        // The shell rises on a fading tail, then opens.
         const launch = Math.min(1, age / LAUNCH_SHARE)
         if (launch < 1) {
           const y = height * 1.05 + (burst.y - height * 1.05) * (1 - (1 - launch) ** 2)
@@ -122,7 +118,6 @@ export function Fireworks({ progress, seed, className }: FireworksProps) {
           continue
         }
 
-        // Opened bursts stay on the card, so the end of the scroll is a full sky.
         const open = 1 - (1 - (age - LAUNCH_SHARE) / (1 - LAUNCH_SHARE)) ** 3
         const glowRadius = burst.radius * 0.55 * open + 8
         const glow = ctx.createRadialGradient(burst.x, burst.y, 0, burst.x, burst.y, glowRadius)
@@ -179,7 +174,6 @@ export function Fireworks({ progress, seed, className }: FireworksProps) {
       else start()
     }
 
-    // Pause the loop while the card is off screen or the tab is hidden.
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) start()

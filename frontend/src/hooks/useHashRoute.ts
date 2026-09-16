@@ -1,4 +1,3 @@
-// The whole router. Tracks the URL hash and scrolls to the top on each change.
 import { useEffect, useState } from 'react'
 
 export function useHashRoute(): string {

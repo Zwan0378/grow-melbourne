@@ -1,4 +1,3 @@
-// Builds the street tree request PDF for one reported location.
 import { jsPDF } from 'jspdf'
 import { MapLibreMap } from 'maplibre-gl'
 
@@ -13,7 +12,6 @@ const PAGE_BOTTOM = 760
 const MAP_WIDTH = 220
 const MAP_HEIGHT = 150
 const MAP_ZOOM = 15.5
-// A snapshot that has not finished by then gives up, so the button never stays stuck.
 const SNAPSHOT_TIMEOUT_MS = 15000
 
 function when(value: string) {
@@ -24,7 +22,6 @@ function when(value: string) {
   })
 }
 
-// Draws the marker over a copy of the rendered map.
 function withMarker(source: HTMLCanvasElement): string {
   const canvas = document.createElement('canvas')
   canvas.width = source.width
@@ -44,8 +41,6 @@ function withMarker(source: HTMLCanvasElement): string {
   return canvas.toDataURL('image/png')
 }
 
-// Renders a small map centred on the point, with a marker drawn over it. Rejects when the
-// map fails to load or takes too long; the map is removed either way.
 async function mapSnapshot(lat: number, lng: number): Promise<string> {
   const holder = document.createElement('div')
   holder.style.cssText = `position:fixed;left:-9999px;top:0;width:${MAP_WIDTH * 2}px;height:${MAP_HEIGHT * 2}px`
@@ -68,7 +63,6 @@ async function mapSnapshot(lat: number, lng: number): Promise<string> {
         clearTimeout(timer)
         resolve(withMarker(map.getCanvas()))
       })
-      // A missing tile still ends in idle; only a style that never loads never gets there.
       map.on('error', ({ error }) => {
         if (map.isStyleLoaded()) return
         clearTimeout(timer)
@@ -116,7 +110,6 @@ export async function downloadPetition(spot: Spot) {
     line(text, 12, 'bold', 6)
   }
 
-  // Label on the left, value on the right, wrapped inside the given width.
   const pair = (term: string, value: string, width = BODY, x = MARGIN, labelWidth = 118) => {
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(10.5)
@@ -129,12 +122,10 @@ export async function downloadPetition(spot: Spot) {
     y += wrapped.length * 14 + 6
   }
 
-  // 1. Header
   line('Street tree request', 22, 'bold', 2)
   line(`${place}, ${spot.suburb}`, 13, 'normal', 2, 90)
   line(`City of ${spot.council} · prepared ${when(new Date().toISOString())}`, 10, 'normal', 12, 130)
 
-  // 2. Location: text on the left, map on the right
   heading('Location')
   const mapTop = y - 8
   doc.addImage(image, 'PNG', WIDTH - MARGIN - MAP_WIDTH, mapTop, MAP_WIDTH, MAP_HEIGHT)
@@ -151,7 +142,6 @@ export async function downloadPetition(spot: Spot) {
   y = Math.max(y + 20, mapTop + MAP_HEIGHT + 16)
   line('Map: OpenStreetMap contributors, OpenMapTiles, OpenFreeMap.', 8, 'normal', 8, 130)
 
-  // 3. The request
   heading('The request')
   line(
     `Residents of ${spot.suburb} are asking the City of ${spot.council} to plant street trees at ${place}. ` +
@@ -164,14 +154,12 @@ export async function downloadPetition(spot: Spot) {
     60,
   )
 
-  // 4. What residents reported
   heading('What residents reported')
   Object.entries(spot.reasons).forEach(([reason, count]) => {
     line(`${count} × ${reason}`, 11, 'normal', 0, 60)
   })
   y += 10
 
-  // 5. What the published data shows
   heading('What the published data shows')
   const gap = Math.round((spot.context.councilTarget - spot.context.canopy) * 10) / 10
   pair('Tree canopy', `${spot.context.canopy}% of ${spot.suburb} is under tree cover`)
@@ -187,7 +175,6 @@ export async function downloadPetition(spot: Spot) {
   if (spot.context.seifaIrsdDecile !== null) {
     pair('Disadvantage', `SEIFA IRSD decile ${spot.context.seifaIrsdDecile} (1 = most disadvantaged)`)
   }
-  // Footer on every page: site name and disclaimer
   const pages = doc.getNumberOfPages()
   for (let page = 1; page <= pages; page += 1) {
     doc.setPage(page)

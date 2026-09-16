@@ -1,4 +1,3 @@
-// Top navigation. Shrinks to a pill on the home page once the reader scrolls.
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Logo } from '@/components/layout/Logo'
@@ -64,7 +63,6 @@ export function NavBar({ active = 'Home', collapsible = false }: NavBarProps) {
       <div
         onPointerEnter={(event) => setPointerNear(event.pointerType === 'mouse')}
         onPointerLeave={() => setPointerNear(false)}
-        // Only keyboard focus opens the pill. A mouse click also focuses, and must not close it mid-click.
         onFocus={(event) => {
           if (event.target.matches(':focus-visible')) setPointerNear(true)
         }}

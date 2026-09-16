@@ -1,4 +1,3 @@
-// The two map containers of a stack: the colour map, and the grey canopy map faded over it.
 import type { RefObject } from 'react'
 
 interface MapStackProps {

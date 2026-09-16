@@ -1,4 +1,3 @@
-// Finds a suburb by name, postcode, or nearest coordinate within 6 km.
 import { COUNCILS } from '@/data/councils'
 import { MELBOURNE_POSTCODE_RANGES, SUBURBS } from '@/data/suburbs'
 import type { Suburb, SuburbLookup, SuburbSuggestion } from '@/types'
@@ -6,9 +5,6 @@ import type { Suburb, SuburbLookup, SuburbSuggestion } from '@/types'
 const NEAREST_LIMIT_KM = 6
 const SUGGESTION_LIMIT = 6
 
-// One entry per suburb name (the first row of a repeated name), most residents first
-// (ABS 2021), so the busiest matches show. Suggestions and lookups both read this list,
-// so pressing Enter lands on the same suburb the top suggestion shows.
 const UNIQUE_SUBURBS = SUBURBS.filter((s, index) => SUBURBS.findIndex((o) => o.name === s.name) === index).sort(
   (a, b) => (b.population ?? -1) - (a.population ?? -1),
 )

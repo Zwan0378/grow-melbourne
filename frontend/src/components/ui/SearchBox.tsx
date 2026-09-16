@@ -1,4 +1,3 @@
-// Search field with a suggestion list under it; the Home and Councils pages feed it their own lists.
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ArrowRight, Search } from 'lucide-react'
 

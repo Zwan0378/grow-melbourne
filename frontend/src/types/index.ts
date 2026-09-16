@@ -1,4 +1,3 @@
-// Shared data shapes used across the whole app.
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 
 export type HeatBand = 'Very high' | 'High' | 'Moderate' | 'Low'
@@ -47,7 +46,6 @@ export interface Suburb extends LatLng {
   seifaIrsdDecile: number | null
 }
 
-// One row in a search suggestion list: the place, its postcode, and the council on the right.
 export interface SuburbSuggestion {
   name: string
   postcode: string | null
@@ -98,7 +96,6 @@ export interface Spot {
 
 export type RequestChannel = 'dedicated_form' | 'general_enquiry_form' | 'phone_email_only'
 
-// One council's published contact points, copied from its own site and dated.
 export interface CouncilChannels {
   councilId: string
   requestChannel: RequestChannel
@@ -122,7 +119,6 @@ export type CouncilLookup =
   | { kind: 'found'; place: string; councils: Council[] }
   | { kind: 'unknown'; query: string }
 
-// Epic 4: one Photon match and the mesh block canopy file in public/canopy.
 export interface GeocodeResult {
   lat: number
   lng: number
@@ -137,7 +133,6 @@ export interface CanopyBlock {
 
 export type CanopyBlocks = FeatureCollection<Polygon | MultiPolygon, CanopyBlock>
 
-// Canopy of one land use within the search radius, weighted by ground covered, with its block ids.
 export interface LandUseCover {
   cat: string
   canopy: number

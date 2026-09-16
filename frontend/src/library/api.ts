@@ -1,11 +1,8 @@
-// The only place the app talks to the backend.
 import type { ReportDraft, Spot } from '@/types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 const CLIENT_KEY = 'gm-client'
 
-// A random id kept in this browser, so the server can count one support per person
-// without seeing an address. The server stores only a hash of it.
 function clientId(): string {
   let id = localStorage.getItem(CLIENT_KEY)
   if (!id) {

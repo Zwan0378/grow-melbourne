@@ -1,4 +1,3 @@
-// Two-way switch between the colour map and the canopy heat map, with a sliding pill.
 interface MapModeToggleProps {
   green: boolean
   labels: [string, string]

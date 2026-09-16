@@ -1,4 +1,3 @@
-// Address field with suggestions that arrive as the user types.
 import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Search } from 'lucide-react'
 
@@ -16,7 +15,6 @@ const DEBOUNCE_MS = 350
 export function AddressSearch({ busy, onSearch }: AddressSearchProps) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
-  // Results are kept with the text they answer, so an older list never shows for newer text.
   const [found, setFound] = useState<{ text: string; places: GeocodeResult[] | null }>({ text: '', places: [] })
   const [cursor, setCursor] = useState(-1)
   const listId = useId()

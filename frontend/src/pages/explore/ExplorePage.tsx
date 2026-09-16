@@ -1,6 +1,4 @@
-// Explore page. Loads every location once, then filters and sorts in memory.
-// The Grey-to-Green mode (Epic 4) is the second map of the stack, with its own panel.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Marker, type MapLibreMap } from 'maplibre-gl'
 import { ArrowUpRight, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
 
@@ -14,6 +12,7 @@ import { fetchSpots, supportSpot, unsupportSpot } from '@/library/api'
 import { highlightBlocks, setBlocks, setFocus } from '@/library/map/canopyLayers'
 import { RADIUS_M, fetchCanopyBlocks, neighbourhoodCanopy } from '@/library/map/canopyScore'
 import { geocode } from '@/library/search/addressSearch'
+import { PLACE_NOTES, flyToPlace, locatePlace } from '@/library/search/placeSearch'
 import { downloadPetition } from '@/library/petitionPdf'
 import { CanopyPanel, type CanopyState } from '@/pages/explore/CanopyPanel'
 import { SpotPanel } from '@/pages/explore/SpotPanel'
@@ -54,8 +53,6 @@ function switchMode(green: boolean) {
   window.location.hash = green ? '#/explore/green' : '#/explore'
 }
 
-// Lands tilted, so the buildings around the spot stand up. On a phone the sheet opens
-// to 76vh, so the spot is centred in the strip that stays visible above it.
 function flyToSpot(map: MapLibreMap, spot: Spot) {
   map.flyTo({
     center: [spot.lng, spot.lat],
@@ -72,9 +69,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
   const spotsRef = useRef(new Map<string, Spot>())
   const addressMarkerRef = useRef<Marker | null>(null)
   const closeRef = useRef<HTMLAnchorElement>(null)
-  // The mesh block file is fetched once, on the first search; a failed fetch is forgotten.
   const blocksRef = useRef<Promise<CanopyBlocks> | null>(null)
-  // Counts searches, so a result arriving after a newer search or a mode change is dropped.
   const searchRef = useRef(0)
   const [download, setDownload] = useState<'idle' | 'busy' | 'failed'>('idle')
   const onGreenReady = useCallback((map: MapLibreMap) => {
@@ -89,6 +84,9 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
   const [spots, setSpots] = useState<Spot[]>([])
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
+  const [placeNote, setPlaceNote] = useState<string | null>(null)
+  const [locating, setLocating] = useState(false)
+  const placeRef = useRef(0)
   const [sort, setSort] = useState<Sort>('score')
   const [selected, setSelected] = useState<Spot | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
@@ -97,7 +95,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
   const [canopyState, setCanopyState] = useState<CanopyState>({ kind: 'idle' })
   const [searchKey, setSearchKey] = useState(0)
   const [highlighted, setHighlighted] = useState<string | null>(null)
-  // Each mode starts clean: the green panel resets, and no pin stays selected under it.
   const [wasGreen, setWasGreen] = useState(green)
   if (wasGreen !== green) {
     setWasGreen(green)
@@ -117,7 +114,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
 
   useEffect(loadSpots, [loadSpots])
 
-  // Focus moves into the report card when it opens, so keyboard users land inside it.
   useEffect(() => {
     if (reportOpen) closeRef.current?.focus()
   }, [reportOpen])
@@ -146,9 +142,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     if (!wide()) setPanelOpen(true)
   }, [])
 
-  // Markers are kept by id: only spots that enter or leave the list are added or removed,
-  // so typing in the search box or supporting a spot never replays the drop animation.
-  // A click reads the latest copy of the spot, which may carry a newer support count.
   useEffect(() => {
     const map = baseMap.current!
     const keep = new Set(visible.map((spot) => spot.id))
@@ -198,7 +191,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     return blocksRef.current
   }
 
-  // Takes the search marks off the green map.
   const clearMarks = () => {
     const map = greenMap.current
     addressMarkerRef.current?.remove()
@@ -209,7 +201,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     }
   }
 
-  // Leaving the green mode drops any search still running and takes its marks off the map.
   useEffect(() => {
     const map = greenMap.current
     if (green || !map) return
@@ -222,8 +213,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     }
   }, [green, greenMap])
 
-  // A picked suggestion already has its point; typed text is resolved to the best match first.
-  // Every await checks that no newer search (or a mode change) has taken over meanwhile.
   const onSearch = async (place: GeocodeResult | string) => {
     const search = ++searchRef.current
     const stale = () => search !== searchRef.current
@@ -268,7 +257,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     }
   }
 
-  // Back to the city view with nothing searched.
   const onClear = () => {
     const map = greenMap.current!
     searchRef.current += 1
@@ -286,7 +274,40 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     })
   }
 
-  // Outlines the blocks of one land use; clicking it again clears the outline.
+  const onLocate = async (event: FormEvent) => {
+    event.preventDefault()
+    const search = ++placeRef.current
+    setPlaceNote(null)
+    setLocating(true)
+    try {
+      const result = await locatePlace(query)
+      if (search !== placeRef.current) return
+      if (result.kind === 'found') flyToPlace(baseMap.current!, result.target, viewPadding(), duration())
+      else if (result.kind === 'outside') setPlaceNote(PLACE_NOTES.outside(result.query))
+      else if (result.kind === 'unknown') setPlaceNote(PLACE_NOTES.unknown(result.query))
+    } catch {
+      if (search === placeRef.current) setPlaceNote(PLACE_NOTES.down)
+    } finally {
+      if (search === placeRef.current) setLocating(false)
+    }
+  }
+
+  const clearPlace = () => {
+    placeRef.current += 1
+    setQuery('')
+    setPlaceNote(null)
+    setLocating(false)
+    baseMap.current!.flyTo({
+      center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
+      zoom: 11,
+      pitch: 0,
+      bearing: 0,
+      padding: viewPadding(),
+      duration: duration(),
+      essential: true,
+    })
+  }
+
   const onLandUse = (cover: LandUseCover) => {
     const map = greenMap.current!
     const ids = highlighted === cover.cat ? [] : cover.ids
@@ -294,7 +315,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     if (map.getSource('canopy')) highlightBlocks(map, ids)
   }
 
-  // One PDF at a time; the button reads "Preparing…" until it is saved or fails.
   const onDownload = async () => {
     setDownload('busy')
     try {
@@ -357,7 +377,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
         }`}
       />
 
-      {/* The form and its maps stay mounted while closed, so opening is only a CSS animation. */}
       <div
         className={`report-card absolute z-[600] overflow-hidden border border-[var(--line)] shadow-[var(--shadow-pop)] ${
           reportOpen ? 'is-open' : ''
@@ -462,7 +481,10 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
                 more reports.
               </p>
 
-              <div className="mt-4 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--field)] py-1 pl-4 pr-1.5 transition-colors focus-within:border-[var(--leaf-line)]">
+              <form
+                onSubmit={onLocate}
+                className="mt-4 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--field)] py-1 pl-4 pr-1.5 transition-colors focus-within:border-[var(--leaf-line)]"
+              >
                 <Search size={15} strokeWidth={1.75} className="shrink-0 text-[var(--ink-3)]" />
                 <label htmlFor="q" className="sr-only">
                   Search a suburb, street or council
@@ -470,21 +492,37 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
                 <input
                   id="q"
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(event) => {
+                    setQuery(event.target.value)
+                    setPlaceNote(null)
+                  }}
                   placeholder="Suburb, street or council"
+                  autoComplete="off"
                   className="min-w-0 flex-1 bg-transparent py-2 text-[14px] outline-none placeholder:text-[var(--ink-3)]"
                 />
                 {query && (
                   <button
                     type="button"
-                    onClick={() => setQuery('')}
+                    onClick={clearPlace}
                     aria-label="Clear search"
                     className="grid h-7 w-7 place-items-center rounded-full text-[var(--ink-3)] hover:bg-[var(--sunk)]"
                   >
                     <X size={13} strokeWidth={2} />
                   </button>
                 )}
-              </div>
+                <button
+                  type="submit"
+                  disabled={locating}
+                  className="shrink-0 rounded-full bg-[var(--leaf)] px-4 py-2 text-[13.5px] font-medium text-[var(--on-leaf)] transition-transform hover:scale-[1.03] disabled:opacity-60"
+                >
+                  {locating ? 'Finding…' : 'Go'}
+                </button>
+              </form>
+              {placeNote && (
+                <p role="alert" className="mt-2 px-4 text-[12.5px] leading-relaxed text-[var(--heat)]">
+                  {placeNote}
+                </p>
+              )}
 
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {SORTS.map((option) => (
@@ -535,7 +573,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13.5px] font-medium">
-                            {spot.street ?? `${spot.lat.toFixed(4)}, ${spot.lng.toFixed(4)}`}
+                            {spot.street ?? `${spot.suburb} area`}
                           </span>
                           <span className="mt-0.5 block truncate text-[12px] text-[var(--ink-3)]">
                             {spot.suburb} · {spot.reports} reports · {spot.supports} supporting

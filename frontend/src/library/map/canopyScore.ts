@@ -1,11 +1,8 @@
-// Grey-to-Green (Epic 4) scoring, done in the browser: the mesh block canopy file is a
-// static asset, and the 200 m score around an address is worked out from it here.
 import type { CanopyBlocks, LandUseCover, LatLng, NeighbourhoodCanopy } from '@/types'
 
 const DATA_URL = `${import.meta.env.BASE_URL}canopy/canopyBlocks.geojson`
 
 export const RADIUS_M = 200
-// Points laid this far apart across the circle; a block counts by how many fall inside it.
 const SAMPLE_STEP_M = 33
 const LAT_M = 111320
 
@@ -30,7 +27,6 @@ function polygonsOf(block: Block): number[][][][] {
   return geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
 }
 
-// West, south, east, north of every block, computed once per file and kept with it.
 const BOUNDS = new WeakMap<CanopyBlocks, Float64Array>()
 
 function boundsOf(blocks: CanopyBlocks): Float64Array {
@@ -56,7 +52,6 @@ function boundsOf(blocks: CanopyBlocks): Float64Array {
   return bounds
 }
 
-// Ray cast from the point along the x axis.
 function inRing(ring: number[][], x: number, y: number): boolean {
   let inside = false
   for (let i = 1; i < ring.length; i++) {
@@ -73,7 +68,6 @@ function inBlock(block: Block, x: number, y: number): boolean {
   )
 }
 
-// A grid of points covering the circle, in degrees, with the box around them.
 function samplesAround(point: LatLng): { samples: number[][]; box: number[] } {
   const dLat = SAMPLE_STEP_M / LAT_M
   const dLng = SAMPLE_STEP_M / (LAT_M * Math.cos((point.lat * Math.PI) / 180))
@@ -89,9 +83,6 @@ function samplesAround(point: LatLng): { samples: number[][]; box: number[] } {
   return { samples, box }
 }
 
-// Canopy over the ground within the radius: each sample point takes the canopy of the block
-// it falls in, so a block counts by how much of the circle it covers. Graded on the
-// project's thresholds, and split by land use the same way. Null when no block covers the circle.
 export function neighbourhoodCanopy(blocks: CanopyBlocks, point: LatLng): NeighbourhoodCanopy | null {
   const { samples, box } = samplesAround(point)
   const [west, south, east, north] = box

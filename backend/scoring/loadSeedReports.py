@@ -1,4 +1,4 @@
-"""One-off local dev helper: load the 59 seed reports into a fresh database.
+"""One-off local dev helper: load the 50 seed reports into a fresh database.
 
 Run from backend/, after `schema.sql` has been applied and DATABASE_URL is set:
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from server.store import PostgresReportStore  # noqa: E402
+from server.store import PostgresReportStore
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if not DATABASE_URL:

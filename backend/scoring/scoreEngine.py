@@ -29,7 +29,6 @@ CONTEXT_JSON = HERE / "data/context.json"
 
 WEIGHTS = {"canopyGap": 0.30, "heat": 0.25, "density": 0.15, "disadvantage": 0.20, "demand": 0.10}
 
-
 def rank(values):
     """Rank each value 0-100 against the others. Ties land midway."""
     ordered = sorted(values.values())
@@ -39,16 +38,13 @@ def rank(values):
         for key, v in values.items()
     }
 
-
 def env_percentiles(ctx):
     return {
         "canopyGap": rank({k: max(0.0, c["goal"] - c["canopy"]) for k, c in ctx.items()}),
         "heat": rank({k: c["heat"] for k, c in ctx.items()}),
         "density": rank({k: c["density"] for k, c in ctx.items() if c["density"] is not None}),
-        # a lower IRSD score means more disadvantage, so negate it before ranking
         "disadvantage": rank({k: -c["irsdScore"] for k, c in ctx.items() if c["irsdScore"] is not None}),
     }
-
 
 def weighted_score(parts):
     num = den = 0.0
@@ -59,19 +55,15 @@ def weighted_score(parts):
             den += w
     return round(num / den) if den else 0
 
-
 def load_context():
     """Load the suburb context. Run buildContext.py to regenerate the JSON."""
     ctx = json.loads(CONTEXT_JSON.read_text(encoding="utf-8"))
     return ctx, env_percentiles(ctx)
 
-
 def build_spots(reports, ctx, envp, now, ttl=60):
-    # A fixed 150 m grid. The cell comes from the coordinate alone, so a spot keeps
-    # the same id as reports come and go.
     CELL_M = 150.0
     LAT_M = 111_000.0
-    LNG_M = 111_000.0 * math.cos(math.radians(-37.81))  # metres per degree lng at Melbourne
+    LNG_M = 111_000.0 * math.cos(math.radians(-37.81))
 
     def cell_of(lat, lng):
         return (math.floor(lat * LAT_M / CELL_M), math.floor(lng * LNG_M / CELL_M))
@@ -79,8 +71,6 @@ def build_spots(reports, ctx, envp, now, ttl=60):
     def mode(xs):
         return Counter(xs).most_common(1)[0][0]
 
-    # Decay every report and drop the expired ones, then group what is left into
-    # cells. A cell is a spot, so a cell with no live report simply never appears.
     cells = {}
     for r in reports:
         age = (now - datetime.strptime(r["at"], "%Y-%m-%dT%H:%M:%SZ")).days
@@ -92,8 +82,6 @@ def build_spots(reports, ctx, envp, now, ttl=60):
 
     spots = []
     for (gx, gy), rs in cells.items():
-        # A suburb missing from the context has no figures to score with, so its
-        # reports cannot make a spot; the other suburbs in the cell still count.
         known = [r["suburbKey"] for r in rs if r["suburbKey"] in ctx]
         if not known:
             continue
@@ -110,8 +98,6 @@ def build_spots(reports, ctx, envp, now, ttl=60):
         reasons = {}
         for r in rs:
             reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
-        # The spot sits on the report closest to the middle of the cell, never on an
-        # averaged point that could fall on a roof between two reports.
         mid_lat = sum(r["lat"] for r in rs) / len(rs)
         mid_lng = sum(r["lng"] for r in rs) / len(rs)
         anchor = min(rs, key=lambda r: (r["lat"] - mid_lat) ** 2 + ((r["lng"] - mid_lng) * LNG_M / LAT_M) ** 2)

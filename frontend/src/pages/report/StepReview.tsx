@@ -1,4 +1,3 @@
-// Step three: confirm the entry and show what is and is not stored.
 import { Panel } from '@/components/ui/Panel'
 import type { LatLng } from '@/types'
 

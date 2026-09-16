@@ -25,26 +25,20 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter
 
-# Same box the map is limited to (frontend/src/library/map.ts MELBOURNE_BOUNDS).
 WEST, SOUTH, EAST, NORTH = 144.15, -38.6, 145.65, -37.45
 CELL_M = 40
 BLUR_CELLS = 2.0
 ALPHA = 150
 
-# Canopy percent -> colour. Keep in step with CANOPY_STOPS in
-# frontend/src/library/greenLayers.ts, which draws the legend.
 STOPS = [(0, (200, 24, 12)), (15, (230, 180, 0)), (35, (23, 143, 63))]
-
 
 def mercator_y(lat: float) -> float:
     return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
-
 
 def grid_size() -> tuple[int, int]:
     width_m = (EAST - WEST) * 111320 * math.cos(math.radians((NORTH + SOUTH) / 2))
     height_m = (NORTH - SOUTH) * 111320
     return round(width_m / CELL_M), round(height_m / CELL_M)
-
 
 def paint_blocks(features: list[dict], width: int, height: int) -> np.ndarray:
     """Canopy percent per cell, NaN where no block covers the cell."""
@@ -52,7 +46,6 @@ def paint_blocks(features: list[dict], width: int, height: int) -> np.ndarray:
     sx = width / (EAST - WEST)
     sy = height / (y_north - y_south)
 
-    # Stored as percent * 10 + 1 so that 0 stays "no block".
     canvas = Image.new("I", (width, height), 0)
     draw = ImageDraw.Draw(canvas)
     for feature in features:
@@ -66,7 +59,6 @@ def paint_blocks(features: list[dict], width: int, height: int) -> np.ndarray:
     values[raw == 0] = np.nan
     return values
 
-
 def smooth(values: np.ndarray) -> np.ndarray:
     """Gaussian blur that ignores empty cells instead of pulling them towards zero."""
     covered = ~np.isnan(values)
@@ -78,7 +70,6 @@ def smooth(values: np.ndarray) -> np.ndarray:
     result[weight < 0.3] = np.nan
     return result
 
-
 def colour(values: np.ndarray) -> np.ndarray:
     positions = [stop for stop, _ in STOPS]
     rgba = np.zeros(values.shape + (4,), dtype=np.uint8)
@@ -88,7 +79,6 @@ def colour(values: np.ndarray) -> np.ndarray:
         rgba[..., channel] = np.interp(clipped, positions, levels).astype(np.uint8)
     rgba[..., 3] = np.where(np.isnan(values), 0, ALPHA)
     return rgba
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -104,7 +94,6 @@ def main() -> None:
     out_path = out_dir / "canopyHeat.png"
     image.save(out_path, optimize=True)
     print(f"wrote {out_path} ({out_path.stat().st_size / 1e6:.1f} MB)")
-
 
 if __name__ == "__main__":
     main()

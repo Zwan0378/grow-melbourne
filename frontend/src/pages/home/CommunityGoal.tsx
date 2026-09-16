@@ -1,5 +1,3 @@
-// The canopy goal section. GSAP pins it, and scrolling drives the ring, the
-// counter and the street plan.
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -10,7 +8,7 @@ import { SectionLabel } from '@/components/ui/SectionLabel'
 import { DATA_NOTES } from '@/data/councils'
 import { useReveal } from '@/hooks/useReveal'
 import { prefersReducedMotion, trackCardPointer } from '@/library/animation'
-import { StreetPlan } from '@/pages/home/StreetPlan'
+import { GrowthTree, type GrowthMark, type GrowthTreeHandle } from '@/pages/home/GrowthTree'
 import type { Suburb } from '@/types'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -21,13 +19,14 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 interface Milestone {
   at: number
   title: string
+  label: string
   meta: string
 }
 
 export function CommunityGoal({ suburb }: { suburb: Suburb }) {
   const council = suburb.council
   const { ref, state } = useReveal()
-  const coverage = useRef(0)
+  const treeRef = useRef<GrowthTreeHandle>(null)
 
   const arcRef = useRef<SVGCircleElement>(null)
   const valueRef = useRef<SVGTextElement>(null)
@@ -48,18 +47,21 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
     ...years.map((year) => ({
       at: Math.min(0.92, (perYear * year) / treesNeeded),
       title: year === 1 ? 'One year of planting at that pace' : `${year} years of planting`,
+      label: year === 1 ? '1 year' : `${year} years`,
       meta: `${(perYear * year).toLocaleString()} trees`,
     })),
     {
       at: 1,
       title: `${suburb.name} reaches ${suburb.goal}% in ${council.goalYear}`,
+      label: `${council.goalYear}`,
       meta: `${treesNeeded.toLocaleString()} trees`,
     },
   ]
+  const marks: GrowthMark[] = steps.map(({ at, label, meta }) => ({ at, label, meta }))
 
   useLayoutEffect(() => {
     const paint = (p: number) => {
-      coverage.current = p
+      treeRef.current?.paint(p)
 
       const canopy = suburb.canopy + (suburb.goal - suburb.canopy) * p
       const share = todayShare + (1 - todayShare) * p
@@ -105,10 +107,10 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: ref.current,
-            start: 'top 36px',
-            end: '+=2500',
+            start: 'top 40px',
+            end: '+=4200',
             pin: true,
-            scrub: 0.6,
+            scrub: 1,
             anticipatePin: 1,
           },
         })
@@ -135,105 +137,87 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
   }, [ref, suburb.canopy, suburb.goal, suburb.name, todayShare, treesNeeded])
 
   return (
-    <section ref={ref} data-s={state} className="relative px-5 py-16 md:px-14 md:py-20">
+    <section data-home-section="goal" ref={ref} data-s={state} className="relative px-5 py-16 md:mt-[100px] md:px-14 md:py-20">
       <div className="mx-auto max-w-[1240px]">
         <div
           className="card reveal relative overflow-hidden rounded-[var(--r-lg)] border border-[rgba(42,112,71,.2)] bg-[rgba(42,112,71,.05)] px-6 py-9 md:px-12 md:py-10"
           onMouseMove={trackCardPointer}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.5]"
-            style={{
-              maskImage:
-                'radial-gradient(120% 100% at 50% 40%, black 30%, rgba(0,0,0,0.35) 66%, transparent 88%)',
-              WebkitMaskImage:
-                'radial-gradient(120% 100% at 50% 40%, black 30%, rgba(0,0,0,0.35) 66%, transparent 88%)',
-            }}
-          >
-            <StreetPlan progress={coverage} seed={9721} className="h-full w-full" />
-          </div>
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden lg:block"
-            style={{
-              background:
-                'linear-gradient(100deg, rgba(247,244,237,0) 30%, rgba(247,244,237,0.5) 48%, rgba(247,244,237,0.86) 62%)',
-            }}
-          />
-
-          <div className="relative grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="mx-auto">
-              <svg
-                width="300"
-                height="250"
-                viewBox="-40 -10 380 320"
-                role="img"
-                aria-label={`${suburb.name} is at ${suburb.canopy} per cent canopy against a community goal of ${suburb.goal} per cent`}
-              >
-                <circle cx="150" cy="150" r={RADIUS} fill="none" stroke="rgba(38,52,40,.08)" strokeWidth="20" />
-                <circle
-                  ref={arcRef}
-                  cx="150"
-                  cy="150"
-                  r={RADIUS}
-                  fill="none"
-                  stroke="var(--leaf)"
-                  strokeWidth="20"
-                  strokeLinecap="round"
-                  strokeDasharray={CIRCUMFERENCE}
-                  strokeDashoffset={CIRCUMFERENCE * (1 - todayShare)}
-                  transform="rotate(-90 150 150)"
-                />
-                <text
-                  ref={valueRef}
-                  x="150"
-                  y="144"
-                  textAnchor="middle"
-                  fill="var(--ink)"
-                  style={{ font: '600 54px Inter, sans-serif', letterSpacing: '-2.5px' }}
+          <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1fr]">
+            <div>
+              <div className="hidden lg:block">
+                <GrowthTree ref={treeRef} marks={marks} />
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-5 lg:mt-2">
+                <svg
+                  width="160"
+                  height="133"
+                  viewBox="-40 -10 380 320"
+                  role="img"
+                  aria-label={`${suburb.name} is at ${suburb.canopy} per cent canopy against a community goal of ${suburb.goal} per cent`}
                 >
-                  {suburb.canopy.toFixed(1)}%
-                </text>
-                <text
-                  ref={gainRef}
-                  x="150"
-                  y="174"
-                  textAnchor="middle"
-                  fill="var(--leaf)"
-                  style={{ font: '500 13px Inter, sans-serif' }}
-                >
-                  today
-                </text>
-                <text
-                  x="150"
-                  y="196"
-                  textAnchor="middle"
-                  fill="var(--ink-3)"
-                  style={{ font: '400 12px Inter, sans-serif' }}
-                >
-                  canopy, target {suburb.goal}% by {council.goalYear}
-                </text>
-              </svg>
-
-              <div className="relative mx-auto -mt-1 w-full max-w-[300px] text-center">
-                <p className="text-[12.5px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
-                  Trees planted as you scroll
-                </p>
-                <p className="relative mt-1 text-[40px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--leaf)]">
-                  <span ref={plantedRef}>0</span>
-                  <span
-                    ref={pulseRef}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-9 top-1 text-[16px] font-medium opacity-0"
+                  <circle cx="150" cy="150" r={RADIUS} fill="none" stroke="rgba(38,52,40,.08)" strokeWidth="20" />
+                  <circle
+                    ref={arcRef}
+                    cx="150"
+                    cy="150"
+                    r={RADIUS}
+                    fill="none"
+                    stroke="var(--leaf)"
+                    strokeWidth="20"
+                    strokeLinecap="round"
+                    strokeDasharray={CIRCUMFERENCE}
+                    strokeDashoffset={CIRCUMFERENCE * (1 - todayShare)}
+                    transform="rotate(-90 150 150)"
+                  />
+                  <text
+                    ref={valueRef}
+                    x="150"
+                    y="144"
+                    textAnchor="middle"
+                    fill="var(--ink)"
+                    style={{ font: '600 54px Inter, sans-serif', letterSpacing: '-2.5px' }}
                   >
-                    +
-                  </span>
-                </p>
-                <p ref={remainingRef} className="mt-1.5 text-[13px] text-[var(--ink-3)]">
-                  {treesNeeded} more to close the gap
-                </p>
+                    {suburb.canopy.toFixed(1)}%
+                  </text>
+                  <text
+                    ref={gainRef}
+                    x="150"
+                    y="174"
+                    textAnchor="middle"
+                    fill="var(--leaf)"
+                    style={{ font: '500 13px Inter, sans-serif' }}
+                  >
+                    today
+                  </text>
+                  <text
+                    x="150"
+                    y="196"
+                    textAnchor="middle"
+                    fill="var(--ink-3)"
+                    style={{ font: '400 12px Inter, sans-serif' }}
+                  >
+                    canopy, target {suburb.goal}% by {council.goalYear}
+                  </text>
+                </svg>
+                <div>
+                  <p className="text-[12.5px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
+                    Trees planted as you scroll
+                  </p>
+                  <p className="relative mt-1 inline-block text-[40px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--leaf)]">
+                    <span ref={plantedRef}>0</span>
+                    <span
+                      ref={pulseRef}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-6 top-1 text-[16px] font-medium opacity-0"
+                    >
+                      +
+                    </span>
+                  </p>
+                  <p ref={remainingRef} className="mt-1.5 text-[13px] text-[var(--ink-3)]">
+                    {treesNeeded} more to close the gap
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -255,7 +239,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 plant them.
               </p>
 
-              <ul className="mt-6 space-y-2">
+              <ul className="mt-5 space-y-1.5">
                 {steps.map((step, index) => (
                   <li
                     key={step.title}
@@ -263,7 +247,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                       stepRefs.current[index] = node
                     }}
                     data-on="false"
-                    className="group flex items-center gap-3 rounded-full border border-[var(--line)] px-4 py-2 transition-colors duration-500 data-[on=true]:border-[var(--leaf-line)] data-[on=true]:bg-[var(--leaf-soft)]"
+                    className="group flex items-center gap-3 rounded-full border border-[var(--line)] px-4 py-1.5 transition-colors duration-500 data-[on=true]:border-[var(--leaf-line)] data-[on=true]:bg-[var(--leaf-soft)]"
                   >
                     <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--sunk)] text-[var(--ink-3)] transition-colors duration-500 group-data-[on=true]:bg-[var(--leaf)] group-data-[on=true]:text-[var(--on-leaf)]">
                       <Check size={13} strokeWidth={2.5} />
@@ -276,7 +260,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                 ))}
               </ul>
 
-              <div className="mt-6">
+              <div className="mt-5">
                 <div className="relative h-[12px] w-full overflow-hidden rounded-full bg-[var(--sunk)]">
                   <span
                     ref={barRef}

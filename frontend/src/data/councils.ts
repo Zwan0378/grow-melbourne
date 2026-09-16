@@ -1,4 +1,3 @@
-// The 31 councils, their canopy targets, and the source notes.
 import type { Council, GoalBasis, HeatBand } from '@/types'
 
 const COUNCIL_ROWS: ReadonlyArray<
@@ -43,7 +42,6 @@ const FORMER_NAMES: Record<string, string> = {
 
 export const METRO = { canopy: 16.4, tall: 4.5 } as const
 
-// Heat bands, coldest first. The legend and heatBand() both read from here.
 export const HEAT_BANDS: ReadonlyArray<{ band: HeatBand; min: number }> = [
   { band: 'Low', min: -Infinity },
   { band: 'Moderate', min: -0.8 },

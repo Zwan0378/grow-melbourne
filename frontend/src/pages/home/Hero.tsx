@@ -1,5 +1,3 @@
-// The opening animation. Trees grow towards the pointer; the loop stops when
-// the canvas is off screen or the tab is hidden.
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/library/animation'
 import { makeRandom, type RGB } from '@/library/animation'

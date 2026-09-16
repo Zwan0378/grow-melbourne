@@ -61,7 +61,6 @@ LINES = {
     "boundary_disputed": "#8d8677",
 }
 
-# Road fills and casings by class, applied to the road_, bridge_ and tunnel_ layers alike.
 ROAD_FILL = {
     "motorway": "#fbd98c",
     "motorway_link": "#fbd98c",
@@ -95,7 +94,6 @@ TEXT = {
     "waterway_line_label": (WATER_INK, "rgba(247, 244, 237, 0.8)"),
 }
 
-# Overture height when known, else floors times a storey, else a single-storey default.
 HEIGHT = [
     "case",
     ["has", "height"], ["get", "height"],
@@ -127,7 +125,6 @@ SKY = {
     "sky-horizon-blend": 0.65,
 }
 
-
 def road_class(layer_id: str) -> tuple[str, bool] | None:
     """('motorway', True) for road_motorway_casing; None for layers that are not roads."""
     for prefix in ("road_", "bridge_", "tunnel_"):
@@ -137,8 +134,6 @@ def road_class(layer_id: str) -> tuple[str, bool] | None:
             return rest.removesuffix("_casing"), casing
     return None
 
-
-# Both styles draw their buildings from Overture.
 def use_overture(style: dict) -> None:
     style["sources"]["overture"] = {"type": "vector", "url": f"pmtiles://{OVERTURE}"}
     for layer in style["layers"]:
@@ -146,7 +141,6 @@ def use_overture(style: dict) -> None:
             layer["source"] = "overture"
             layer["source-layer"] = "building"
             layer["filter"] = ["!=", ["get", "is_underground"], True]
-
 
 def recolour(layer: dict) -> None:
     layer_id = layer["id"]
@@ -178,18 +172,15 @@ def recolour(layer: dict) -> None:
                 if "text-halo-color" in paint:
                     paint["text-halo-color"] = halo
 
-
 def fetch(url: str) -> dict:
     with urllib.request.urlopen(url, timeout=20) as response:
         return json.load(response)
-
 
 def write(name: str, style: dict) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / name
     path.write_text(json.dumps(style, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {path} ({len(style['layers'])} layers)")
-
 
 def main() -> None:
     colour = fetch(LIBERTY)
@@ -203,7 +194,6 @@ def main() -> None:
     grey = fetch(POSITRON)
     use_overture(grey)
     write("mapStyleGrey.json", grey)
-
 
 if __name__ == "__main__":
     main()
