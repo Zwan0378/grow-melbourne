@@ -1,6 +1,3 @@
-// Where each council receives street tree requests and community correspondence.
-// Every entry is copied from the council's own website and dated when checked.
-// A council without an entry shows as not yet covered.
 import type { CouncilChannels } from '@/types'
 
 const COUNCIL_CHANNELS: readonly CouncilChannels[] = [

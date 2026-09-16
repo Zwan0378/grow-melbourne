@@ -1,4 +1,3 @@
-// Step two: pick one problem category. No free-text field, by design.
 import { Check } from 'lucide-react'
 
 import { Panel } from '@/components/ui/Panel'

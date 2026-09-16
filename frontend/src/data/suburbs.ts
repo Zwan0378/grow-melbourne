@@ -1,4 +1,3 @@
-// The 503 Melbourne suburb rows (a few names sit in two councils), pipe-separated, parsed at load.
 import { ABS_SUBURB_STATS } from '@/data/suburbStats'
 import { COUNCILS, heatBand, METRO } from '@/data/councils'
 import type { CanopyLevel, Suburb } from '@/types'
@@ -413,7 +412,6 @@ const PARSED = SUBURB_ROWS.map((row) => {
 
   const measured = Number(canopyRaw)
   const hasOwnFigure = measured >= 0
-  // A suburb can have its own canopy figure but no planting figures (-1): those come from the council.
   const trees = Number(treesRaw)
   const perYear = Number(perYearRaw)
 

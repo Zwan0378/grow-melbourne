@@ -1,4 +1,3 @@
-// Replaces the goal section when the suburb already sits above its canopy target.
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -60,7 +59,7 @@ export function GoalReached({ suburb }: { suburb: Suburb }) {
   }, [ref])
 
   return (
-    <section ref={ref} data-s={state} className="relative px-5 py-16 md:px-14 md:py-20">
+    <section data-home-section="goal" ref={ref} data-s={state} className="relative px-5 py-16 md:mt-[100px] md:px-14 md:py-20">
       <div className="mx-auto max-w-[1240px]">
         <div
           className="card reveal relative overflow-hidden rounded-[var(--r-lg)] border border-[rgba(42,112,71,.2)] bg-[rgba(42,112,71,.05)] px-6 py-9 md:px-12 md:py-10"

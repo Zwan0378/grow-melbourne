@@ -1,4 +1,3 @@
-// Closing cards linking to the Explore map and the Report form.
 import { ArrowUpRight } from 'lucide-react'
 
 import { useReveal } from '@/hooks/useReveal'
@@ -9,8 +8,8 @@ export function NextSteps({ suburb }: { suburb: Suburb }) {
   const { ref, state } = useReveal()
 
   return (
-    <section ref={ref} data-s={state} className="px-5 py-16 md:px-14 md:py-24">
-      <div className="mx-auto grid max-w-[1240px] gap-4 lg:grid-cols-2">
+    <section data-home-section="next" ref={ref} data-s={state} className="px-5 py-16 md:px-14 md:py-24">
+      <div data-home-cards="next" className="mx-auto grid max-w-[1240px] gap-4 lg:grid-cols-2">
         <a
           href="#/explore"
           className="card rise group relative flex min-h-[300px] flex-col overflow-hidden rounded-[var(--r-lg)] p-10 md:p-12"

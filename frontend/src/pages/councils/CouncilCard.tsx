@@ -1,4 +1,3 @@
-// One council: its street tree request channel and where a petition goes.
 import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, Check, CircleAlert, Copy } from 'lucide-react'
 

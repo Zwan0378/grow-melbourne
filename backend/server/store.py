@@ -7,7 +7,6 @@ from typing import Protocol
 import psycopg
 from psycopg.rows import dict_row
 
-
 class ReportStore(Protocol):
     def add_report(self, report: dict) -> str:
         ...
@@ -21,13 +20,11 @@ class ReportStore(Protocol):
     def remove_support(self, spot_id: str, client: str) -> bool:
         ...
 
-
 class PostgresReportStore:
     def __init__(self, dsn: str):
         self.dsn = dsn
 
     def _connect(self):
-        # A database that is down fails the request in seconds, not at the function's own limit.
         return psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=5)
 
     def add_report(self, report: dict) -> str:
@@ -114,9 +111,6 @@ class PostgresReportStore:
                 counted = {row["spot_id"]: row["supports"] for row in cur.fetchall()}
 
         for row in rows:
-            # reported_at is TIMESTAMPTZ, so the driver returns it in the session's
-            # time zone. Convert to UTC first, or the "Z" below labels a local time
-            # as UTC and every report looks older or newer than it is.
             row["at"] = row["at"].astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         return rows, counted

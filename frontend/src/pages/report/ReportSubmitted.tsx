@@ -1,4 +1,3 @@
-// Success screen with the GM-#### reference the resident can keep.
 import { Check } from 'lucide-react'
 
 interface ReportSubmittedProps {

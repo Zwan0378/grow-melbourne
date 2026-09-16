@@ -1,4 +1,3 @@
-// Animation helpers, including the reduced-motion check used across the site.
 import type { CSSProperties, MouseEvent } from 'react'
 
 export type StyleWithVars = CSSProperties & Record<`--${string}`, string | number>
@@ -9,11 +8,15 @@ export function prefersReducedMotion(): boolean {
 
 export function trackCardPointer(event: MouseEvent<HTMLElement>): void {
   const bounds = event.currentTarget.getBoundingClientRect()
-  event.currentTarget.style.setProperty('--mx', `${event.clientX - bounds.left}px`)
-  event.currentTarget.style.setProperty('--my', `${event.clientY - bounds.top}px`)
+  const x = event.clientX - bounds.left
+  const y = event.clientY - bounds.top
+  const style = event.currentTarget.style
+  style.setProperty('--mx', `${x}px`)
+  style.setProperty('--my', `${y}px`)
+  style.setProperty('--rx', `${(x / bounds.width - 0.5) * 8}deg`)
+  style.setProperty('--ry', `${(0.5 - y / bounds.height) * 6}deg`)
 }
 
-// Used by the canvas animations. A seeded random keeps reloads identical.
 export type RGB = readonly [number, number, number]
 
 export function makeRandom(seed: number): () => number {

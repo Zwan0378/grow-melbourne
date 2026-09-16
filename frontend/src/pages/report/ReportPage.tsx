@@ -1,4 +1,3 @@
-// Report form. Lives inside the card on the Explore page and submits the report.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
@@ -18,13 +17,10 @@ const DUPLICATE_RADIUS_M = 150
 interface ReportPageProps {
   open: boolean
   canopy: boolean
-  // The Explore page's spots, for the duplicate warning; onSubmitted asks it to reload them.
   spots: Spot[]
   onSubmitted: () => void
 }
 
-// Mounted all the time inside the Explore card, hidden while `open` is false. Opening
-// copies the Explore page's map mode (`canopy`); closing clears the form for next time.
 export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps) {
   const [step, setStep] = useState(0)
   const [green, setGreen] = useState(canopy)
@@ -33,7 +29,6 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
   const [reference, setReference] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
-  // Counts submissions; closing the card bumps it, so a result arriving later is dropped.
   const sendRef = useRef(0)
   useEffect(() => {
     if (!open) sendRef.current += 1
@@ -53,7 +48,6 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
     }
   }
 
-  // Same box the API accepts, so a pin just outside it is refused here, not on submit.
   const nearest = useMemo(() => (point && withinMelbourne(point) ? suburbAt(point.lat, point.lng) : null), [point])
 
   const duplicates = useMemo(() => {
@@ -68,7 +62,6 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
   const canContinue =
     step === 0 ? !!point && !!nearest : step === 1 ? !!reason : true
 
-  // The street comes from the pin, so the report reads as an address; none is fine too.
   const submit = async () => {
     const send = ++sendRef.current
     const live = () => send === sendRef.current

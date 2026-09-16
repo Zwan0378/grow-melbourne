@@ -1,4 +1,3 @@
-// The fixed problem categories a resident can pick. No free text is collected.
 export const REPORT_REASONS: readonly string[] = [
   'No shade on the footpath',
   'School or childcare walking route',

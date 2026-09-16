@@ -17,15 +17,13 @@ from pydantic import BaseModel, Field
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND / "scoring"))
 
-from scoreEngine import build_spots, load_context  # noqa: E402
+from scoreEngine import build_spots, load_context
 
-from .store import PostgresReportStore, ReportStore  # noqa: E402
+from .store import PostgresReportStore, ReportStore
 
 TTL_DAYS = 60
 SALT = "grow-melbourne"
-# Spot ids are the score engine's grid cells; anything else is refused before the database.
 SPOT_ID = re.compile(r"^cell_-?\d+_-?\d+$")
-# Set GM_ALLOWED_ORIGINS to the live site URL when deploying. The default is local dev.
 ORIGINS = os.environ.get(
     "GM_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 ).split(",")
@@ -45,7 +43,6 @@ if not DATABASE_URL:
 
 STORE: ReportStore = PostgresReportStore(DATABASE_URL)
 
-
 class ReportDraft(BaseModel):
     lat: float = Field(ge=-38.6, le=-37.45)
     lng: float = Field(ge=144.15, le=145.65)
@@ -53,16 +50,13 @@ class ReportDraft(BaseModel):
     reason: str = Field(min_length=1, max_length=80)
     suburbKey: str = Field(min_length=1, max_length=80)
 
-
 def now_utc() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
-
 
 def client_hash(client: str) -> str:
     """One-way hash of the browser's random id, so a person counts once per spot.
     The id itself is never stored."""
     return hashlib.sha256(f"{SALT}:{client}".encode()).hexdigest()[:32]
-
 
 def current_spots() -> list[dict]:
     """Rebuild every live spot from the stored reports. No cache: scores depend on today."""
@@ -72,18 +66,15 @@ def current_spots() -> list[dict]:
         spot["supports"] += counted.get(spot["id"], 0)
     return spots
 
-
 def find_spot(spot_id: str) -> dict:
     spot = next((s for s in current_spots() if s["id"] == spot_id), None) if SPOT_ID.match(spot_id) else None
     if not spot:
         raise HTTPException(status_code=404, detail=f"Unknown spot {spot_id}")
     return spot
 
-
 @app.get("/api/spots")
 def list_spots():
     return current_spots()
-
 
 @app.post("/api/reports")
 def create_report(draft: ReportDraft):
@@ -104,13 +95,11 @@ def create_report(draft: ReportDraft):
     })
     return {"reference": reference}
 
-
 @app.post("/api/spots/{spot_id}/support")
 def support_spot(spot_id: str, x_client_id: str = Header(min_length=1, max_length=64)):
     spot = find_spot(spot_id)
     counted = STORE.add_support(spot_id, client_hash(x_client_id))
     return {"supports": spot["supports"] + (1 if counted else 0), "alreadyCounted": not counted}
-
 
 @app.delete("/api/spots/{spot_id}/support")
 def withdraw_support(spot_id: str, x_client_id: str = Header(min_length=1, max_length=64)):

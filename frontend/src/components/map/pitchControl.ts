@@ -1,4 +1,3 @@
-// Map button that tilts the view for 3D buildings, or lays it flat and faces north again.
 import type { IControl, MapLibreMap } from 'maplibre-gl'
 
 import { TILT_PITCH } from '@/library/map/mapSetup'
@@ -17,7 +16,6 @@ export class PitchControl implements IControl {
     this.button.className = 'gm-pitch'
     this.button.addEventListener('click', () => {
       const flat = map.getPitch() === 0
-      // Marked as the user's choice, so the automatic tilt leaves it alone.
       map.easeTo({ pitch: flat ? TILT_PITCH : 0, bearing: flat ? map.getBearing() : 0, duration: 600 }, { manual: true })
     })
     this.container.appendChild(this.button)

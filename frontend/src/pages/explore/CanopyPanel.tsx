@@ -1,5 +1,3 @@
-// Left panel for the Grey-to-Green mode: address search, the neighbourhood grade,
-// the canopy legend, and the cover split by land use.
 import type { ReactNode } from 'react'
 import { ArrowLeft, CircleAlert, MapPin } from 'lucide-react'
 
@@ -19,7 +17,6 @@ export type CanopyState =
 
 interface CanopyPanelProps {
   state: CanopyState
-  // Changes when the search is cleared, so the address field remounts empty.
   searchKey: number
   highlighted: string | null
   onSearch: (place: GeocodeResult | string) => void

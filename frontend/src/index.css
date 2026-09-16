@@ -1,4 +1,3 @@
-/* Global styles: design tokens, animations, map skin, reduced-motion rules. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -258,6 +257,22 @@
     opacity: 1;
   }
 
+  [data-home-section] .card:hover {
+    transform: perspective(1100px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)) translateY(-4px);
+    transition-duration: 0.18s, 0.5s, 0.5s;
+  }
+
+  [data-home-section] .card::after {
+    background:
+      radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), rgb(62 154 99 / 9%), transparent 62%),
+      linear-gradient(
+        105deg,
+        transparent calc(var(--mx, 50%) - 140px),
+        rgb(255 253 248 / 16%) var(--mx, 50%),
+        transparent calc(var(--mx, 50%) + 140px)
+      );
+  }
+
   .breathe {
     animation: breathe 19s ease-in-out infinite;
     will-change: transform, opacity;
@@ -281,18 +296,12 @@
     animation: pinIn 0.3s var(--ease-out);
   }
 
-  /* While the nav is expanded it needs that space, so the pinned button folds into it. */
   body:has(.navbar-zone:not(.is-compact)) .swap-pinned {
     opacity: 0;
     transform: scale(0.6);
     pointer-events: none;
   }
 
-  /* Report card on the Explore page: a small tab that grows to fill the page below the nav. */
-  /* The tab and the form both sit at the top right with fixed sizes, so only the clip animates. */
-  /* Closing uses an even curve: the opening ease-out covers most of the distance in its
-     first frames, which reads as a snap when reversed. The green shows only once the card
-     is back to tab size, so a closing card stays cream. */
   .report-card {
     top: 88px;
     right: 12px;
@@ -327,8 +336,6 @@
     height: 84px;
   }
 
-  /* Always mounted: fades in as the card grows, and stays in view while it shrinks,
-     fading only over the last part. */
   .report-card-body {
     width: calc(100vw - 24px);
     height: calc(100dvh - 100px);
@@ -598,7 +605,6 @@
   color: var(--ink);
 }
 
-/* Reported-location pin: a teardrop whose tip sits on the spot, pulse at the tip, card above. */
 .gm-pin {
   display: block;
   padding: 0;

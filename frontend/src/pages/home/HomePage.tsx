@@ -1,11 +1,12 @@
-// Home page. Handles suburb search and geolocation; the sections below render
-// once a suburb is chosen.
-import { Fragment, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { CircleAlert, Crosshair, Loader2 } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
 import { NavBar } from '@/components/layout/NavBar'
 import { SearchBox } from '@/components/ui/SearchBox'
+import { useHomeMotion } from '@/hooks/useHomeMotion'
 import { SUBURB_NAME_COUNT } from '@/data/suburbs'
 import { prefersReducedMotion } from '@/library/animation'
 import { lookupSuburb, suburbAt, suggestSuburbs } from '@/library/search/suburbSearch'
@@ -18,6 +19,8 @@ import { SuburbSummary } from '@/pages/home/SuburbSummary'
 import { WhyCanopy } from '@/pages/home/WhyCanopy'
 import type { Suburb } from '@/types'
 
+gsap.registerPlugin(ScrollToPlugin)
+
 export function HomePage() {
   const [suburb, setSuburb] = useState<Suburb | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -25,21 +28,14 @@ export function HomePage() {
   const anchorRef = useRef<HTMLDivElement>(null)
 
   const showSuburb = (next: Suburb) => {
-    // Swapping from far down the page: jump to the top of the block first, so the
-    // new sections mount with the page already there instead of scrolling up through them.
     if (suburb) anchorRef.current!.scrollIntoView({ block: 'start' })
     setSuburb(next)
     setError(null)
 
-    // Wait a beat: GSAP pins the goal section right after render and shifts the page.
-    const reduced = prefersReducedMotion()
+    const duration = prefersReducedMotion() ? 0 : 0.9
     requestAnimationFrame(() =>
       setTimeout(
-        () =>
-          anchorRef.current?.scrollIntoView({
-            behavior: reduced ? 'auto' : 'smooth',
-            block: 'start',
-          }),
+        () => gsap.to(window, { scrollTo: { y: anchorRef.current!, offsetY: 81 }, duration, ease: 'power2.inOut' }),
         60,
       ),
     )
@@ -64,7 +60,6 @@ export function HomePage() {
     )
   }
 
-  // Shows the suburb, or returns the message to display when nothing matched.
   const search = (query: string): string | null => {
     const result = lookupSuburb(query)
 
@@ -158,26 +153,27 @@ export function HomePage() {
         </div>
       </section>
 
-      <div>
-        {suburb && (
-          <>
-            <div ref={anchorRef} className="scroll-mt-[81px]" />
-            {/* Keyed so a swap unmounts the old sections first: the pinned goal section must release its GSAP pin before the new one mounts. */}
-            <Fragment key={suburb.name}>
-              <SuburbSummary suburb={suburb} onSwap={search} />
-              <CityComparison suburb={suburb} />
-              {suburb.canopy >= suburb.goal ? (
-                <GoalReached suburb={suburb} />
-              ) : (
-                <CommunityGoal suburb={suburb} />
-              )}
-              <WhyCanopy />
-              <NextSteps suburb={suburb} />
-            </Fragment>
-          </>
-        )}
-        <Footer />
-      </div>
+      {suburb && (
+        <>
+          <div ref={anchorRef} className="scroll-mt-[81px]" />
+          <SuburbStory key={suburb.name} suburb={suburb} onSwap={search} />
+        </>
+      )}
+      <Footer />
+    </div>
+  )
+}
+
+function SuburbStory({ suburb, onSwap }: { suburb: Suburb; onSwap: (query: string) => string | null }) {
+  const ref = useHomeMotion()
+
+  return (
+    <div ref={ref}>
+      <SuburbSummary suburb={suburb} onSwap={onSwap} />
+      <CityComparison suburb={suburb} />
+      {suburb.canopy >= suburb.goal ? <GoalReached suburb={suburb} /> : <CommunityGoal suburb={suburb} />}
+      <WhyCanopy />
+      <NextSteps suburb={suburb} />
     </div>
   )
 }

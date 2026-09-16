@@ -1,4 +1,3 @@
-// Full-screen navigation for small screens.
 import { useState } from 'react'
 import type { MouseEvent } from 'react'
 

@@ -1,5 +1,3 @@
-// Two maps in one frame: the colour base map, and a grey map carrying the canopy heat
-// map that is made on first use and faded in over it. Switching never reloads tiles.
 import { useEffect, useRef } from 'react'
 import { AttributionControl, MapLibreMap, NavigationControl, type PaddingOptions } from 'maplibre-gl'
 
@@ -17,7 +15,6 @@ import {
   TILT_ZOOM,
 } from '@/library/map/mapSetup'
 
-// Callbacks must be stable (module functions or useCallback), or the maps are rebuilt.
 interface StackedMapsOptions {
   green: boolean
   padding?: () => PaddingOptions
@@ -25,7 +22,6 @@ interface StackedMapsOptions {
   onGreenReady?: (map: MapLibreMap) => void
 }
 
-// The colour map can tilt and rotate for 3D buildings; the grey heat map stays flat and north-up.
 const FLAT = new WeakSet<MapLibreMap>()
 
 function createMap(container: HTMLElement, style: string, flat: boolean, padding?: PaddingOptions): MapLibreMap {
@@ -59,10 +55,6 @@ function createMap(container: HTMLElement, style: string, flat: boolean, padding
 
   map.addControl(new PitchControl(), 'bottom-right')
 
-  // The tilt follows the zoom: flat until half a level under TILT_ZOOM, fully tilted half a
-  // level over it. It is set inside each camera update, so it runs as part of zooming in,
-  // wheel still moving or not, and never as a separate animation. A pitch the user set by
-  // hand (dragging, the 2D/3D button or the compass) is kept until the zoom crosses TILT_ZOOM.
   let close = map.getZoom() >= TILT_ZOOM
   let manual = false
   map.on('pitchstart', (event) => {
@@ -81,8 +73,6 @@ function createMap(container: HTMLElement, style: string, flat: boolean, padding
   return map
 }
 
-// The hidden map copies the visible one's camera, so a switch shows the same place.
-// Tilt and heading pass only between two maps that can both tilt.
 function follow(leader: MapLibreMap, follower: MapLibreMap) {
   const tilting = !FLAT.has(leader) && !FLAT.has(follower)
   follower.jumpTo({

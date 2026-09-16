@@ -1,5 +1,3 @@
-// Councils page: which council covers a suburb, and that council's own channels
-// for street tree requests and petitions.
 import { useRef, useState } from 'react'
 import { CircleAlert, Crosshair, Loader2 } from 'lucide-react'
 
@@ -23,7 +21,6 @@ interface Picked {
   via: string | null
 }
 
-// Preselected only when the Explore map links here with a council id.
 function initial(councilId: string | null): Picked | null {
   const council = councilId ? findCouncil(councilId) : undefined
   return council ? { council, via: 'From the Explore map' } : null
@@ -35,7 +32,6 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
   const [error, setError] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
-  // A new council id in the URL starts the page over, as a fresh visit would.
   const [seenId, setSeenId] = useState(councilId)
   if (seenId !== councilId) {
     setSeenId(councilId)

@@ -1,20 +1,14 @@
-// Settings, score colours and markers shared by the Explore and Report maps.
 import { addProtocol, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Protocol } from 'pmtiles'
 
 import type { LatLng, Spot } from '@/types'
 
-// MapLibre builds its worker path at runtime, so the bundler cannot follow it.
-// Import and register the worker by hand, or the map is a blank panel with no error.
 setWorkerUrl(workerUrl)
 
-// The style's building source is a single PMTiles file read by range requests.
 addProtocol('pmtiles', new Protocol().tile)
 
-// OpenFreeMap's liberty style in the site's palette; scripts/buildMapStyle.py makes it.
 export const MAP_STYLE = `${import.meta.env.BASE_URL}map/mapStyle.json`
-// Grey base for the Grey-to-Green mode, so only the heat map carries colour.
 export const GREY_MAP_STYLE = `${import.meta.env.BASE_URL}map/mapStyleGrey.json`
 export const MAP_ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> &copy; OpenMapTiles'
@@ -25,7 +19,6 @@ export const MELBOURNE_BOUNDS: [[number, number], [number, number]] = [
   [144.15, -38.6],
   [145.65, -37.45],
 ]
-// True inside the box the map, the canopy image and the API all share.
 export function withinMelbourne({ lat, lng }: LatLng): boolean {
   const [[west, south], [east, north]] = MELBOURNE_BOUNDS
   return lat >= south && lat <= north && lng >= west && lng <= east
@@ -34,7 +27,6 @@ export function withinMelbourne({ lat, lng }: LatLng): boolean {
 export const MIN_ZOOM = 10
 export const MAX_ZOOM = 19
 
-// The 3D view: the map tilts by itself once zoomed past TILT_ZOOM, where buildings show.
 export const TILT_PITCH = 47.5
 export const TILT_ZOOM = 14
 
@@ -47,7 +39,6 @@ export function scoreColour(score: number): string {
   return 'var(--canopy)'
 }
 
-// Grey-to-Green grades 1-5 shown as three bands.
 export function gradeLabel(grade: number): string {
   if (grade >= 4) return 'Green cover'
   if (grade === 3) return 'Moderate green cover'
@@ -58,7 +49,6 @@ export function scoreInk(score: number): string {
   return score >= 70 || score < 45 ? 'var(--on-leaf)' : 'var(--ink)'
 }
 
-// A teardrop pin whose tip marks the spot, coloured by score, with a card on hover.
 export function spotElement(spot: Spot, index: number): HTMLElement {
   const reports = `${spot.reports} ${spot.reports === 1 ? 'report' : 'reports'}`
   const wrap = document.createElement('button')

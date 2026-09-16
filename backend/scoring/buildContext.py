@@ -22,25 +22,20 @@ COUNCILS_TS = REPO / "frontend/src/data/councils.ts"
 ABS_CSV = HERE / "data/suburbStats.csv"
 OUT_JSON = HERE / "data/context.json"
 
-
 def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower())
 
-
-def council_slug(name):  # councils.ts: replace(/[^a-z]+/g, '-')
+def council_slug(name):
     return re.sub(r"[^a-z]+", "-", name.lower())
-
 
 def parse_councils():
     text = COUNCILS_TS.read_text(encoding="utf-8")
     out = {}
-    # ['Name', 'Region', canopy, heat, tall, goal, goalYear, ...]
     rowpat = r"\['([^']+)', '[^']+', (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (\d+),"
     for name, canopy, heat, tall, goal, goalYear in re.findall(rowpat, text):
         out[council_slug(name)] = {"name": name, "canopy": float(canopy), "heat": float(heat),
                                    "tall": float(tall), "goal": float(goal), "goalYear": int(goalYear)}
     return out
-
 
 def parse_suburbs(councils):
     text = SUBURBS_TS.read_text(encoding="utf-8")
@@ -68,13 +63,11 @@ def parse_suburbs(councils):
                 ctx[sk]["irsdDecile"] = int(row["irsd_decile"]) if row["irsd_decile"] else None
     return ctx
 
-
 def main():
     ctx = parse_suburbs(parse_councils())
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(ctx, indent=1, sort_keys=True), encoding="utf-8")
     print(f"wrote {OUT_JSON.relative_to(REPO)}  ({len(ctx)} suburbs)")
-
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,3 @@
-// Compares the suburb with its council and the city average.
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { METRO } from '@/data/councils'
 import { MEASURED_COUNT } from '@/data/suburbs'
@@ -16,7 +15,7 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
   const tallMax = Math.max(16, suburb.tall)
 
   return (
-    <section ref={ref} data-s={state} className="relative px-5 py-16 md:px-14 md:py-20">
+    <section data-home-section="comparison" ref={ref} data-s={state} className="relative px-5 py-16 md:px-14 md:py-20">
       <div className="mx-auto max-w-[1240px]">
         <SectionLabel>Against the city</SectionLabel>
         <h2 className="mt-4 max-w-[22ch] text-4xl font-semibold leading-[1.06] tracking-[-0.04em] md:text-[52px]">
@@ -30,91 +29,94 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
           </span>
         </h2>
 
-        <div className="mt-9 grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-          <div
-            className="card reveal rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--card)] px-8 py-9 md:px-10"
-            onMouseMove={trackCardPointer}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-              <p className="label">Tree canopy, per cent of area</p>
-              <BarLegend />
-            </div>
-            <div className="mt-4">
-              <Bar
-                name={suburb.name}
-                value={suburb.canopy}
-                colour={below ? 'var(--heat)' : 'var(--leaf-bright)'}
-                i={0}
-                max={canopyMax}
-              />
-              <Bar
-                name={`City of ${council.name}`}
-                value={council.canopy}
-                colour="var(--leaf)"
-                i={1}
-                max={canopyMax}
-              />
-              <Bar
-                name="Melbourne average"
-                value={METRO.canopy}
-                colour="var(--neutral)"
-                i={2}
-                max={canopyMax}
-              />
-            </div>
-
-            <div className="mt-7 border-t border-[var(--line)] pt-6">
-              <p className="label">Trees over 15 metres, per cent of area</p>
-              <div className="mt-3">
+        <div data-home-cards="comparison" className="mt-9 grid gap-4 lg:grid-cols-[1.35fr_0.65fr]">
+          <div className="reveal relative">
+            <div
+              className="card h-full rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--card)] px-8 py-9 md:px-10"
+              onMouseMove={trackCardPointer}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+                <p className="label">Tree canopy, per cent of area</p>
+                <BarLegend />
+              </div>
+              <div className="mt-4">
                 <Bar
                   name={suburb.name}
-                  value={suburb.tall}
-                  colour={tallGap < 0 ? 'var(--heat)' : 'var(--leaf-bright)'}
-                  i={3}
-                  max={tallMax}
+                  value={suburb.canopy}
+                  colour={below ? 'var(--heat)' : 'var(--leaf-bright)'}
+                  i={0}
+                  max={canopyMax}
                 />
                 <Bar
                   name={`City of ${council.name}`}
-                  value={council.tall}
+                  value={council.canopy}
                   colour="var(--leaf)"
-                  i={4}
-                  max={tallMax}
+                  i={1}
+                  max={canopyMax}
                 />
                 <Bar
                   name="Melbourne average"
-                  value={METRO.tall}
+                  value={METRO.canopy}
                   colour="var(--neutral)"
-                  i={5}
-                  max={tallMax}
+                  i={2}
+                  max={canopyMax}
                 />
+              </div>
+
+              <div className="mt-7 border-t border-[var(--line)] pt-6">
+                <p className="label">Trees over 15 metres, per cent of area</p>
+                <div className="mt-3">
+                  <Bar
+                    name={suburb.name}
+                    value={suburb.tall}
+                    colour={tallGap < 0 ? 'var(--heat)' : 'var(--leaf-bright)'}
+                    i={3}
+                    max={tallMax}
+                  />
+                  <Bar
+                    name={`City of ${council.name}`}
+                    value={council.tall}
+                    colour="var(--leaf)"
+                    i={4}
+                    max={tallMax}
+                  />
+                  <Bar
+                    name="Melbourne average"
+                    value={METRO.tall}
+                    colour="var(--neutral)"
+                    i={5}
+                    max={tallMax}
+                  />
+                </div>
               </div>
             </div>
           </div>
 
-          <div
-            className="card reveal flex flex-col justify-center rounded-[var(--r-lg)] border px-8 py-10 text-center"
-            style={{
-              transitionDelay: '140ms',
-              borderColor: below ? 'rgba(217,45,32,.28)' : 'rgba(42,112,71,.28)',
-              background: below ? 'rgba(217,45,32,.06)' : 'rgba(42,112,71,.06)',
-            }}
-            onMouseMove={trackCardPointer}
-          >
-            <p className="label">Difference in canopy</p>
-            <p
-              className="mt-4 text-[68px] font-semibold leading-none tracking-[-0.05em] tabular-nums"
-              style={{ color: below ? 'var(--heat)' : 'var(--leaf)' }}
+          <div className="reveal relative">
+            <div
+              className="card flex h-full flex-col justify-center rounded-[var(--r-lg)] border px-8 py-10 text-center"
+              style={{
+                borderColor: below ? 'rgba(217,45,32,.28)' : 'rgba(42,112,71,.28)',
+                background: below ? 'rgba(217,45,32,.06)' : 'rgba(42,112,71,.06)',
+              }}
+              onMouseMove={trackCardPointer}
             >
-              {canopyGap < 0 ? '−' : canopyGap > 0 ? '+' : ''}
-              {Math.abs(canopyGap).toFixed(1)}
-            </p>
-            <p className="mt-4 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-              points {below ? 'below' : 'above'} the Melbourne average
-            </p>
-            <GapBar name={suburb.name} value={suburb.canopy} metro={METRO.canopy} max={canopyMax} below={below} />
-            <p className="mt-6 text-[13px] text-[var(--ink-3)]">
-              Rank {suburb.rank} of {MEASURED_COUNT} suburbs for canopy
-            </p>
+              <p className="label">Difference in canopy</p>
+              <p
+                className="mt-4 text-[68px] font-semibold leading-none tracking-[-0.05em] tabular-nums"
+                style={{ color: below ? 'var(--heat)' : 'var(--leaf)' }}
+              >
+                {canopyGap < 0 ? '−' : canopyGap > 0 ? '+' : ''}
+                {Math.abs(canopyGap).toFixed(1)}
+              </p>
+              <p className="mt-4 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
+                points {below ? 'below' : 'above'} the Melbourne average
+              </p>
+              <GapBar name={suburb.name} value={suburb.canopy} metro={METRO.canopy} max={canopyMax} below={below} />
+              <p className="mt-6 text-[13px] text-[var(--ink-3)]">
+                Rank {suburb.rank} of {MEASURED_COUNT} suburbs for canopy
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -122,7 +124,6 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
   )
 }
 
-// Explains the suburb bar's colour. Council and city bars keep fixed colours.
 function BarLegend() {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--ink-3)]">
@@ -138,7 +139,6 @@ function BarLegend() {
   )
 }
 
-// The suburb and the city average on one track, with the gap between them shaded.
 function GapBar({ name, value, metro, max, below }: {
   name: string
   value: number

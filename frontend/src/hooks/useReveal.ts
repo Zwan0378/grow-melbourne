@@ -1,4 +1,3 @@
-// Marks a section as seen when it scrolls into view, so CSS can animate it.
 import { useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from '@/library/animation'
 
@@ -12,7 +11,8 @@ export function useReveal() {
     if (!element || reduced) return
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries[entries.length - 1]
         if (entry.isIntersecting) {
           setSeen(true)
           observer.disconnect()

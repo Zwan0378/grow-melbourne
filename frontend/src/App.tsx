@@ -1,4 +1,3 @@
-// Routes on the URL hash. Explore and Councils load only when opened.
 import { lazy, Suspense } from 'react'
 
 import { useHashRoute } from '@/hooks/useHashRoute'

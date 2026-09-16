@@ -1,5 +1,3 @@
-// Map layers for the Grey-to-Green mode: the canopy heat map image, the searched
-// address with its radius, and the mesh blocks picked from the panel.
 import type { GeoJSONSource, MapLibreMap } from 'maplibre-gl'
 import type { Feature, FeatureCollection, Polygon } from 'geojson'
 
@@ -8,18 +6,15 @@ import type { CanopyBlocks } from '@/types'
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-// Built by backend/canopy/buildCanopyHeat.py over the same bounds.
 const HEAT_IMAGE = `${import.meta.env.BASE_URL}canopy/canopyHeat.png`
 const HEAT_OPACITY = 150 / 255
 
-// Canopy percent to colour, the same ramp the image was painted with. Used for the legend.
 export const CANOPY_STOPS: [number, string][] = [
   [0, '#c8180c'],
   [15, '#e6b400'],
   [35, '#178f3f'],
 ]
 
-// Circle polygon around a point, in degrees.
 function circle(lat: number, lng: number, radiusM: number): Feature<Polygon> {
   const points = 64
   const dLat = radiusM / 111320
@@ -31,11 +26,9 @@ function circle(lat: number, lng: number, radiusM: number): Feature<Polygon> {
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }
 }
 
-// Adds every source and layer once per style load. Block data is set separately.
 export function addGreenLayers(map: MapLibreMap) {
   const [[west, south], [east, north]] = MELBOURNE_BOUNDS
   const layers = map.getStyle().layers
-  // Below the base map's buildings and roads, so they stay grey on top of the colour.
   const buildings = layers.find((layer) => layer.id === 'building')?.id
   const labels = layers.find((layer) => layer.type === 'symbol')?.id
 

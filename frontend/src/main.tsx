@@ -1,4 +1,3 @@
-// Entry point. Mounts the app and loads the global stylesheet.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 

@@ -26,21 +26,18 @@ import time
 from pathlib import Path
 
 import requests
-import shapefile  # pyshp
+import shapefile
 from pyproj import Transformer
 from shapely.geometry import shape, mapping
 from shapely.ops import transform as shapely_transform
 
-# Layer 1 is the generalised polygon layer; layer 2 is centroids only.
 ABS_MB_QUERY = "https://geo.abs.gov.au/arcgis/rest/services/ASGS2016/MB/FeatureServer/1/query"
-# lon_min, lat_min, lon_max, lat_max; the same box the frontend map is limited to.
 GREATER_MELBOURNE_BBOX = (144.15, -38.6, 145.65, -37.45)
 
-METRIC_CRS = "EPSG:7855"  # GDA2020 / MGA zone 55
-SIMPLIFY_TOLERANCE_M = 8.0  # metres; keeps the file small without visible loss
-COORD_DECIMALS = 5  # about 1 m
-PAGE_SIZE = 2000  # the server's maximum per query
-
+METRIC_CRS = "EPSG:7855"
+SIMPLIFY_TOLERANCE_M = 8.0
+COORD_DECIMALS = 5
+PAGE_SIZE = 2000
 
 def fetch_abs_mesh_blocks(bbox: tuple[float, float, float, float]) -> list[dict]:
     """Mesh blocks intersecting bbox as EPSG:4326 GeoJSON features, fetched page by page."""
@@ -49,7 +46,7 @@ def fetch_abs_mesh_blocks(bbox: tuple[float, float, float, float]) -> list[dict]
     offset = 0
     while True:
         params = {
-            "where": "STATE_CODE_2016='2'",  # 2 = Victoria
+            "where": "STATE_CODE_2016='2'",
             "geometry": f"{lon_min},{lat_min},{lon_max},{lat_max}",
             "geometryType": "esriGeometryEnvelope",
             "inSR": 4326,
@@ -75,14 +72,13 @@ def fetch_abs_mesh_blocks(bbox: tuple[float, float, float, float]) -> list[dict]
         time.sleep(0.2)
     return features
 
-
 def load_canopy_by_mb(heat_shp_dir: Path) -> dict[str, float]:
     """Mesh block code to canopy percentage, read from the shapefile's attribute table."""
     shp_files = sorted(Path(heat_shp_dir).glob("*.shp"))
     if not shp_files:
         raise SystemExit(f"No .shp file under {heat_shp_dir}. Unzip the HEATURBANHEAT2018 download there first.")
     sf = shapefile.Reader(str(shp_files[0]))
-    fields = [f[0] for f in sf.fields[1:]]  # the first entry is the deletion flag
+    fields = [f[0] for f in sf.fields[1:]]
 
     def find_field(*candidates: str) -> str:
         for candidate in candidates:
@@ -92,7 +88,7 @@ def load_canopy_by_mb(heat_shp_dir: Path) -> dict[str, float]:
         raise SystemExit(f"None of {candidates} found in {shp_files[0].name}. Its fields are: {fields}")
 
     mb_field = find_field("MB_CODE16", "MB_CODE_2016")
-    canopy_field = find_field("PerAnyTree", "PerAnyTre")  # dbf field names stop at 10 characters
+    canopy_field = find_field("PerAnyTree", "PerAnyTre")
 
     out: dict[str, float] = {}
     for record in sf.iterRecords():
@@ -103,7 +99,6 @@ def load_canopy_by_mb(heat_shp_dir: Path) -> dict[str, float]:
             out[mb] = float(canopy)
     print(f"  {len(out)} mesh blocks with a canopy figure in {shp_files[0].name}")
     return out
-
 
 def _round_geojson_coords(geometry: dict, ndigits: int) -> dict:
     def round_ring(coords):
@@ -116,7 +111,6 @@ def _round_geojson_coords(geometry: dict, ndigits: int) -> dict:
             [round_ring(ring) for ring in poly] for poly in geometry["coordinates"]
         ]
     return geometry
-
 
 def build_features(abs_features: list[dict], canopy_by_mb: dict[str, float]) -> list[dict]:
     to_metric = Transformer.from_crs("EPSG:4326", METRIC_CRS, always_xy=True)
@@ -131,7 +125,7 @@ def build_features(abs_features: list[dict], canopy_by_mb: dict[str, float]) -> 
         canopy = canopy_by_mb.get(mb)
         if canopy is None:
             dropped_no_canopy += 1
-            continue  # no measured figure: left out, not counted as 0
+            continue
 
         geom = shape(feat["geometry"])
         geom_metric = shapely_transform(to_metric.transform, geom)
@@ -158,7 +152,6 @@ def build_features(abs_features: list[dict], canopy_by_mb: dict[str, float]) -> 
         f"figure), {dropped_empty_geom} dropped (simplified to nothing)"
     )
     return out
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -211,7 +204,6 @@ def main() -> None:
 
     if size_mb > 20:
         print(f"{size_mb:.1f} MB is more than the browser should fetch; raise SIMPLIFY_TOLERANCE_M.")
-
 
 if __name__ == "__main__":
     main()

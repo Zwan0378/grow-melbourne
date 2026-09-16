@@ -1,4 +1,3 @@
-// Finds the councils behind a suburb name or postcode, and the council at a point.
 import { LOCALITY_COUNCILS } from '@/data/suburbCouncils'
 import { COUNCILS } from '@/data/councils'
 import { SUBURBS } from '@/data/suburbs'
@@ -11,7 +10,6 @@ const suburbByName = new Map(SUBURBS.map((suburb) => [suburb.name, suburb]))
 
 const population = (name: string) => suburbByName.get(name)?.population ?? -1
 
-// Most residents first, so a short query surfaces the busiest suburbs.
 const LOCALITIES: Locality[] = LOCALITY_COUNCILS.map(([name, ...ids]) => ({
   name,
   postcode: suburbByName.get(name)?.postcode ?? null,
@@ -74,7 +72,6 @@ function inPolygon(polygon: Ring[], lng: number, lat: number): boolean {
   return inRing(polygon[0], lng, lat) && !polygon.slice(1).some((hole) => inRing(hole, lng, lat))
 }
 
-// Point in council outline. The outlines load only when someone asks for their location.
 export async function councilAt(lat: number, lng: number): Promise<Council | null> {
   const { features } = (await import('@/data/councilShapes.json')).default as { features: LgaFeature[] }
   const hit = features.find(({ geometry }) =>

@@ -1,4 +1,3 @@
-// Goes back to the home page and reloads, so the intro animation plays again.
 import type { MouseEvent } from 'react'
 
 export function openHome() {

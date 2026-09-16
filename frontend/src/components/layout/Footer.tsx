@@ -1,4 +1,3 @@
-// Site footer: acknowledgement of Country, data licences, privacy summary.
 import { Logo } from '@/components/layout/Logo'
 
 const LABEL = 'text-[11.5px] font-medium uppercase tracking-[0.1em] text-[rgba(247,244,237,0.58)]'

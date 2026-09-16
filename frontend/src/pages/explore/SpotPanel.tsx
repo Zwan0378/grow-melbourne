@@ -1,4 +1,3 @@
-// Detail view for one location: its reports, its score, and where to send the petition.
 import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, Download, Heart, Info, X } from 'lucide-react'
 
@@ -30,7 +29,6 @@ interface SpotPanelProps {
   onSupport: () => void
   onUnsupport: () => void
   onDownload: () => void
-  // 'busy' while the PDF is being made, 'failed' when the last attempt did not finish.
   download: 'idle' | 'busy' | 'failed'
 }
 
@@ -60,7 +58,7 @@ export function SpotPanel({
         </button>
 
         <h1 className="mt-3 text-[19px] font-semibold leading-snug tracking-[-0.02em]">
-          {spot.street ?? `${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`}
+          {spot.street ?? `${spot.suburb} area`}
         </h1>
         <p className="mt-1 text-[13px] text-[var(--ink-3)]">
           {spot.suburb} · City of {spot.council}

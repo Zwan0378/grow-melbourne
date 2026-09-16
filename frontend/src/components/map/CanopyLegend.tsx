@@ -1,4 +1,3 @@
-// Red-to-green bar for the canopy heat map, labelled with the same stops the image uses.
 import { CANOPY_STOPS } from '@/library/map/canopyLayers'
 
 const MAX = CANOPY_STOPS[CANOPY_STOPS.length - 1][0]
