@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, CircleAlert, MapPin } from 'lucide-react'
+import { ArrowLeft, Check, CircleAlert, Eye, MapPin } from 'lucide-react'
 
 import { CanopyLegend } from '@/components/map/CanopyLegend'
 import { gradeLabel } from '@/library/map/mapSetup'
@@ -67,22 +67,36 @@ export function CanopyPanel({ state, searchKey, highlighted, onSearch, onClear, 
             </div>
             <Address>{state.address}</Address>
             <p className="label mt-6">Cover by land use nearby</p>
-            <ul className="mt-2 space-y-0.5">
-              {state.score.landUse.map((cover) => (
-                <li key={cover.cat}>
-                  <button
-                    type="button"
-                    onClick={() => onLandUse(cover)}
-                    aria-pressed={highlighted === cover.cat}
-                    className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13.5px] transition-colors hover:bg-[var(--leaf-soft)] ${
-                      highlighted === cover.cat ? 'bg-[var(--leaf-soft)]' : ''
-                    }`}
-                  >
-                    <span className="min-w-0 flex-1 truncate">{cover.cat}</span>
-                    <span className="font-tech text-[12.5px] text-[var(--ink-2)]">{cover.canopy}%</span>
-                  </button>
-                </li>
-              ))}
+            <p className="mt-1 text-[12px] text-[var(--ink-3)]">Tap a card to highlight those blocks on the map.</p>
+            <ul className="mt-3 grid grid-cols-2 gap-2">
+              {state.score.landUse.map((cover) => {
+                const on = highlighted === cover.cat
+                return (
+                  <li key={cover.cat}>
+                    <button
+                      type="button"
+                      onClick={() => onLandUse(cover)}
+                      aria-pressed={on}
+                      className={`flex h-full w-full flex-col gap-2 rounded-2xl border px-3.5 py-3 text-left shadow-[var(--shadow-card)] transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-[var(--leaf-line)] ${
+                        on ? 'border-[var(--leaf-line)] bg-[var(--leaf-soft)]' : 'border-[var(--line)] bg-[var(--card)]'
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="min-w-0 truncate text-[13.5px] font-medium text-[var(--ink)]">{cover.cat}</span>
+                        <span
+                          className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${
+                            on ? 'bg-[var(--leaf)] text-[var(--on-leaf)]' : 'bg-[var(--sunk)] text-[var(--ink-3)]'
+                          }`}
+                        >
+                          {on ? <Check size={13} strokeWidth={2.5} /> : <Eye size={13} strokeWidth={2} />}
+                        </span>
+                      </span>
+                      <span className="font-tech text-[20px] leading-none text-[var(--ink)]">{cover.canopy}%</span>
+                      <span className="text-[11.5px] text-[var(--ink-3)]">{on ? 'Shown on map' : 'Show on map'}</span>
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
             <CanopyLegend className="mt-5" />
           </>
