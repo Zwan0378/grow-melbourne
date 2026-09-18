@@ -47,7 +47,7 @@ class ReportDraft(BaseModel):
     lat: float = Field(ge=-38.6, le=-37.45)
     lng: float = Field(ge=144.15, le=145.65)
     street: str | None = Field(default=None, max_length=120)
-    reason: str = Field(min_length=1, max_length=80)
+    reason: str = Field(min_length=1, max_length=400)
     suburbKey: str = Field(min_length=1, max_length=80)
 
 def now_utc() -> datetime:

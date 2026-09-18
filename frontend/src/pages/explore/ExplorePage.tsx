@@ -1,35 +1,98 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Marker, type MapLibreMap } from 'maplibre-gl'
-import { ArrowUpRight, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
+import { ArrowUpRight, ChevronRight, ChevronUp, MapPin, TriangleAlert, X } from 'lucide-react'
 
 import { NavBar } from '@/components/layout/NavBar'
 import { MapModeToggle } from '@/components/map/MapModeToggle'
 import { MapStack } from '@/components/map/MapStack'
 import { useStackedMaps } from '@/components/map/useStackedMaps'
-import { MELBOURNE_CENTRE, TILT_PITCH, dropElement, scoreColour, scoreInk, spotElement } from '@/library/map/mapSetup'
+import {
+  MELBOURNE_CENTRE,
+  TILT_PITCH,
+  dropElement,
+  pickElement,
+  scoreColour,
+  spotElement,
+} from '@/library/map/mapSetup'
 import { prefersReducedMotion } from '@/library/animation'
 import { fetchSpots, supportSpot, unsupportSpot } from '@/library/api'
 import { highlightBlocks, setBlocks, setFocus } from '@/library/map/canopyLayers'
 import { RADIUS_M, fetchCanopyBlocks, neighbourhoodCanopy } from '@/library/map/canopyScore'
-import { geocode } from '@/library/search/addressSearch'
+import { addressAt, geocode } from '@/library/search/addressSearch'
 import { PLACE_NOTES, flyToPlace, locatePlace } from '@/library/search/placeSearch'
+import { lookupSuburb, suburbAt } from '@/library/search/suburbSearch'
 import { downloadPetition } from '@/library/petitionPdf'
 import { CanopyPanel, type CanopyState } from '@/pages/explore/CanopyPanel'
+import { PlaceSearch } from '@/pages/explore/PlaceSearch'
 import { SpotPanel } from '@/pages/explore/SpotPanel'
 import { ReportPage } from '@/pages/report/ReportPage'
-import type { CanopyBlocks, GeocodeResult, LandUseCover, Spot } from '@/types'
+import type { CanopyBlocks, GeocodeResult, LandUseCover, LatLng, Spot } from '@/types'
 
 const NAV_BOTTOM = 92
 const PANEL_EDGE = 404
 const SHEET_BAR = 68
 
-type Sort = 'score' | 'reports' | 'recent'
+type Sort = 'near' | 'score' | 'reports' | 'recent'
+
+const NEAR_M = 500
+const PICK_ZOOM = 15
+
+interface Row {
+  spot: Spot
+  away: number | null
+}
+
+function metresBetween(a: LatLng, b: LatLng) {
+  return Math.hypot((a.lng - b.lng) * 88_000, (a.lat - b.lat) * 111_000)
+}
+
+function awayLabel(metres: number) {
+  return `${Math.max(10, Math.round(metres / 10) * 10)} m away`
+}
+
+function pinFace(spot: Spot) {
+  return `${spot.reports}:${spot.score}:${spot.suburb}`
+}
+
+interface Latest {
+  green: boolean
+  query: string
+  picked: LatLng | null
+  search: (place: GeocodeResult | string) => void
+  focus: (point: LatLng) => void
+}
+
+type Focus = { lat: number; lng: number; radiusM: number } | null
+
+function clearGreen(
+  map: MapLibreMap | null,
+  address: RefObject<Marker | null>,
+  focus: RefObject<Focus>,
+) {
+  address.current?.remove()
+  address.current = null
+  focus.current = null
+  if (map?.getSource('canopy')) {
+    setFocus(map, null)
+    highlightBlocks(map, [])
+  }
+}
+
+// redraws only when the point moved, so a ring already shown keeps its animation
+function ringAt(map: MapLibreMap | null, focus: RefObject<Focus>, point: LatLng) {
+  const next = { lat: point.lat, lng: point.lng, radiusM: RADIUS_M }
+  const same = focus.current?.lat === next.lat && focus.current?.lng === next.lng
+  focus.current = next
+  if (map?.getSource('canopy') && !same) setFocus(map, next)
+}
 
 const SORTS: { id: Sort; label: string }[] = [
   { id: 'score', label: 'Priority' },
   { id: 'reports', label: 'Most reports' },
   { id: 'recent', label: 'Newest' },
 ]
+
+const NEAR_SORT: { id: Sort; label: string } = { id: 'near', label: 'Nearest' }
 
 function wide() {
   return window.matchMedia('(min-width: 1024px)').matches
@@ -66,41 +129,95 @@ function flyToSpot(map: MapLibreMap, spot: Spot) {
 
 export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen: boolean }) {
   const markersRef = useRef(new Map<string, Marker>())
+  const shownRef = useRef(new Map<string, string>())
   const spotsRef = useRef(new Map<string, Spot>())
   const addressMarkerRef = useRef<Marker | null>(null)
   const closeRef = useRef<HTMLAnchorElement>(null)
   const blocksRef = useRef<Promise<CanopyBlocks> | null>(null)
   const searchRef = useRef(0)
+  const pickRef = useRef(0)
+  const pickMarkers = useRef<Marker[]>([])
+  const focusRef = useRef<Focus>(null)
+  const [picked, setPicked] = useState<LatLng | null>(null)
+  const [selected, setSelected] = useState<Spot | null>(null)
+  const [canopyState, setCanopyState] = useState<CanopyState>({ kind: 'idle' })
+  const [highlighted, setHighlighted] = useState<string | null>(null)
   const [download, setDownload] = useState<'idle' | 'busy' | 'failed'>('idle')
-  const onGreenReady = useCallback((map: MapLibreMap) => {
-    blocksRef.current?.then((blocks) => setBlocks(map, blocks)).catch(() => {})
-  }, [])
-  const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({
-    green,
-    padding: viewPadding,
-    onGreenReady,
-  })
-
   const [spots, setSpots] = useState<Spot[]>([])
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
   const [placeNote, setPlaceNote] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
   const placeRef = useRef(0)
+  const latest = useRef<Latest>({ green, query: '', picked: null, search: () => {}, focus: () => {} })
+
+  const onGreenReady = useCallback((map: MapLibreMap) => {
+    blocksRef.current?.then((blocks) => setBlocks(map, blocks)).catch(() => {})
+    if (focusRef.current) setFocus(map, focusRef.current)
+  }, [])
+
+  const pick = useCallback(async (point: LatLng) => {
+    const id = ++pickRef.current
+    setPicked(point)
+    setSelected(null)
+    setPlaceNote(null)
+    // the ring only needs the coordinates, so draw it before the address lookup
+    if (latest.current.green) {
+      searchRef.current += 1
+      latest.current.focus(point)
+      setHighlighted(null)
+      setCanopyState({ kind: 'loading' })
+    }
+    const found = await addressAt(point).catch(() => null)
+    if (id !== pickRef.current) return
+    const label = found ?? suburbAt(point.lat, point.lng)?.name ?? ''
+    if (label) setQuery(label)
+    if (latest.current.green) {
+      latest.current.search({ lat: point.lat, lng: point.lng, displayName: label })
+    }
+  }, [])
+
+  const onMap = useCallback(
+    (map: MapLibreMap) => {
+      map.on('click', (event) => {
+        const target = event.originalEvent.target as HTMLElement | null
+        if (target?.closest('.maplibregl-marker, .maplibregl-ctrl')) return
+        const point = { lat: event.lngLat.lat, lng: event.lngLat.lng }
+        map.flyTo({
+          center: [point.lng, point.lat],
+          zoom: Math.max(map.getZoom(), PICK_ZOOM),
+          duration: duration(),
+          essential: true,
+        })
+        void pick(point)
+      })
+    },
+    [pick],
+  )
+
+  const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({
+    green,
+    padding: viewPadding,
+    onMap,
+    onGreenReady,
+  })
+
   const [sort, setSort] = useState<Sort>('score')
-  const [selected, setSelected] = useState<Spot | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
   const [supported, setSupported] = useState<Set<string>>(new Set())
   const [supportFailed, setSupportFailed] = useState(false)
-  const [canopyState, setCanopyState] = useState<CanopyState>({ kind: 'idle' })
   const [searchKey, setSearchKey] = useState(0)
-  const [highlighted, setHighlighted] = useState<string | null>(null)
   const [wasGreen, setWasGreen] = useState(green)
   if (wasGreen !== green) {
     setWasGreen(green)
     setCanopyState({ kind: 'idle' })
     setHighlighted(null)
     if (green) setSelected(null)
+  }
+  const [wasPicked, setWasPicked] = useState(picked)
+  if (wasPicked !== picked) {
+    setWasPicked(picked)
+    setSort(picked ? 'near' : 'score')
   }
 
   const loadSpots = useCallback(() => {
@@ -118,23 +235,32 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     if (reportOpen) closeRef.current?.focus()
   }, [reportOpen])
 
-  const visible = useMemo(() => {
+  const rows = useMemo<Row[]>(() => {
     const needle = query.trim().toLowerCase()
-    const matched = spots.filter((spot) => {
-      if (!needle) return true
-      return (
-        spot.suburb.toLowerCase().includes(needle) ||
-        (spot.street ?? '').toLowerCase().includes(needle) ||
-        spot.council.toLowerCase().includes(needle)
-      )
-    })
+    const matched: Row[] = picked
+      ? spots
+          .map((spot) => ({ spot, away: metresBetween(spot, picked) }))
+          .filter((row) => row.away! <= NEAR_M)
+      : spots
+          .filter((spot) => {
+            if (!needle) return true
+            return (
+              spot.suburb.toLowerCase().includes(needle) ||
+              (spot.street ?? '').toLowerCase().includes(needle) ||
+              spot.council.toLowerCase().includes(needle)
+            )
+          })
+          .map((spot) => ({ spot, away: null }))
 
-    return [...matched].sort((a, b) => {
-      if (sort === 'reports') return b.reports - a.reports
-      if (sort === 'recent') return b.lastReportedAt.localeCompare(a.lastReportedAt)
-      return b.score - a.score
+    return matched.sort((a, b) => {
+      if (sort === 'near') return (a.away ?? 0) - (b.away ?? 0)
+      if (sort === 'reports') return b.spot.reports - a.spot.reports
+      if (sort === 'recent') return b.spot.lastReportedAt.localeCompare(a.spot.lastReportedAt)
+      return b.spot.score - a.spot.score
     })
-  }, [spots, query, sort])
+  }, [spots, query, sort, picked])
+
+  const pins = useMemo(() => (picked ? spots : rows.map((row) => row.spot)), [picked, spots, rows])
 
   const select = useCallback((spot: Spot) => {
     setSelected(spot)
@@ -144,38 +270,55 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
 
   useEffect(() => {
     const map = baseMap.current!
-    const keep = new Set(visible.map((spot) => spot.id))
+    const keep = new Set(pins.map((spot) => spot.id))
     markersRef.current.forEach((marker, id) => {
       if (keep.has(id)) return
       marker.remove()
       markersRef.current.delete(id)
+      shownRef.current.delete(id)
     })
-    spotsRef.current = new Map(visible.map((spot) => [spot.id, spot]))
+    spotsRef.current = new Map(pins.map((spot) => [spot.id, spot]))
 
     let added = 0
-    visible.forEach((spot) => {
-      if (markersRef.current.has(spot.id)) return
+    pins.forEach((spot) => {
+      const drawn = markersRef.current.get(spot.id)
+      if (drawn && shownRef.current.get(spot.id) === pinFace(spot)) return
+      drawn?.remove()
+
       const element = spotElement(spot, added++)
       element.addEventListener('click', () => {
         const latest = spotsRef.current.get(spot.id)!
         select(latest)
         flyToSpot(map, latest)
       })
-      const marker = new Marker({ element, anchor: 'bottom' })
+      const marker = new Marker({ element, anchor: 'center' })
         .setLngLat([spot.lng, spot.lat])
         .addTo(map)
       markersRef.current.set(spot.id, marker)
+      shownRef.current.set(spot.id, pinFace(spot))
     })
-  }, [visible, select, baseMap])
+  }, [pins, select, baseMap])
 
   useEffect(() => {
     markersRef.current.forEach((marker, id) => {
       marker
         .getElement()
-        .querySelector('.gm-pin-body')!
+        .querySelector('.gm-pin-dot')!
         .classList.toggle('is-active', id === selected?.id)
     })
-  }, [selected])
+  }, [selected, pins])
+
+  useEffect(() => {
+    pickMarkers.current.forEach((marker) => marker.remove())
+    pickMarkers.current = []
+    if (!picked) return
+    for (const map of [baseMap.current, greenMap.current]) {
+      if (!map) continue
+      pickMarkers.current.push(
+        new Marker({ element: pickElement(), anchor: 'bottom' }).setLngLat([picked.lng, picked.lat]).addTo(map),
+      )
+    }
+  }, [picked, green, baseMap, greenMap])
 
   const loadBlocks = () => {
     if (!blocksRef.current) {
@@ -191,56 +334,63 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     return blocksRef.current
   }
 
-  const clearMarks = () => {
-    const map = greenMap.current
-    addressMarkerRef.current?.remove()
-    addressMarkerRef.current = null
-    if (map?.getSource('canopy')) {
-      setFocus(map, null)
-      highlightBlocks(map, [])
-    }
+  const clearMarks = () => clearGreen(greenMap.current, addressMarkerRef, focusRef)
+
+  const focusOn = (point: LatLng) => {
+    clearMarks()
+    ringAt(greenMap.current, focusRef, point)
   }
 
   useEffect(() => {
-    const map = greenMap.current
-    if (green || !map) return
+    if (green) return
     searchRef.current += 1
-    addressMarkerRef.current?.remove()
-    addressMarkerRef.current = null
-    if (map.getSource('canopy')) {
-      setFocus(map, null)
-      highlightBlocks(map, [])
-    }
+    clearGreen(greenMap.current, addressMarkerRef, focusRef)
   }, [green, greenMap])
 
   const onSearch = async (place: GeocodeResult | string) => {
     const search = ++searchRef.current
     const stale = () => search !== searchRef.current
     setCanopyState({ kind: 'loading' })
-    clearMarks()
     setHighlighted(null)
+    addressMarkerRef.current?.remove()
+    addressMarkerRef.current = null
+    if (greenMap.current?.getSource('canopy')) highlightBlocks(greenMap.current, [])
 
     let point: GeocodeResult | null
     if (typeof place === 'string') {
+      // a typed place could be anywhere, so whatever ring is up is already wrong
+      clearMarks()
       const text = place.trim()
       if (!text) return setCanopyState({ kind: 'idle' })
-      try {
-        point = await geocode(text)
-      } catch {
-        if (!stale()) setCanopyState({ kind: 'down' })
-        return
+      const named = lookupSuburb(text)
+      if (named.kind === 'found') {
+        const { name, postcode, lat, lng } = named.suburb
+        point = { lat, lng, displayName: `${name} ${postcode}` }
+      } else {
+        try {
+          point = await geocode(text)
+        } catch {
+          if (!stale()) setCanopyState({ kind: 'down' })
+          return
+        }
+        if (stale()) return
+        if (!point) return setCanopyState({ kind: 'noAddress', query: text })
       }
-      if (stale()) return
-      if (!point) return setCanopyState({ kind: 'noAddress', query: text })
     } else {
       point = place
     }
 
+    const from = latest.current.picked
+    const fromPick = !!from && from.lat === point.lat && from.lng === point.lng
+    if (!fromPick) setPicked(null)
+
     const map = greenMap.current!
-    addressMarkerRef.current = new Marker({ element: dropElement(), anchor: 'bottom' })
-      .setLngLat([point.lng, point.lat])
-      .addTo(map)
-    if (map.getSource('canopy')) setFocus(map, { lat: point.lat, lng: point.lng, radiusM: RADIUS_M })
+    if (!fromPick) {
+      addressMarkerRef.current = new Marker({ element: dropElement(), anchor: 'bottom' })
+        .setLngLat([point.lng, point.lat])
+        .addTo(map)
+    }
+    ringAt(map, focusRef, point)
 
     try {
       const blocks = await loadBlocks()
@@ -251,16 +401,36 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
           ? { kind: 'covered', address: point.displayName, score }
           : { kind: 'outside', address: point.displayName },
       )
-      map.flyTo({ center: [point.lng, point.lat], zoom: 15, duration: duration(), essential: true })
+      if (!fromPick) {
+        map.flyTo({
+          center: [point.lng, point.lat],
+          zoom: Math.max(map.getZoom(), PICK_ZOOM),
+          duration: duration(),
+          essential: true,
+        })
+      }
     } catch {
       if (!stale()) setCanopyState({ kind: 'down' })
     }
   }
 
+  useEffect(() => {
+    latest.current = { green, query, picked, search: onSearch, focus: focusOn }
+  })
+
+  useEffect(() => {
+    if (!green) return
+    const { picked: point, query: text, search } = latest.current
+    if (point) search({ lat: point.lat, lng: point.lng, displayName: text.trim() })
+    else if (text.trim()) search(text.trim())
+  }, [green])
+
   const onClear = () => {
     const map = greenMap.current!
     searchRef.current += 1
+    pickRef.current += 1
     clearMarks()
+    setPicked(null)
     setHighlighted(null)
     setCanopyState({ kind: 'idle' })
     setSearchKey((key) => key + 1)
@@ -274,13 +444,12 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     })
   }
 
-  const onLocate = async (event: FormEvent) => {
-    event.preventDefault()
+  const onLocate = async (text: string) => {
     const search = ++placeRef.current
     setPlaceNote(null)
     setLocating(true)
     try {
-      const result = await locatePlace(query)
+      const result = await locatePlace(text)
       if (search !== placeRef.current) return
       if (result.kind === 'found') flyToPlace(baseMap.current!, result.target, viewPadding(), duration())
       else if (result.kind === 'outside') setPlaceNote(PLACE_NOTES.outside(result.query))
@@ -294,7 +463,9 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
 
   const clearPlace = () => {
     placeRef.current += 1
+    pickRef.current += 1
     setQuery('')
+    setPicked(null)
     setPlaceNote(null)
     setLocating(false)
     baseMap.current!.flyTo({
@@ -417,7 +588,16 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
             <X size={22} strokeWidth={2.25} />
           </a>
           <div className="h-full overflow-auto">
-            <ReportPage open={reportOpen} canopy={green} spots={spots} onSubmitted={loadSpots} />
+            <ReportPage
+              open={reportOpen}
+              canopy={green}
+              query={query}
+              from={baseMap}
+              point={picked}
+              setPoint={pick}
+              spots={spots}
+              onSubmitted={loadSpots}
+            />
           </div>
         </div>
       </div>
@@ -441,7 +621,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
             {green ? 'Grey-to-Green' : selected ? selected.suburb : 'Where residents asked for trees'}
           </span>
           <span className="flex items-center gap-2 text-[12.5px] text-[var(--ink-3)]">
-            {green ? '' : selected ? `${selected.reports}` : visible.length}
+            {green ? '' : selected ? `${selected.reports}` : rows.length}
             <ChevronUp
               size={17}
               strokeWidth={2}
@@ -454,6 +634,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
           <CanopyPanel
             state={canopyState}
             searchKey={searchKey}
+            initialQuery={query}
             highlighted={highlighted}
             onSearch={onSearch}
             onClear={onClear}
@@ -477,55 +658,32 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
                 Where residents asked for trees
               </h1>
               <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--ink-3)] max-lg:mt-0">
-                Each dot groups the reports residents have sent about one location. Larger dots carry
-                more reports.
+                {picked
+                  ? `Reports within ${NEAR_M} m of the point you chose. Every other report stays on the map.`
+                  : 'Each dot groups the reports residents have sent about one location. The number is how many.'}
               </p>
 
-              <form
-                onSubmit={onLocate}
-                className="mt-4 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--field)] py-1 pl-4 pr-1.5 transition-colors focus-within:border-[var(--leaf-line)]"
-              >
-                <Search size={15} strokeWidth={1.75} className="shrink-0 text-[var(--ink-3)]" />
-                <label htmlFor="q" className="sr-only">
-                  Search a suburb, street or council
-                </label>
-                <input
-                  id="q"
+              <div className="mt-4">
+                <PlaceSearch
                   value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value)
+                  spots={spots}
+                  busy={locating}
+                  note={placeNote}
+                  onChange={(next) => {
+                    setQuery(next)
                     setPlaceNote(null)
                   }}
-                  placeholder="Suburb, street or council"
-                  autoComplete="off"
-                  className="min-w-0 flex-1 bg-transparent py-2 text-[14px] outline-none placeholder:text-[var(--ink-3)]"
+                  onSubmit={onLocate}
+                  onSpot={(spot) => {
+                    select(spot)
+                    flyToSpot(baseMap.current!, spot)
+                  }}
+                  onClear={clearPlace}
                 />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={clearPlace}
-                    aria-label="Clear search"
-                    className="grid h-7 w-7 place-items-center rounded-full text-[var(--ink-3)] hover:bg-[var(--sunk)]"
-                  >
-                    <X size={13} strokeWidth={2} />
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  disabled={locating}
-                  className="shrink-0 rounded-full bg-[var(--leaf)] px-4 py-2 text-[13.5px] font-medium text-[var(--on-leaf)] transition-transform hover:scale-[1.03] disabled:opacity-60"
-                >
-                  {locating ? 'Finding…' : 'Go'}
-                </button>
-              </form>
-              {placeNote && (
-                <p role="alert" className="mt-2 px-4 text-[12.5px] leading-relaxed text-[var(--heat)]">
-                  {placeNote}
-                </p>
-              )}
+              </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {SORTS.map((option) => (
+                {(picked ? [NEAR_SORT, ...SORTS] : SORTS).map((option) => (
                   <button
                     key={option.id}
                     type="button"
@@ -548,13 +706,52 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
                 <p className="px-2 py-8 text-center text-[13.5px] leading-relaxed text-[var(--ink-3)]">
                   The reports service is not answering. Try again shortly.
                 </p>
-              ) : visible.length === 0 ? (
-                <p className="px-2 py-8 text-center text-[13.5px] leading-relaxed text-[var(--ink-3)]">
-                  No reported locations match that search yet.
-                </p>
+              ) : rows.length === 0 ? (
+                <div className="fade-up mx-1 rounded-[20px] border border-[rgba(138,97,4,.3)] bg-[rgba(242,183,5,.12)] px-5 py-6 text-center">
+                  <span
+                    aria-hidden="true"
+                    className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[rgba(242,183,5,.25)]"
+                    style={{ color: 'var(--warn-ink)' }}
+                  >
+                    <TriangleAlert size={20} strokeWidth={2} />
+                  </span>
+                  <p
+                    className="mt-3 text-[17px] font-semibold leading-snug tracking-[-0.02em]"
+                    style={{ color: 'var(--warn-ink)' }}
+                  >
+                    {picked
+                      ? `Nothing reported within ${NEAR_M} m`
+                      : query.trim()
+                        ? `Nothing reported in ${query.split(',')[0].trim()} yet`
+                        : 'Nothing reported yet'}
+                  </p>
+                  <p className="mx-auto mt-2 max-w-[30ch] text-[13px] leading-relaxed text-[var(--ink-2)]">
+                    {picked || query.trim()
+                      ? 'No resident has reported a location here. Yours would be the first.'
+                      : 'The map fills in as residents report the places that need trees.'}
+                  </p>
+                  <div className="mt-5 flex flex-col gap-2">
+                    <a
+                      href={`${base}/report`}
+                      className="flex h-[42px] items-center justify-center gap-2 rounded-full bg-[var(--leaf)] px-5 text-[14px] font-medium text-[var(--on-leaf)] transition-transform hover:scale-[1.03]"
+                    >
+                      <MapPin size={15} strokeWidth={2} />
+                      Report a location here
+                    </a>
+                    {(picked || query.trim()) && (
+                      <button
+                        type="button"
+                        onClick={clearPlace}
+                        className="flex h-[42px] items-center justify-center rounded-full border border-[rgba(138,97,4,.3)] px-5 text-[14px] text-[var(--ink-2)] transition-colors hover:border-[var(--leaf-line)] hover:text-[var(--leaf)]"
+                      >
+                        Show all locations
+                      </button>
+                    )}
+                  </div>
+                </div>
               ) : (
                 <ul className="space-y-1.5">
-                  {visible.map((spot) => (
+                  {rows.map(({ spot, away }) => (
                     <li key={spot.id}>
                       <button
                         type="button"
@@ -567,7 +764,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
                         <span
                           aria-hidden="true"
                           className="mt-[3px] grid h-7 w-7 shrink-0 place-items-center rounded-full font-tech text-[12px]"
-                          style={{ background: scoreColour(spot.score), color: scoreInk(spot.score) }}
+                          style={{ background: scoreColour(spot.score), color: 'var(--ink)' }}
                         >
                           {spot.score}
                         </span>
@@ -576,7 +773,8 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
                             {spot.street ?? `${spot.suburb} area`}
                           </span>
                           <span className="mt-0.5 block truncate text-[12px] text-[var(--ink-3)]">
-                            {spot.suburb} · {spot.reports} reports · {spot.supports} supporting
+                            {away === null ? spot.suburb : awayLabel(away)} · {spot.reports} reports ·{' '}
+                            {spot.supports} supporting
                           </span>
                         </span>
                         <ChevronRight
@@ -592,7 +790,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
             </div>
 
             <p className="shrink-0 border-t border-[var(--line)] px-5 py-3 text-[12.5px] text-[var(--ink-3)]">
-              {`${visible.length} reported locations`}
+              {picked ? `${rows.length} within ${NEAR_M} m of your point` : `${rows.length} reported locations`}
             </p>
           </>
         )}

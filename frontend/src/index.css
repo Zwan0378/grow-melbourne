@@ -26,9 +26,16 @@
     --leaf-soft: rgb(42 112 71 / 9%);
     --leaf-line: rgb(42 112 71 / 28%);
     --on-leaf: #fffdf8;
-    --canopy: #3e9a63;
+    --score-high: #d9705c;
+    --score-mid: #dda52f;
+    --score-low: #4fb583;
     --canopy-deep: #215c3c;
 
+    /* must equal the background layer in mapStyle.json / mapStyleGrey.json */
+    --map-bg: #fefcf5;
+    --map-bg-grey: #f8f9f5;
+
+    --pick: #215c3c;
     --heat: #d92d20;
     --warn: #f2b705;
     --leaf-deep: #1f3a2a;
@@ -458,15 +465,25 @@
   }
 }
 
-@keyframes pinPulse {
-  0% {
-    transform: translate(-50%, -50%) scale(0.6);
-    opacity: 0.5;
-  }
-  70%,
-  100% {
-    transform: translate(-50%, -50%) scale(2.1);
+@keyframes pinIn {
+  from {
+    transform: scale(0.4);
     opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes faceOut {
+  from {
+    transform: translate(calc(-50% - 17px), 30px) scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
   }
 }
 
@@ -556,13 +573,10 @@
   }
 }
 
+/* shows where a tile has not drawn yet, so it must match the style background */
 .maplibregl-map {
-  background: #e9e4d6;
+  background: var(--map-bg);
   font-family: Inter, sans-serif;
-}
-
-.maplibregl-canvas {
-  filter: saturate(0.82) brightness(1.02);
 }
 
 .maplibregl-ctrl-attrib {
@@ -605,6 +619,7 @@
   color: var(--ink);
 }
 
+/* maplibre owns this element's position and transform, so style neither here */
 .gm-pin {
   display: block;
   padding: 0;
@@ -619,65 +634,32 @@
   z-index: 2;
 }
 
-.gm-pin-drop {
-  position: relative;
-  display: block;
-  width: 36px;
-  height: 46px;
-  animation: pinDrop 0.55s var(--ease-spring) both;
-}
-
-.gm-pin-pulse {
-  position: absolute;
-  left: 50%;
-  top: calc(100% - 2px);
-  width: 22px;
-  height: 10px;
-  border-radius: 9999px;
+.gm-pin-dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid rgb(255 253 248 / 95%);
+  border-radius: 50%;
   background: var(--tone);
-  animation: pinPulse 3.4s ease-out infinite;
-}
-
-.gm-pin-body {
-  position: relative;
-  display: block;
-  width: 36px;
-  height: 46px;
-  transform-origin: 50% 100%;
-  transition: transform 0.35s var(--ease-spring);
-  filter: drop-shadow(0 6px 8px rgb(38 52 40 / 35%));
-}
-
-.gm-pin-body svg {
-  display: block;
-  width: 36px;
-  height: 46px;
-  fill: var(--tone);
-  stroke: rgb(255 253 248 / 95%);
-  stroke-width: 2.5;
-}
-
-.gm-pin-count {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 9px;
-  text-align: center;
-  color: var(--tone-ink);
+  box-shadow: 0 3px 7px rgb(38 52 40 / 32%);
+  color: var(--ink);
   font-family: 'JetBrains Mono', monospace;
   font-size: 12.5px;
   font-weight: 500;
-  line-height: 17px;
+  line-height: 1;
   letter-spacing: -0.02em;
+  transition: transform 0.35s var(--ease-spring);
+  animation: pinIn 0.32s var(--ease-spring) backwards;
 }
 
-.gm-pin:hover .gm-pin-body,
-.gm-pin:focus-visible .gm-pin-body {
-  transform: scale(1.12);
+.gm-pin:hover .gm-pin-dot,
+.gm-pin:focus-visible .gm-pin-dot {
+  transform: scale(1.14);
 }
 
-.gm-pin-body.is-active {
-  transform: scale(1.22);
+.gm-pin-dot.is-active {
+  transform: scale(1.26);
 }
 
 .gm-pin-card {
@@ -706,8 +688,77 @@
   transform: translate(-50%, 0);
 }
 
-.is-moving .gm-pin-pulse {
-  animation-play-state: paused;
+.gm-pick {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 36px;
+  line-height: 0;
+}
+
+.gm-pick-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.gm-pick-glow path,
+.gm-pick-drop path {
+  transform-box: view-box;
+  transform-origin: 14px 35px;
+}
+
+.gm-pick-glow path {
+  fill: rgb(33 92 60 / 26%);
+  filter: blur(3px);
+  transform: scale(1.4);
+}
+
+.gm-pick-drop {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 5px 7px rgb(38 52 40 / 34%));
+  animation: pinDrop 0.5s var(--ease-spring) both;
+}
+
+.gm-pick-drop path {
+  fill: var(--card);
+  stroke: var(--pick);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.gm-pick-drop circle {
+  fill: var(--pick);
+}
+
+.gm-pick-face {
+  position: absolute;
+  left: calc(50% + 17px);
+  bottom: calc(100% - 4px);
+  width: 42px;
+  height: 42px;
+  animation: faceOut 0.55s var(--ease-spring) 0.24s both;
+  filter: drop-shadow(0 3px 5px rgb(38 52 40 / 28%));
+}
+
+.gm-pick-face svg {
+  display: block;
+  width: 42px;
+  height: 42px;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.gm-pick-face .halo path {
+  stroke: var(--card);
+  stroke-width: 6;
+}
+
+.gm-pick-face .ink path {
+  stroke: var(--pick);
+  stroke-width: 2.8;
 }
 
 .gm-drop {
@@ -780,16 +831,14 @@
     animation: none;
   }
 
-  .gm-pin-drop,
-  .gm-drop-body {
+  .gm-pin-dot,
+  .gm-drop-body,
+  .gm-pick-drop,
+  .gm-pick-face {
     animation: none;
   }
 
-  .gm-pin-pulse {
-    opacity: 0;
-  }
-
-  .gm-pin-body {
+  .gm-pin-dot {
     transition: none;
   }
 }

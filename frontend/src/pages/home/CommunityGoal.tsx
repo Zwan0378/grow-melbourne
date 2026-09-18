@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Check } from 'lucide-react'
@@ -15,6 +15,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 const RADIUS = 118
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+const YEARS = [1, 5, 10]
 
 interface Milestone {
   at: number
@@ -42,21 +43,23 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
   const perYear = suburb.perYear
   const todayShare = Math.min(1, suburb.canopy / suburb.goal)
 
-  const years = [1, 5, 10]
-  const steps: Milestone[] = [
-    ...years.map((year) => ({
-      at: Math.min(0.92, (perYear * year) / treesNeeded),
-      title: year === 1 ? 'One year of planting at that pace' : `${year} years of planting`,
-      label: year === 1 ? '1 year' : `${year} years`,
-      meta: `${(perYear * year).toLocaleString()} trees`,
-    })),
-    {
-      at: 1,
-      title: `${suburb.name} reaches ${suburb.goal}% in ${council.goalYear}`,
-      label: `${council.goalYear}`,
-      meta: `${treesNeeded.toLocaleString()} trees`,
-    },
-  ]
+  const steps = useMemo<Milestone[]>(
+    () => [
+      ...YEARS.map((year) => ({
+        at: Math.min(0.92, (perYear * year) / treesNeeded),
+        title: year === 1 ? 'One year of planting at that pace' : `${year} years of planting`,
+        label: year === 1 ? '1 year' : `${year} years`,
+        meta: `${(perYear * year).toLocaleString()} trees`,
+      })),
+      {
+        at: 1,
+        title: `${suburb.name} reaches ${suburb.goal}% in ${council.goalYear}`,
+        label: `${council.goalYear}`,
+        meta: `${treesNeeded.toLocaleString()} trees`,
+      },
+    ],
+    [perYear, treesNeeded, suburb.name, suburb.goal, council.goalYear],
+  )
   const marks: GrowthMark[] = steps.map(({ at, label, meta }) => ({ at, label, meta }))
 
   useLayoutEffect(() => {
@@ -134,7 +137,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
     }, ref)
 
     return () => context.revert()
-  }, [ref, suburb.canopy, suburb.goal, suburb.name, todayShare, treesNeeded])
+  }, [ref, steps, suburb.canopy, suburb.goal, suburb.name, todayShare, treesNeeded])
 
   return (
     <section data-home-section="goal" ref={ref} data-s={state} className="relative px-5 py-16 md:mt-[100px] md:px-14 md:py-20">

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import type { MapLibreMap } from 'maplibre-gl'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
 import { submitReport } from '@/library/api'
+import { REASON_SEP } from '@/data/reportReasons'
 import { streetAt } from '@/library/search/addressSearch'
 import { withinMelbourne } from '@/library/map/mapSetup'
 import { suburbAt, suburbKey } from '@/library/search/suburbSearch'
@@ -17,15 +19,19 @@ const DUPLICATE_RADIUS_M = 150
 interface ReportPageProps {
   open: boolean
   canopy: boolean
+  query: string
+  from: RefObject<MapLibreMap | null>
+  point: LatLng | null
+  setPoint: (point: LatLng) => void
   spots: Spot[]
   onSubmitted: () => void
 }
 
-export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps) {
+export function ReportPage({ open, canopy, query, from, point, setPoint, spots, onSubmitted }: ReportPageProps) {
   const [step, setStep] = useState(0)
   const [green, setGreen] = useState(canopy)
-  const [point, setPoint] = useState<LatLng | null>(null)
-  const [reason, setReason] = useState('')
+  const [jump, setJump] = useState(query)
+  const [reasons, setReasons] = useState<string[]>([])
   const [reference, setReference] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -38,10 +44,10 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
     setWasOpen(open)
     if (open) {
       setGreen(canopy)
+      setJump(query)
     } else {
       setStep(0)
-      setPoint(null)
-      setReason('')
+      setReasons([])
       setReference(null)
       setSending(false)
       setFailed(false)
@@ -60,7 +66,7 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
   }, [point, spots])
 
   const canContinue =
-    step === 0 ? !!point && !!nearest : step === 1 ? !!reason : true
+    step === 0 ? !!point && !!nearest : step === 1 ? reasons.length > 0 : true
 
   const submit = async () => {
     const send = ++sendRef.current
@@ -71,7 +77,13 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
     const street = await streetAt(at).catch(() => null)
     if (!live()) return
     try {
-      const result = await submitReport({ lat: at.lat, lng: at.lng, street, reason, suburbKey: suburbKey(nearest!.name) })
+      const result = await submitReport({
+        lat: at.lat,
+        lng: at.lng,
+        street,
+        reason: reasons.join(REASON_SEP),
+        suburbKey: suburbKey(nearest!.name),
+      })
       onSubmitted()
       if (live()) setReference(result.reference)
     } catch {
@@ -89,8 +101,7 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
         onAnother={() => {
           setReference(null)
           setStep(0)
-          setPoint(null)
-          setReason('')
+          setReasons([])
         }}
       />
     )
@@ -196,19 +207,23 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
               setPoint={setPoint}
               green={green}
               setGreen={setGreen}
+              jump={jump}
+              setJump={setJump}
+              open={open}
+              from={from}
               suburb={nearest?.name}
               duplicates={duplicates}
               actions={<div className="flex justify-center">{advance}</div>}
             />
           )}
           {step === 1 && (
-            <StepDescribe reason={reason} setReason={setReason} />
+            <StepDescribe reasons={reasons} setReasons={setReasons} />
           )}
           {step === 2 && (
             <StepReview
               suburb={nearest!.name}
               point={point!}
-              reason={reason}
+              reasons={reasons}
             />
           )}
 

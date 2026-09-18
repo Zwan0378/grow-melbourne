@@ -1,3 +1,8 @@
+export const MAX_REASONS = 4
+
+// one report stores its reasons in a single column; the API splits on this to count them
+export const REASON_SEP = ' | '
+
 export const REPORT_REASONS: readonly string[] = [
   'No shade on the footpath',
   'School or childcare walking route',

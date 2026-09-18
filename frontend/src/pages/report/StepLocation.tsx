@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent, ReactNode, RefObject } from 'react'
 import { Marker, type MapLibreMap } from 'maplibre-gl'
 import { MapPin, Search, TriangleAlert } from 'lucide-react'
 
@@ -9,7 +9,7 @@ import { MapStack } from '@/components/map/MapStack'
 import { useStackedMaps } from '@/components/map/useStackedMaps'
 import { Panel } from '@/components/ui/Panel'
 import { prefersReducedMotion } from '@/library/animation'
-import { TILT_ZOOM, dropElement } from '@/library/map/mapSetup'
+import { TILT_ZOOM, cameraOf, dropElement } from '@/library/map/mapSetup'
 import { PLACE_NOTES, flyToPlace, locatePlace } from '@/library/search/placeSearch'
 import type { LatLng, Spot } from '@/types'
 
@@ -37,14 +37,29 @@ interface StepLocationProps {
   setPoint: (point: LatLng) => void
   green: boolean
   setGreen: (green: boolean) => void
+  jump: string
+  setJump: (jump: string) => void
+  open: boolean
+  from: RefObject<MapLibreMap | null>
   suburb?: string
   duplicates: Spot[]
   actions: ReactNode
 }
 
-export function StepLocation({ point, setPoint, green, setGreen, suburb, duplicates, actions }: StepLocationProps) {
+export function StepLocation({
+  point,
+  setPoint,
+  green,
+  setGreen,
+  jump,
+  setJump,
+  open,
+  from,
+  suburb,
+  duplicates,
+  actions,
+}: StepLocationProps) {
   const pinsRef = useRef<Marker[]>([])
-  const [jump, setJump] = useState('')
   const [jumpNote, setJumpNote] = useState<string | null>(null)
   const [jumping, setJumping] = useState(false)
   const jumpRef = useRef(0)
@@ -69,6 +84,14 @@ export function StepLocation({ point, setPoint, green, setGreen, suburb, duplica
     [setPoint],
   )
   const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({ green, onMap })
+
+  useEffect(() => {
+    const source = from.current
+    if (!open || !source) return
+    const view = cameraOf(source)
+    baseMap.current?.jumpTo(view)
+    greenMap.current?.jumpTo(view)
+  }, [open, from, baseMap, greenMap])
 
   useEffect(() => {
     pinsRef.current.forEach((pin) => pin.remove())

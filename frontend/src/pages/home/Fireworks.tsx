@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { makeRandom, prefersReducedMotion, type RGB } from '@/library/animation'
+import { makeRandom, type RGB } from '@/library/animation'
 
 const COLOURS: RGB[] = [
   [62, 154, 99],
@@ -184,7 +184,6 @@ export function Fireworks({ progress, seed, className }: FireworksProps) {
     observer.observe(canvas)
 
     resize()
-    if (prefersReducedMotion()) progress.current = 1
     window.addEventListener('resize', resize)
     document.addEventListener('visibilitychange', onVisibilityChange)
     frame = requestAnimationFrame(draw)

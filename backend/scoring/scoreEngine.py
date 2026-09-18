@@ -97,7 +97,10 @@ def build_spots(reports, ctx, envp, now, ttl=60):
         ats = sorted(r["at"] for r in rs)
         reasons = {}
         for r in rs:
-            reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
+            # a report can carry several reasons, stored in one column, so count each
+            for reason in (part.strip() for part in r["reason"].split("|")):
+                if reason:
+                    reasons[reason] = reasons.get(reason, 0) + 1
         mid_lat = sum(r["lat"] for r in rs) / len(rs)
         mid_lng = sum(r["lng"] for r in rs) / len(rs)
         anchor = min(rs, key=lambda r: (r["lat"] - mid_lat) ** 2 + ((r["lng"] - mid_lng) * LNG_M / LAT_M) ** 2)

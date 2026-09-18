@@ -4,13 +4,13 @@ import type { LatLng } from '@/types'
 interface StepReviewProps {
   suburb: string
   point: LatLng
-  reason: string
+  reasons: string[]
 }
 
 export function StepReview({
   suburb,
   point,
-  reason,
+  reasons,
 }: StepReviewProps) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
@@ -22,7 +22,10 @@ export function StepReview({
               term="Location"
               value={`${suburb} · ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`}
             />
-            <ReviewRow term="Problem" value={reason} />
+            <ReviewRow
+              term={reasons.length > 1 ? 'Problems' : 'Problem'}
+              value={reasons.join(', ')}
+            />
           </dl>
         </div>
       </Panel>
@@ -51,7 +54,7 @@ function ReviewRow({ term, value }: { term: string; value: string }) {
   return (
     <div className="grid grid-cols-[120px_1fr] gap-4 py-4">
       <dt className="text-[13px] text-[var(--ink-3)]">{term}</dt>
-      <dd className="truncate text-[14px] leading-relaxed text-[var(--ink)]">
+      <dd className="text-[14px] leading-relaxed text-[var(--ink)]">
         {value}
       </dd>
     </div>
