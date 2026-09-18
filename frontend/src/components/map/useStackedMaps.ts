@@ -33,9 +33,6 @@ function createMap(container: HTMLElement, style: string, padding?: PaddingOptio
     maxBounds: MELBOURNE_BOUNDS,
     renderWorldCopies: false,
     attributionControl: false,
-    // the map stops drawing once it settles; without this the browser may discard
-    // the buffer and composite a blank canvas until something forces a redraw
-    canvasContextAttributes: { preserveDrawingBuffer: true },
   })
 
   if (padding) map.setPadding(padding)
@@ -80,47 +77,47 @@ export function useStackedMaps({ green, padding, onMap, onGreenReady }: StackedM
   useEffect(() => {
     const map = createMap(baseContainer.current!, MAP_STYLE, padding?.())
     map.on('moveend', () => {
-      if (!active.current && greenMap.current) follow(map, greenMap.current)
+      if (!active.current) follow(map, greenMap.current!)
     })
     onMap?.(map)
     baseMap.current = map
 
+    // built alongside the base map rather than on first use, so switching is instant
+    const grey = createMap(greenContainer.current!, GREY_MAP_STYLE, padding?.())
+    grey.on('moveend', () => {
+      if (active.current) follow(grey, map)
+    })
+    grey.once('style.load', () => {
+      addGreenLayers(grey)
+      onGreenReady?.(grey)
+    })
+    onMap?.(grey)
+    greenMap.current = grey
+    follow(map, grey)
+
     const onResize = () => {
       if (!padding) return
       map.setPadding(padding())
-      greenMap.current?.setPadding(padding())
+      grey.setPadding(padding())
     }
     window.addEventListener('resize', onResize)
 
     return () => {
       window.removeEventListener('resize', onResize)
       map.remove()
-      greenMap.current?.remove()
+      grey.remove()
       baseMap.current = null
       greenMap.current = null
     }
-  }, [padding, onMap])
+  }, [padding, onMap, onGreenReady])
 
   useEffect(() => {
     active.current = green
-    if (!green) {
-      if (greenMap.current) follow(greenMap.current, baseMap.current!)
-      return
-    }
-    if (!greenMap.current) {
-      const map = createMap(greenContainer.current!, GREY_MAP_STYLE, padding?.())
-      map.on('moveend', () => {
-        if (active.current) follow(map, baseMap.current!)
-      })
-      map.once('style.load', () => {
-        addGreenLayers(map)
-        onGreenReady?.(map)
-      })
-      onMap?.(map)
-      greenMap.current = map
-    }
-    follow(baseMap.current!, greenMap.current)
-  }, [green, padding, onMap, onGreenReady])
+    const base = baseMap.current!
+    const grey = greenMap.current!
+    if (green) follow(base, grey)
+    else follow(grey, base)
+  }, [green])
 
   return { baseContainer, greenContainer, baseMap, greenMap }
 }
