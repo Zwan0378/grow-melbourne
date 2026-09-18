@@ -579,6 +579,12 @@
   font-family: Inter, sans-serif;
 }
 
+/* keeps the canvas on its own compositing layer; without it, markers and panels
+   painting over the map leave stale rectangles on some GPUs */
+.maplibregl-canvas {
+  will-change: transform;
+}
+
 .maplibregl-ctrl-attrib {
   background: rgb(255 253 248 / 88%) !important;
   color: var(--ink-3) !important;
