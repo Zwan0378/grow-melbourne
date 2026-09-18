@@ -33,6 +33,9 @@ function createMap(container: HTMLElement, style: string, padding?: PaddingOptio
     maxBounds: MELBOURNE_BOUNDS,
     renderWorldCopies: false,
     attributionControl: false,
+    // the map stops drawing once it settles; without this the browser may discard
+    // the buffer and composite a blank canvas until something forces a redraw
+    canvasContextAttributes: { preserveDrawingBuffer: true },
   })
 
   if (padding) map.setPadding(padding)
