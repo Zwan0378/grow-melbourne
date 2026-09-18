@@ -21,16 +21,14 @@ interface NavBarProps {
 
 export function NavBar({ active = 'Home', collapsible = false }: NavBarProps) {
   const [open, setOpen] = useState(false)
-  const [compact, setCompact] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const [pointerNear, setPointerNear] = useState(false)
+  const compact = collapsible && scrolled
 
   useEffect(() => {
-    if (!collapsible) {
-      setCompact(false)
-      return
-    }
+    if (!collapsible) return
 
-    const onScroll = () => setCompact(window.scrollY > COMPACT_AFTER)
+    const onScroll = () => setScrolled(window.scrollY > COMPACT_AFTER)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)

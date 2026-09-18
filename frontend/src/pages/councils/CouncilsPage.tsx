@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CircleAlert, Crosshair, Loader2 } from 'lucide-react'
 
 import { Footer } from '@/components/layout/Footer'
@@ -26,6 +26,12 @@ function initial(councilId: string | null): Picked | null {
   return council ? { council, via: 'From the Explore map' } : null
 }
 
+function scrollToResult(node: HTMLDivElement) {
+  return requestAnimationFrame(() =>
+    node.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }),
+  )
+}
+
 export function CouncilsPage({ councilId }: { councilId: string | null }) {
   const [picked, setPicked] = useState(() => initial(councilId))
   const [choice, setChoice] = useState<Choice | null>(null)
@@ -41,13 +47,15 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
   }
 
   const reveal = () => {
-    requestAnimationFrame(() =>
-      resultRef.current!.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        block: 'start',
-      }),
-    )
+    scrollToResult(resultRef.current!)
   }
+
+  // a council picked on the Explore map arrives in the url, so bring it into view too
+  useEffect(() => {
+    if (!councilId) return
+    const frame = scrollToResult(resultRef.current!)
+    return () => cancelAnimationFrame(frame)
+  }, [councilId])
 
   const pick = (council: Council, via: string | null) => {
     setPicked({ council, via })
