@@ -6,14 +6,15 @@ import type { GeocodeResult } from '@/types'
 
 interface AddressSearchProps {
   busy: boolean
+  initial: string
   onSearch: (place: GeocodeResult | string) => void
 }
 
 const MIN_CHARS = 3
 const DEBOUNCE_MS = 350
 
-export function AddressSearch({ busy, onSearch }: AddressSearchProps) {
-  const [query, setQuery] = useState('')
+export function AddressSearch({ busy, initial, onSearch }: AddressSearchProps) {
+  const [query, setQuery] = useState(initial)
   const [open, setOpen] = useState(false)
   const [found, setFound] = useState<{ text: string; places: GeocodeResult[] | null }>({ text: '', places: [] })
   const [cursor, setCursor] = useState(-1)

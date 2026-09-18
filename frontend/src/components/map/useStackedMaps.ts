@@ -22,9 +22,7 @@ interface StackedMapsOptions {
   onGreenReady?: (map: MapLibreMap) => void
 }
 
-const FLAT = new WeakSet<MapLibreMap>()
-
-function createMap(container: HTMLElement, style: string, flat: boolean, padding?: PaddingOptions): MapLibreMap {
+function createMap(container: HTMLElement, style: string, padding?: PaddingOptions): MapLibreMap {
   const map = new MapLibreMap({
     container,
     style,
@@ -35,24 +33,11 @@ function createMap(container: HTMLElement, style: string, flat: boolean, padding
     maxBounds: MELBOURNE_BOUNDS,
     renderWorldCopies: false,
     attributionControl: false,
-    dragRotate: !flat,
-    pitchWithRotate: !flat,
-    ...(flat && { maxPitch: 0 }),
   })
 
   if (padding) map.setPadding(padding)
   map.addControl(new AttributionControl({ customAttribution: MAP_ATTRIBUTION, compact: true }))
-  map.addControl(new NavigationControl({ showCompass: !flat, visualizePitch: true }), 'bottom-right')
-  map.on('movestart', () => container.classList.add('is-moving'))
-  map.on('moveend', () => container.classList.remove('is-moving'))
-
-  if (flat) {
-    FLAT.add(map)
-    map.touchZoomRotate.disableRotation()
-    map.keyboard.disableRotation()
-    return map
-  }
-
+  map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right')
   map.addControl(new PitchControl(), 'bottom-right')
 
   let close = map.getZoom() >= TILT_ZOOM
@@ -74,11 +59,11 @@ function createMap(container: HTMLElement, style: string, flat: boolean, padding
 }
 
 function follow(leader: MapLibreMap, follower: MapLibreMap) {
-  const tilting = !FLAT.has(leader) && !FLAT.has(follower)
   follower.jumpTo({
     center: leader.getCenter(),
     zoom: leader.getZoom(),
-    ...(tilting && { bearing: leader.getBearing(), pitch: leader.getPitch() }),
+    bearing: leader.getBearing(),
+    pitch: leader.getPitch(),
   })
 }
 
@@ -90,7 +75,7 @@ export function useStackedMaps({ green, padding, onMap, onGreenReady }: StackedM
   const active = useRef(green)
 
   useEffect(() => {
-    const map = createMap(baseContainer.current!, MAP_STYLE, false, padding?.())
+    const map = createMap(baseContainer.current!, MAP_STYLE, padding?.())
     map.on('moveend', () => {
       if (!active.current && greenMap.current) follow(map, greenMap.current)
     })
@@ -120,7 +105,7 @@ export function useStackedMaps({ green, padding, onMap, onGreenReady }: StackedM
       return
     }
     if (!greenMap.current) {
-      const map = createMap(greenContainer.current!, GREY_MAP_STYLE, true, padding?.())
+      const map = createMap(greenContainer.current!, GREY_MAP_STYLE, padding?.())
       map.on('moveend', () => {
         if (active.current) follow(map, baseMap.current!)
       })

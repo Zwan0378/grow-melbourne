@@ -18,13 +18,24 @@ export type CanopyState =
 interface CanopyPanelProps {
   state: CanopyState
   searchKey: number
+  initialQuery: string
   highlighted: string | null
   onSearch: (place: GeocodeResult | string) => void
   onClear: () => void
   onLandUse: (cover: LandUseCover) => void
 }
 
-export function CanopyPanel({ state, searchKey, highlighted, onSearch, onClear, onLandUse }: CanopyPanelProps) {
+export function CanopyPanel({
+  state,
+  searchKey,
+  initialQuery,
+  highlighted,
+  onSearch,
+  onClear,
+  onLandUse,
+}: CanopyPanelProps) {
+  const active = state.kind === 'covered' ? state.score.landUse.find((cover) => cover.cat === highlighted) : undefined
+
   return (
     <>
       <div className="shrink-0 border-b border-[var(--line)] px-5 pb-4 pt-5 max-lg:pt-0">
@@ -33,7 +44,12 @@ export function CanopyPanel({ state, searchKey, highlighted, onSearch, onClear, 
           How much tree cover is around you?
         </h1>
         <div className="mt-4">
-          <AddressSearch key={searchKey} busy={state.kind === 'loading'} onSearch={onSearch} />
+          <AddressSearch
+            key={searchKey}
+            busy={state.kind === 'loading'}
+            initial={initialQuery}
+            onSearch={onSearch}
+          />
         </div>
 
         {state.kind !== 'idle' && state.kind !== 'loading' && (
@@ -66,9 +82,9 @@ export function CanopyPanel({ state, searchKey, highlighted, onSearch, onClear, 
               </p>
             </div>
             <Address>{state.address}</Address>
-            <p className="label mt-6">Cover by land use nearby</p>
+            <p className="label mt-5">Cover by land use nearby</p>
             <p className="mt-1 text-[12px] text-[var(--ink-3)]">Tap a card to highlight those blocks on the map.</p>
-            <ul className="mt-3 grid grid-cols-2 gap-2">
+            <ul className="mt-2.5 grid grid-cols-2 gap-1.5">
               {state.score.landUse.map((cover) => {
                 const on = highlighted === cover.cat
                 return (
@@ -77,28 +93,34 @@ export function CanopyPanel({ state, searchKey, highlighted, onSearch, onClear, 
                       type="button"
                       onClick={() => onLandUse(cover)}
                       aria-pressed={on}
-                      className={`flex h-full w-full flex-col gap-2 rounded-2xl border px-3.5 py-3 text-left shadow-[var(--shadow-card)] transition-[transform,border-color,background-color] hover:-translate-y-0.5 hover:border-[var(--leaf-line)] ${
-                        on ? 'border-[var(--leaf-line)] bg-[var(--leaf-soft)]' : 'border-[var(--line)] bg-[var(--card)]'
+                      title={on ? 'Shown on map' : 'Show on map'}
+                      className={`flex h-full w-full items-center gap-2 rounded-xl border px-2.5 py-2 text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--leaf-line)] hover:shadow-[var(--shadow-pop)] active:translate-y-0 active:shadow-[var(--shadow-card)] ${
+                        on
+                          ? 'border-[var(--leaf-line)] bg-[var(--leaf-soft)]'
+                          : 'border-[var(--line)] bg-[var(--card)]'
                       }`}
                     >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-[13.5px] font-medium text-[var(--ink)]">{cover.cat}</span>
-                        <span
-                          className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${
-                            on ? 'bg-[var(--leaf)] text-[var(--on-leaf)]' : 'bg-[var(--sunk)] text-[var(--ink-3)]'
-                          }`}
-                        >
-                          {on ? <Check size={13} strokeWidth={2.5} /> : <Eye size={13} strokeWidth={2} />}
-                        </span>
+                      <span
+                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${
+                          on ? 'bg-[var(--leaf)] text-[var(--on-leaf)]' : 'bg-[var(--sunk)] text-[var(--ink-3)]'
+                        }`}
+                      >
+                        {on ? <Check size={11} strokeWidth={2.5} /> : <Eye size={11} strokeWidth={2} />}
                       </span>
-                      <span className="font-tech text-[20px] leading-none text-[var(--ink)]">{cover.canopy}%</span>
-                      <span className="text-[11.5px] text-[var(--ink-3)]">{on ? 'Shown on map' : 'Show on map'}</span>
+                      <span className="min-w-0 flex-1 truncate text-[12.5px] text-[var(--ink-2)]">{cover.cat}</span>
+                      <span className="shrink-0 font-tech text-[13.5px] leading-none text-[var(--ink)]">
+                        {cover.canopy}%
+                      </span>
                     </button>
                   </li>
                 )
               })}
             </ul>
-            <CanopyLegend className="mt-5" />
+            <CanopyLegend
+              className="mt-5"
+              area={state.score.canopy}
+              use={active && { name: active.cat, value: active.canopy }}
+            />
           </>
         ) : state.kind === 'outside' ? (
           <>

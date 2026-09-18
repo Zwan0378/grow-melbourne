@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import type { MapLibreMap } from 'maplibre-gl'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 
 import { submitReport } from '@/library/api'
@@ -17,14 +18,18 @@ const DUPLICATE_RADIUS_M = 150
 interface ReportPageProps {
   open: boolean
   canopy: boolean
+  query: string
+  from: RefObject<MapLibreMap | null>
+  point: LatLng | null
+  setPoint: (point: LatLng) => void
   spots: Spot[]
   onSubmitted: () => void
 }
 
-export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps) {
+export function ReportPage({ open, canopy, query, from, point, setPoint, spots, onSubmitted }: ReportPageProps) {
   const [step, setStep] = useState(0)
   const [green, setGreen] = useState(canopy)
-  const [point, setPoint] = useState<LatLng | null>(null)
+  const [jump, setJump] = useState(query)
   const [reason, setReason] = useState('')
   const [reference, setReference] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
@@ -38,9 +43,9 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
     setWasOpen(open)
     if (open) {
       setGreen(canopy)
+      setJump(query)
     } else {
       setStep(0)
-      setPoint(null)
       setReason('')
       setReference(null)
       setSending(false)
@@ -89,7 +94,6 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
         onAnother={() => {
           setReference(null)
           setStep(0)
-          setPoint(null)
           setReason('')
         }}
       />
@@ -196,6 +200,10 @@ export function ReportPage({ open, canopy, spots, onSubmitted }: ReportPageProps
               setPoint={setPoint}
               green={green}
               setGreen={setGreen}
+              jump={jump}
+              setJump={setJump}
+              open={open}
+              from={from}
               suburb={nearest?.name}
               duplicates={duplicates}
               actions={<div className="flex justify-center">{advance}</div>}

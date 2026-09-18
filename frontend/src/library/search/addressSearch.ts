@@ -44,13 +44,22 @@ export async function geocode(query: string): Promise<GeocodeResult | null> {
   return (await suggestAddresses(query))[0] ?? null
 }
 
-export async function streetAt({ lat, lng }: LatLng): Promise<string | null> {
+async function reverse({ lat, lng }: LatLng): Promise<PhotonFeature['properties'] | null> {
   const params = new URLSearchParams({ lat: String(lat), lon: String(lng), lang: 'en' })
   const response = await fetch(`${PHOTON_REVERSE}?${params}`)
   if (!response.ok) throw new Error(`Photon returned ${response.status}`)
   const { features }: { features: PhotonFeature[] } = await response.json()
-  const nearest = features[0]?.properties
+  return features[0]?.properties ?? null
+}
+
+export async function streetAt(point: LatLng): Promise<string | null> {
+  const nearest = await reverse(point)
   if (!nearest) return null
   return nearest.street ?? (nearest.osm_key === 'highway' ? nearest.name : null) ?? null
+}
+
+export async function addressAt(point: LatLng): Promise<string | null> {
+  const nearest = await reverse(point)
+  return nearest ? addressLine(nearest) || null : null
 }
 

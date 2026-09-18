@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, Download, Heart, Info, X } from 'lucide-react'
 
 import { COUNCILS } from '@/data/councils'
-import { scoreColour, scoreInk } from '@/library/map/mapSetup'
+import { scoreColour } from '@/library/map/mapSetup'
 import type { Spot } from '@/types'
 
 const PART_LABELS: Record<string, string> = {
@@ -67,7 +67,7 @@ export function SpotPanel({
         <div className="mt-4 flex items-center gap-3">
           <span
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full font-tech text-[15px]"
-            style={{ background: scoreColour(spot.score), color: scoreInk(spot.score) }}
+            style={{ background: scoreColour(spot.score), color: 'var(--ink)' }}
           >
             {spot.score}
           </span>
