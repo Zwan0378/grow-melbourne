@@ -33,6 +33,9 @@ function createMap(container: HTMLElement, style: string, padding?: PaddingOptio
     maxBounds: MELBOURNE_BOUNDS,
     renderWorldCopies: false,
     attributionControl: false,
+    // right-drag turns at a fixed gentle rate, wherever the cursor is
+    aroundCenter: false,
+    rotateSpeed: 0.3,
   })
 
   if (padding) map.setPadding(padding)

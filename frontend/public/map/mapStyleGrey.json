@@ -282,10 +282,127 @@
       "source": "overture",
       "source-layer": "building",
       "minzoom": 12,
+      "maxzoom": 14,
       "paint": {
         "fill-antialias": true,
         "fill-color": "#efefe9",
         "fill-outline-color": "#e0e0de"
+      },
+      "filter": [
+        "!=",
+        [
+          "get",
+          "is_underground"
+        ],
+        true
+      ]
+    },
+    {
+      "id": "building-3d",
+      "type": "fill-extrusion",
+      "source": "overture",
+      "source-layer": "building",
+      "minzoom": 14,
+      "paint": {
+        "fill-extrusion-base": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0,
+          15,
+          [
+            "case",
+            [
+              "has",
+              "min_height"
+            ],
+            [
+              "get",
+              "min_height"
+            ],
+            0
+          ]
+        ],
+        "fill-extrusion-color": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "case",
+            [
+              "has",
+              "height"
+            ],
+            [
+              "get",
+              "height"
+            ],
+            [
+              "has",
+              "num_floors"
+            ],
+            [
+              "*",
+              [
+                "get",
+                "num_floors"
+              ],
+              3.5
+            ],
+            4
+          ],
+          0,
+          "#efefe9",
+          15,
+          "#e3e3dd",
+          50,
+          "#cdcdc7",
+          150,
+          "#a5a59f"
+        ],
+        "fill-extrusion-height": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0,
+          15,
+          [
+            "case",
+            [
+              "has",
+              "height"
+            ],
+            [
+              "get",
+              "height"
+            ],
+            [
+              "has",
+              "num_floors"
+            ],
+            [
+              "*",
+              [
+                "get",
+                "num_floors"
+              ],
+              3.5
+            ],
+            4
+          ]
+        ],
+        "fill-extrusion-opacity": 0.9
       },
       "filter": [
         "!=",
