@@ -1,5 +1,5 @@
 import { COUNCILS } from '@/data/councils'
-import { SUBURBS } from '@/data/suburbs'
+import { UNIQUE_SUBURBS } from '@/data/suburbs'
 import { suggestAddresses } from '@/library/search/addressSearch'
 import type { Spot } from '@/types'
 
@@ -15,10 +15,6 @@ const SPOT_LIMIT = 3
 const SUBURB_LIMIT = 4
 const COUNCIL_LIMIT = 2
 const ADDRESS_LIMIT = 3
-
-const UNIQUE_SUBURBS = SUBURBS.filter((s, index) => SUBURBS.findIndex((o) => o.name === s.name) === index).sort(
-  (a, b) => (b.population ?? -1) - (a.population ?? -1),
-)
 
 function reportsIn(spots: Spot[], match: (spot: Spot) => boolean): string {
   const count = spots.filter(match).length

@@ -1,13 +1,9 @@
 import { COUNCILS } from '@/data/councils'
-import { MELBOURNE_POSTCODE_RANGES, SUBURBS } from '@/data/suburbs'
+import { MELBOURNE_POSTCODE_RANGES, SUBURBS, UNIQUE_SUBURBS } from '@/data/suburbs'
 import type { Suburb, SuburbLookup, SuburbSuggestion } from '@/types'
 
 const NEAREST_LIMIT_KM = 6
 const SUGGESTION_LIMIT = 6
-
-const UNIQUE_SUBURBS = SUBURBS.filter((s, index) => SUBURBS.findIndex((o) => o.name === s.name) === index).sort(
-  (a, b) => (b.population ?? -1) - (a.population ?? -1),
-)
 
 function isMelbournePostcode(value: string): boolean {
   const code = Number(value)

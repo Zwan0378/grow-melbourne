@@ -467,4 +467,8 @@ export const SUBURBS: Suburb[] = PARSED.map((base) => {
   }
 })
 
-export const SUBURB_NAME_COUNT = new Set(SUBURBS.map((s) => s.name)).size
+export const UNIQUE_SUBURBS = SUBURBS.filter((s, index) => SUBURBS.findIndex((o) => o.name === s.name) === index).sort(
+  (a, b) => (b.population ?? -1) - (a.population ?? -1),
+)
+
+export const SUBURB_NAME_COUNT = UNIQUE_SUBURBS.length

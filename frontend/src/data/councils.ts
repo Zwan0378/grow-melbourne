@@ -36,10 +36,6 @@ const COUNCIL_ROWS: ReadonlyArray<
   ['Wyndham', 'Western', 2.6, -0.4, 0.2, 14.0, 2040, 'region', 'Living Melbourne 2019, Table 2, p.52', 523956, 37424],
 ]
 
-const FORMER_NAMES: Record<string, string> = {
-  'Merri-bek': 'Moreland',
-}
-
 export const METRO = { canopy: 16.4, tall: 4.5 } as const
 
 export const HEAT_BANDS: ReadonlyArray<{ band: HeatBand; min: number }> = [
@@ -72,7 +68,6 @@ export const COUNCILS: Council[] = RANKED.map(
   ([name, region, canopy, heat, tall, goal, goalYear, goalBasis, goalSource, trees, perYear]) => ({
     id: name.toLowerCase().replace(/[^a-z]+/g, '-'),
     name,
-    formerName: FORMER_NAMES[name],
     region,
     canopy,
     heat,

@@ -40,7 +40,7 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
   const slotRef = useRef<HTMLDivElement>(null)
   const swapRef = useRef<HTMLButtonElement>(null)
   const [restHeight, setRestHeight] = useState<number>()
-  const [pin, setPin] = useState<{ top: number; right: number; height: number; from: number } | null>(null)
+  const [pin, setPin] = useState<{ top: number; right: number; height: number } | null>(null)
 
   useEffect(() => {
     const slot = slotRef.current!
@@ -56,7 +56,6 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
         top: nav.top,
         height: nav.height,
         right: document.documentElement.getBoundingClientRect().right - slot.getBoundingClientRect().right,
-        from: 0,
       }
     }
 
@@ -77,8 +76,8 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
   const control = editing ? (
     <div
       ref={editRef}
-      className={pin ? 'pin-in swap-pinned fixed z-[900] w-[min(440px,calc(100vw-32px))]' : ''}
-      style={pin ? ({ top: pin.top, right: pin.right, '--pin-from': `${pin.from}px` } as StyleWithVars) : undefined}
+      className={pin ? 'swap-pinned fixed z-[900] w-[min(440px,calc(100vw-32px))]' : ''}
+      style={pin ? { top: pin.top, right: pin.right } : undefined}
     >
       <SearchBox
         placeholder="Another suburb or postcode"
@@ -106,13 +105,9 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
       type="button"
       onClick={() => setEditing(true)}
       className={`flex items-center gap-2 rounded-full bg-[var(--leaf)] px-5 py-2.5 text-[14px] font-semibold text-[var(--on-leaf)] transition-[height,box-shadow,background-color,opacity,transform] duration-300 hover:bg-[var(--leaf-bright)] ${
-        pin ? 'pin-in swap-pinned fixed z-[900] shadow-[var(--shadow-card)]' : ''
+        pin ? 'swap-pinned fixed z-[900] shadow-[var(--shadow-card)]' : ''
       }`}
-      style={
-        (pin
-          ? { top: pin.top, right: pin.right, height: pin.height, '--pin-from': `${pin.from}px` }
-          : { height: restHeight }) as StyleWithVars
-      }
+      style={pin ? { top: pin.top, right: pin.right, height: pin.height } : { height: restHeight }}
     >
       <Search size={14} strokeWidth={1.75} />
       Change Suburb

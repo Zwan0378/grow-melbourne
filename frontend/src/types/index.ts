@@ -14,7 +14,6 @@ export interface LatLng {
 export interface Council {
   id: string
   name: string
-  formerName?: string
   region: string
   canopy: number
   heat: number
