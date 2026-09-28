@@ -3887,7 +3887,7 @@
       "source": "overture",
       "source-layer": "building",
       "minzoom": 13,
-      "maxzoom": 14,
+      "maxzoom": 15,
       "paint": {
         "fill-color": "#eae2d3",
         "fill-outline-color": [
@@ -3902,6 +3902,19 @@
           "rgba(209, 206, 201, 0.32)",
           14,
           "#d1cec9"
+        ],
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          1,
+          15,
+          0
         ]
       },
       "filter": [

@@ -10,6 +10,7 @@ import {
   MELBOURNE_CENTRE,
   TILT_PITCH,
   dropElement,
+  flyTo,
   pickElement,
   scoreColour,
   spotElement,
@@ -117,7 +118,7 @@ function switchMode(green: boolean) {
 }
 
 function flyToSpot(map: MapLibreMap, spot: Spot) {
-  map.flyTo({
+  flyTo(map, {
     center: [spot.lng, spot.lat],
     zoom: Math.max(map.getZoom(), 16),
     pitch: TILT_PITCH,
@@ -183,7 +184,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
         const target = event.originalEvent.target as HTMLElement | null
         if (target?.closest('.maplibregl-marker, .maplibregl-ctrl')) return
         const point = { lat: event.lngLat.lat, lng: event.lngLat.lng }
-        map.flyTo({
+        flyTo(map, {
           center: [point.lng, point.lat],
           zoom: Math.max(map.getZoom(), PICK_ZOOM),
           duration: duration(),
@@ -402,7 +403,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
           : { kind: 'outside', address: point.displayName },
       )
       if (!fromPick) {
-        map.flyTo({
+        flyTo(map, {
           center: [point.lng, point.lat],
           zoom: Math.max(map.getZoom(), PICK_ZOOM),
           duration: duration(),

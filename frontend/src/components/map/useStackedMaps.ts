@@ -13,6 +13,7 @@ import {
   MIN_ZOOM,
   TILT_PITCH,
   TILT_ZOOM,
+  prepareBuildings,
 } from '@/library/map/mapSetup'
 
 interface StackedMapsOptions {
@@ -42,6 +43,7 @@ function createMap(container: HTMLElement, style: string, padding?: PaddingOptio
   map.addControl(new AttributionControl({ customAttribution: MAP_ATTRIBUTION, compact: true }))
   map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right')
   map.addControl(new PitchControl(), 'bottom-right')
+  prepareBuildings(map)
 
   let close = map.getZoom() >= TILT_ZOOM
   let manual = false

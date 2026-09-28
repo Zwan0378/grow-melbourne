@@ -1,7 +1,7 @@
 import type { MapLibreMap, PaddingOptions } from 'maplibre-gl'
 
 import { COUNCILS } from '@/data/councils'
-import { MELBOURNE_CENTRE, withinMelbourne } from '@/library/map/mapSetup'
+import { MELBOURNE_CENTRE, fitBounds, flyTo, withinMelbourne } from '@/library/map/mapSetup'
 import { addressLine, photon } from '@/library/search/addressSearch'
 import { lookupSuburb } from '@/library/search/suburbSearch'
 
@@ -29,10 +29,10 @@ interface LgaFeature {
 
 export function flyToPlace(map: MapLibreMap, target: PlaceTarget, padding: PaddingOptions | number, duration: number) {
   if (target.kind === 'area') {
-    map.fitBounds(target.bounds, { padding, pitch: 0, maxZoom: 15, duration, essential: true })
+    fitBounds(map, target.bounds, { padding, pitch: 0, maxZoom: 15, duration, essential: true })
     return
   }
-  map.flyTo({ center: [target.lng, target.lat], zoom: target.zoom, padding, duration, essential: true })
+  flyTo(map, { center: [target.lng, target.lat], zoom: target.zoom, padding, duration, essential: true })
 }
 
 export const PLACE_NOTES = {
