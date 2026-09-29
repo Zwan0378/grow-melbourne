@@ -226,10 +226,6 @@ export function spotElement(spot: Spot, index: number): HTMLElement {
   return wrap
 }
 
-const FACE_PATHS = '<path d="M11 12.4v.6"/><path d="M19 12.4v.6"/><path d="M10.2 18a5.8 5.8 0 0 0 9.6 0"/>'
-
-const FACE_SVG = `<svg viewBox="0 0 30 30" aria-hidden="true"><g class="halo">${FACE_PATHS}</g><g class="ink">${FACE_PATHS}</g></svg>`
-
 const PICK_PATH = 'M14 35C14 35 2 21.5 2 13.2A12 12 0 0 1 26 13.2C26 21.5 14 35 14 35Z'
 
 function pickSvg(name: string, inner = ''): string {
@@ -241,8 +237,7 @@ export function pickElement(): HTMLElement {
   wrap.className = 'gm-pick'
   wrap.innerHTML = `
         ${pickSvg('gm-pick-glow')}
-        ${pickSvg('gm-pick-drop', '<circle cx="14" cy="13" r="4.6"/>')}
-        <span class="gm-pick-face">${FACE_SVG}</span>`
+        ${pickSvg('gm-pick-drop', '<circle cx="14" cy="13" r="4.6"/>')}`
   return wrap
 }
 

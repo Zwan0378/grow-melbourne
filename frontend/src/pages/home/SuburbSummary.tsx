@@ -103,7 +103,10 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
     <button
       ref={swapRef}
       type="button"
-      onClick={() => setEditing(true)}
+      onClick={() => {
+        setError(null)
+        setEditing(true)
+      }}
       className={`flex items-center gap-2 rounded-full bg-[var(--leaf)] px-5 py-2.5 text-[14px] font-semibold text-[var(--on-leaf)] transition-[height,box-shadow,background-color,opacity,transform] duration-300 hover:bg-[var(--leaf-bright)] ${
         pin ? 'swap-pinned fixed z-[900] shadow-[var(--shadow-card)]' : ''
       }`}

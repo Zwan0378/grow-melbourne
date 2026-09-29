@@ -437,17 +437,6 @@
   }
 }
 
-@keyframes faceOut {
-  from {
-    transform: translate(calc(-50% - 17px), 30px) scale(0.2);
-    opacity: 0;
-  }
-  to {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 1;
-  }
-}
-
 @keyframes pinDrop {
   from {
     transform: translateY(-14px) scale(0.7);
@@ -694,34 +683,6 @@
   fill: var(--pick);
 }
 
-.gm-pick-face {
-  position: absolute;
-  left: calc(50% + 17px);
-  bottom: calc(100% - 4px);
-  width: 42px;
-  height: 42px;
-  animation: faceOut 0.55s var(--ease-spring) 0.24s both;
-  filter: drop-shadow(0 3px 5px rgb(38 52 40 / 28%));
-}
-
-.gm-pick-face svg {
-  display: block;
-  width: 42px;
-  height: 42px;
-  fill: none;
-  stroke-linecap: round;
-}
-
-.gm-pick-face .halo path {
-  stroke: var(--card);
-  stroke-width: 6;
-}
-
-.gm-pick-face .ink path {
-  stroke: var(--pick);
-  stroke-width: 2.8;
-}
-
 .gm-drop {
   display: block;
   line-height: 0;
@@ -793,8 +754,7 @@
 
   .gm-pin-dot,
   .gm-drop-body,
-  .gm-pick-drop,
-  .gm-pick-face {
+  .gm-pick-drop {
     animation: none;
   }
 
