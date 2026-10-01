@@ -9,6 +9,9 @@ const ExplorePage = lazy(() =>
 const CouncilsPage = lazy(() =>
   import('@/pages/councils/CouncilsPage').then((m) => ({ default: m.CouncilsPage })),
 )
+const PlantPage = lazy(() =>
+  import('@/pages/plant/PlantPage').then((m) => ({ default: m.PlantPage })),
+)
 
 export default function App() {
   const hash = useHashRoute()
@@ -23,7 +26,14 @@ export default function App() {
   if (hash.startsWith('#/councils'))
     return (
       <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
-        <CouncilsPage councilId={hash.split('/')[2] || null} />
+        <CouncilsPage councilId={hash.split('/')[2] || null} fromPlant={hash.split('/')[3] === 'plant'} />
+      </Suspense>
+    )
+
+  if (hash.startsWith('#/plant'))
+    return (
+      <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
+        <PlantPage />
       </Suspense>
     )
 

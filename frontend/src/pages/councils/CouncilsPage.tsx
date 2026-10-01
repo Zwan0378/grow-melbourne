@@ -21,9 +21,9 @@ interface Picked {
   via: string | null
 }
 
-function initial(councilId: string | null): Picked | null {
+function initial(councilId: string | null, fromPlant: boolean): Picked | null {
   const council = councilId ? findCouncil(councilId) : undefined
-  return council ? { council, via: 'From the Explore map' } : null
+  return council ? { council, via: fromPlant ? 'From Plant At Home' : 'From the Explore map' } : null
 }
 
 function scrollToResult(node: HTMLDivElement) {
@@ -32,8 +32,8 @@ function scrollToResult(node: HTMLDivElement) {
   )
 }
 
-export function CouncilsPage({ councilId }: { councilId: string | null }) {
-  const [picked, setPicked] = useState(() => initial(councilId))
+export function CouncilsPage({ councilId, fromPlant }: { councilId: string | null; fromPlant: boolean }) {
+  const [picked, setPicked] = useState(() => initial(councilId, fromPlant))
   const [choice, setChoice] = useState<Choice | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
@@ -41,7 +41,7 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
   const [seenId, setSeenId] = useState(councilId)
   if (seenId !== councilId) {
     setSeenId(councilId)
-    setPicked(initial(councilId))
+    setPicked(initial(councilId, fromPlant))
     setChoice(null)
     setError(null)
   }

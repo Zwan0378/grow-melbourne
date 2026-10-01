@@ -152,3 +152,27 @@ export interface ReportDraft {
   reason: string
   suburbKey: string
 }
+
+export type GardenSpace = 'bed' | 'plot' | 'pots'
+
+export interface PlantRequest {
+  councilId: string
+  space: GardenSpace
+  nearServiceLines: boolean
+  underPowerLines: boolean
+  description: string
+  includeExotics: boolean
+}
+
+export interface PlantSuggestion {
+  id: string
+  commonName: string
+  scientificName: string
+  matureSize: string
+  lightAndSoil: string
+  wildlife: string
+  reason: string
+  plantingWindow: string
+  source: string
+  sourceUrl: string
+}

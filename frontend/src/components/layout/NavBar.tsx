@@ -8,6 +8,7 @@ const LINKS = [
   { label: 'Home', href: '#/' },
   { label: 'Explore', href: '#/explore' },
   { label: 'Councils', href: '#/councils' },
+  { label: 'Plant At Home', href: '#/plant' },
 ] as const
 
 export type NavLabel = (typeof LINKS)[number]['label']

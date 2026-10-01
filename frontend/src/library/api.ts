@@ -1,4 +1,4 @@
-import type { ReportDraft, Spot } from '@/types'
+import type { PlantRequest, PlantSuggestion, ReportDraft, Spot } from '@/types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 const CLIENT_KEY = 'gm-client'
@@ -38,3 +38,10 @@ export function unsupportSpot(id: string): Promise<{ supports: number }> {
   return request(`/api/spots/${id}/support`, { method: 'DELETE', headers: { 'X-Client-Id': clientId() } })
 }
 
+export function findPlants(plantRequest: PlantRequest): Promise<PlantSuggestion[]> {
+  return request('/api/plants', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(plantRequest),
+  })
+}

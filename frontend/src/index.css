@@ -39,6 +39,8 @@
     --heat: #d92d20;
     --leaf-deep: #1f3a2a;
     --warn-ink: #8a6104;
+    --warn-soft: rgb(221 165 47 / 16%);
+    --warn-line: rgb(138 97 4 / 26%);
     --neutral: #cbd0c2;
     --sun: rgb(240 196 110 / 50%);
 
@@ -399,6 +401,488 @@
   .tick-in {
     animation: tick 0.5s var(--ease-spring) both;
   }
+
+  /* plant at home: labels pinned to points in the 3D garden */
+  .garden-hot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transition: opacity 0.45s var(--ease-out);
+    animation: hotIn 0.45s var(--ease-out) var(--delay, 0s) backwards;
+    will-change: transform;
+  }
+
+  .garden-hot.is-dim {
+    opacity: 0.5;
+  }
+
+  /* labels that stand close together open away from each other */
+  .garden-hot[data-hot='what'] {
+    --ax: 88%;
+  }
+
+  .garden-hot[data-hot='when'] {
+    --ax: 18%;
+    --stem: 40px;
+  }
+
+  /* step 3 sits over the guides dot where the two meet on small screens */
+  .garden-hot[data-hot='how'] {
+    z-index: 1;
+    --ax: 12%;
+    --stem: 58px;
+  }
+
+  .garden-hot[data-hot='council'] {
+    --ax: 82%;
+  }
+
+  /* portrait screens put step 3 near the right edge, so it opens to the left */
+  @media (orientation: portrait) {
+    .garden-hot[data-hot='how'] {
+      --ax: 88%;
+    }
+  }
+
+  .garden-zone {
+    --stem: 18px;
+  }
+
+  .garden-hot-dot {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--leaf);
+    box-shadow: 0 0 0 3px var(--card);
+  }
+
+  .garden-hot-stem {
+    position: absolute;
+    left: -0.75px;
+    bottom: 0;
+    width: 1.5px;
+    height: var(--stem, 30px);
+    background: var(--leaf);
+    opacity: 0.45;
+  }
+
+  .garden-chip {
+    position: absolute;
+    left: 0;
+    bottom: var(--stem, 30px);
+    transform: translateX(calc(-1 * var(--ax, 50%)));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 5px 16px 5px 5px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow-pop);
+    white-space: nowrap;
+    text-align: left;
+    pointer-events: auto;
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+
+  .garden-chip:hover,
+  .garden-hot.is-hover .garden-chip {
+    border-color: var(--leaf-line);
+  }
+
+  .garden-hot.is-active .garden-chip {
+    border-color: var(--leaf);
+  }
+
+  .garden-chip-sub {
+    display: none;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .garden-chip:hover .garden-chip-sub,
+  .garden-chip:focus-visible .garden-chip-sub,
+  .garden-hot.is-hover .garden-chip-sub {
+    display: block;
+    animation: fadeUp 0.25s var(--ease-out);
+  }
+
+  .garden-chip-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--leaf-soft);
+    color: var(--leaf);
+  }
+
+  .garden-zone .garden-chip {
+    padding: 5px 16px;
+    border-style: dashed;
+    border-color: var(--leaf-line);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .garden-zone.is-hover .garden-chip,
+  .garden-zone.is-selected .garden-chip {
+    border-style: solid;
+    border-color: var(--leaf);
+    color: var(--leaf);
+    background: linear-gradient(var(--leaf-soft), var(--leaf-soft)), var(--card);
+  }
+
+  .step-num {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--leaf);
+    color: var(--on-leaf);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .garden-chip .step-num {
+    width: 32px;
+    height: 32px;
+    font-size: 13.5px;
+  }
+
+  /* a ring leaves the number once, when the label first shows */
+  .garden-hot .step-num::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--leaf-bright);
+    opacity: 0;
+    pointer-events: none;
+    animation: ring 1.5s var(--ease-out) var(--delay, 0s) 1;
+  }
+
+  .step-tick {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1.5px solid var(--leaf);
+  }
+
+  .step-tick::after {
+    content: '';
+    position: absolute;
+    left: 4.2px;
+    top: 1.6px;
+    width: 4px;
+    height: 7.5px;
+    border: solid var(--leaf);
+    border-width: 0 1.7px 1.7px 0;
+    transform: rotate(45deg);
+  }
+
+  .plant-panel {
+    position: absolute;
+    top: 101px;
+    right: 24px;
+    bottom: 24px;
+    z-index: 500;
+    width: min(420px, calc(100% - 48px));
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow-pop);
+    transform: translateX(calc(100% + 32px));
+    visibility: hidden;
+    transition:
+      transform 0.5s var(--ease-out),
+      visibility 0s linear 0.5s;
+  }
+
+  .plant-panel.is-open {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 0.5s var(--ease-out),
+      visibility 0s;
+  }
+
+  /* every hotspot as a list, top left on the neighbour's side of the garden */
+  .plant-steps {
+    position: absolute;
+    left: 24px;
+    top: 100px;
+    z-index: 500;
+    width: 232px;
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+    box-shadow: var(--shadow-pop);
+    animation: panelIn 0.6s var(--ease-out) backwards;
+  }
+
+  .plant-steps.is-collapsed {
+    width: auto;
+    padding: 0;
+    border-radius: 9999px;
+  }
+
+  .plant-steps .step-num,
+  .plant-steps .garden-chip-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 12.5px;
+  }
+
+  .plant-step {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 6px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    text-align: left;
+    transition:
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+
+  .plant-step:hover {
+    background: var(--leaf-soft);
+  }
+
+  .plant-step.is-next {
+    border-color: var(--leaf-line);
+    background: linear-gradient(var(--leaf-soft), var(--leaf-soft)), var(--card);
+  }
+
+  .plant-step[aria-current='step'] {
+    border-color: var(--leaf);
+  }
+
+  .plant-step-tag {
+    align-self: flex-start;
+    margin-bottom: 2px;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background: var(--leaf);
+    color: var(--on-leaf);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .plant-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 11px 14px 11px 44px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--card);
+    cursor: pointer;
+    transition:
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+
+  .plant-option:hover,
+  .plant-option.is-hover {
+    border-color: var(--leaf-line);
+  }
+
+  .plant-option:has(input:checked) {
+    border-color: var(--leaf);
+    background: linear-gradient(var(--leaf-soft), var(--leaf-soft)), var(--card);
+  }
+
+  .plant-option input {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    transform: translateY(-50%);
+    accent-color: var(--leaf);
+  }
+
+  .plant-switch-track {
+    position: relative;
+    flex: none;
+    width: 42px;
+    height: 26px;
+    border-radius: 9999px;
+    background: var(--sunk);
+    border: 1px solid var(--line);
+    transition: background-color 0.25s;
+  }
+
+  .plant-switch-track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: 0 1px 3px rgb(38 52 40 / 30%);
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  input:checked + .plant-switch-track {
+    background: var(--leaf);
+  }
+
+  input:checked + .plant-switch-track::after {
+    transform: translateX(16px);
+  }
+
+  input:focus-visible + .plant-switch-track {
+    outline: 2px solid var(--leaf);
+    outline-offset: 2px;
+  }
+
+  .plant-month {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 48px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: linear-gradient(var(--leaf-soft), var(--leaf-soft)), var(--card);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 13px;
+  }
+
+  .plant-month.is-summer {
+    background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--card);
+  }
+
+  .plant-month[aria-pressed='true'] {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  .plant-howto {
+    counter-reset: how;
+  }
+
+  .plant-howto > li {
+    counter-increment: how;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .plant-howto > li::before {
+    content: counter(how);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--leaf-line);
+    background: var(--leaf-soft);
+    color: var(--leaf);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12.5px;
+  }
+
+  /* the disclaimer under the guides opens over the whole page */
+  .plant-disclaimer {
+    width: min(520px, calc(100% - 32px));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .plant-disclaimer[open] {
+    animation: fadeUp 0.3s var(--ease-out);
+  }
+
+  .plant-disclaimer::backdrop {
+    background: rgb(31 42 34 / 30%);
+    animation: veilIn 0.3s var(--ease-out);
+  }
+
+  @media (max-width: 767px) {
+    .garden-chip {
+      gap: 8px;
+      padding: 4px 12px 4px 4px;
+      font-size: 13px;
+    }
+
+    .garden-chip .step-num {
+      width: 30px;
+      height: 30px;
+      font-size: 13px;
+    }
+
+    .plant-steps {
+      inset: auto 12px 12px;
+      width: auto;
+    }
+
+    .plant-steps.is-collapsed {
+      right: auto;
+    }
+
+    /* at the bottom of the screen the list opens upwards */
+    .plant-steps-chevron {
+      rotate: 180deg;
+    }
+  }
+
+  /* below the lg breakpoint the panel becomes a bottom sheet, as on the Explore page */
+  @media (max-width: 1023px) {
+    .is-panel-open > .garden-hot,
+    .plant-steps.is-panel-open {
+      display: none;
+    }
+
+    .plant-panel {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 890;
+      width: auto;
+      max-height: 72dvh;
+      border-radius: 24px 24px 0 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateY(105%);
+    }
+  }
 }
 
 @keyframes heroReveal {
@@ -520,6 +1004,23 @@
   to {
     transform: none;
     opacity: 1;
+  }
+}
+
+@keyframes hotIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ring {
+  from {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
   }
 }
 
@@ -756,6 +1257,23 @@
   .gm-drop-body,
   .gm-pick-drop {
     animation: none;
+  }
+
+  .garden-hot,
+  .garden-hot .step-num::after,
+  .garden-hot .garden-chip .garden-chip-sub,
+  .plant-steps,
+  .plant-disclaimer[open],
+  .plant-disclaimer::backdrop {
+    animation: none;
+  }
+
+  .plant-panel,
+  .plant-panel.is-open,
+  .plant-option,
+  .plant-switch-track,
+  .plant-switch-track::after {
+    transition: none;
   }
 
   .gm-pin-dot {
