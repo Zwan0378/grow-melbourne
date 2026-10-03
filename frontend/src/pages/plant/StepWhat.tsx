@@ -18,13 +18,23 @@ interface StepWhatProps {
   onFound: () => void
 }
 
+const DESCRIPTION_MIN = 10
 const DESCRIPTION_MAX = 500
+
+// fixed wording from the plant data review; shown whenever the box is ticked
+const NOTICES = {
+  nearLines:
+    "These are lower-risk candidates for consideration near water or sewer pipes. Locate the services and confirm the local asset owner's planting clearances first. Root depth and freedom from pipe damage are not guaranteed. Gas, electrical and unidentified services require their owner's advice. Do not assume planting directly over a pipe is allowed.",
+  underPower:
+    "These plants meet a preliminary low-height screen. Confirm the electricity distributor's planting rules and the actual clearance at your site.",
+}
 
 export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onFound }: StepWhatProps) {
   const [spaceError, setSpaceError] = useState(false)
   const [nearLines, setNearLines] = useState(false)
   const [underPower, setUnderPower] = useState(false)
   const [description, setDescription] = useState('')
+  const [descriptionError, setDescriptionError] = useState(false)
   const [search, setSearch] = useState<Search>({ kind: 'idle' })
   const resultsRef = useRef<HTMLDivElement>(null)
 
@@ -37,6 +47,11 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
     if (!space) {
       setSpaceError(true)
       document.getElementById('plant-space-bed')!.focus()
+      return
+    }
+    if (description.trim().length < DESCRIPTION_MIN) {
+      setDescriptionError(true)
+      document.getElementById('plant-description')!.focus()
       return
     }
 
@@ -102,19 +117,26 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
             </Check>
           </div>
           <p className="mt-2 text-[12.5px] text-[var(--ink-3)]">Either one limits results to small plants or pots.</p>
+          {nearLines && <Notice>{NOTICES.nearLines}</Notice>}
+          {underPower && <Notice>{NOTICES.underPower}</Notice>}
         </fieldset>
       )}
 
       <div>
         <label htmlFor="plant-description" className="mb-2 block text-[15px] font-semibold">
-          Describe your spot <span className="ml-1 text-[12.5px] font-normal text-[var(--ink-3)]">Optional</span>
+          Describe your spot
         </label>
         <textarea
           id="plant-description"
           rows={3}
+          required
           maxLength={DESCRIPTION_MAX}
           value={description}
-          onChange={(event) => setDescription(event.target.value)}
+          aria-invalid={descriptionError}
+          onChange={(event) => {
+            setDescriptionError(false)
+            setDescription(event.target.value)
+          }}
           placeholder="e.g. Faces north, clay soil, full sun after lunch, would like something for small birds"
           className="w-full resize-none rounded-[14px] border border-[var(--line)] bg-[var(--field)] px-3.5 py-2.5 text-[15px] placeholder:text-[var(--ink-3)] focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[color:var(--leaf)]"
         />
@@ -124,6 +146,7 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
             {description.length} / {DESCRIPTION_MAX}
           </span>
         </div>
+        {descriptionError && <FieldError className="mt-2">Describe your spot in at least {DESCRIPTION_MIN} characters.</FieldError>}
       </div>
 
       <button
@@ -162,10 +185,18 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
   )
 }
 
-function FieldError({ children }: { children: ReactNode }) {
+function FieldError({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <p role="alert" className="fade-up flex items-start gap-2 text-[13px] font-medium text-[var(--heat)]">
+    <p role="alert" className={`fade-up flex items-start gap-2 text-[13px] font-medium text-[var(--heat)] ${className}`}>
       <CircleAlert size={14} strokeWidth={2} className="mt-[3px] shrink-0" />
+      {children}
+    </p>
+  )
+}
+
+function Notice({ children }: { children: ReactNode }) {
+  return (
+    <p role="note" className="fade-up mt-2 rounded-[14px] border border-[var(--line)] bg-[var(--sunk)] px-3.5 py-2.5 text-[13px] leading-snug text-[var(--ink-2)]">
       {children}
     </p>
   )
