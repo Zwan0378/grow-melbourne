@@ -4,6 +4,7 @@ The scoring lives in backend/scoring. Grey-to-Green (Epic 4) runs in the browser
 the static files under frontend/public/canopy, so nothing for it lives here.
 """
 import hashlib
+import math
 import os
 import re
 import sys
@@ -38,6 +39,8 @@ REPORT_REASONS = frozenset({
     "Tree removed and not replaced",
 })
 SPOT_ID = re.compile(r"^cell_-?\d+_-?\d+$")
+# a report must sit within this of its suburb's centre, the same limit the page picks a suburb by
+NEAREST_LIMIT_KM = 6
 ORIGINS = os.environ.get(
     "GM_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 ).split(",")
@@ -81,6 +84,10 @@ class ReportDraft(BaseModel):
 def now_utc() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
+def km_from(lat: float, lng: float, suburb: dict) -> float:
+    """Distance to the suburb's centre, worked out the same way the page does."""
+    return math.hypot((lng - suburb["lng"]) * 88, (lat - suburb["lat"]) * 111)
+
 def client_hash(client: str) -> str:
     """One-way hash of the browser's random id, so a person counts once per spot.
     The id itself is never stored."""
@@ -109,6 +116,8 @@ def create_report(draft: ReportDraft):
     suburb = CTX.get(draft.suburbKey)
     if not suburb:
         raise HTTPException(status_code=400, detail=f"Unknown suburb {draft.suburbKey}")
+    if km_from(draft.lat, draft.lng, suburb) > NEAREST_LIMIT_KM:
+        raise HTTPException(status_code=400, detail=f"Location is not in {suburb['name']}")
 
     reference = STORE.add_report({
         "lat": draft.lat,

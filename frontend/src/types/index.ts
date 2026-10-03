@@ -72,6 +72,8 @@ export interface SpotContext {
   targetYear: number
   uhiVsMedian: number
   tall15mPlus: number
+  // false where the 2018 mapping has no figure for the suburb and the council's stands in
+  ownFigure: boolean
   populationDensity: number | null
   seifaIrsdDecile: number | null
 }

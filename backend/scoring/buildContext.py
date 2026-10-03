@@ -49,14 +49,17 @@ def parse_suburbs(councils):
         own = canopy >= 0
         entry = {
             "name": name, "councilName": c["name"], "goal": c["goal"], "goalYear": c["goalYear"],
+            "lat": float(p[7]), "lng": float(p[8]),
+            # own is False where the 2018 mapping has no figure for the suburb and the council's stands in
+            "own": own,
             "canopy": canopy if own else c["canopy"],
             "heat": heat if own else c["heat"],
             "tall": tall if own else c["tall"],
             "density": None, "irsdScore": None, "irsdDecile": None,
         }
-        # the plain key is what older reports carry (the last row wins for a name shared by councils);
+        # the plain key is what older reports carry (the first row wins for a name shared by councils);
         # new reports carry the council as well, so a shared name resolves to the right council
-        ctx[slug(name)] = entry
+        ctx.setdefault(slug(name), entry)
         ctx[f"{slug(name)}--{cid}"] = dict(entry)
     with open(ABS_CSV, encoding="utf-8") as f:
         for row in csv.DictReader(f):

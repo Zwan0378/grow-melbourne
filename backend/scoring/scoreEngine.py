@@ -29,9 +29,9 @@ CONTEXT_JSON = HERE / "data/context.json"
 
 WEIGHTS = {"canopyGap": 0.30, "heat": 0.25, "density": 0.15, "disadvantage": 0.20, "demand": 0.10}
 
-def rank(values):
-    """Rank each value 0-100 against the others. Ties land midway."""
-    ordered = sorted(values.values())
+def rank(values, against=None):
+    """Rank each value 0-100 against the others, or against `against`. Ties land midway."""
+    ordered = sorted((against if against is not None else values).values())
     n = len(ordered)
     return {
         key: 100.0 * (bisect_left(ordered, v) + bisect_right(ordered, v)) / (2 * n)
@@ -39,13 +39,16 @@ def rank(values):
     }
 
 def env_percentiles(ctx):
-    # one entry per suburb name; the council-qualified keys are aliases and would double-count
-    ctx = {k: c for k, c in ctx.items() if "--" not in k}
+    # every key gets its own percentile, ranked against the plain keys only, so a name shared by councils counts once
+    base = {k: c for k, c in ctx.items() if "--" not in k}
+    def pct(value, field=None):
+        rows = lambda d: {k: value(c) for k, c in d.items() if field is None or c[field] is not None}
+        return rank(rows(ctx), rows(base))
     return {
-        "canopyGap": rank({k: max(0.0, c["goal"] - c["canopy"]) for k, c in ctx.items()}),
-        "heat": rank({k: c["heat"] for k, c in ctx.items()}),
-        "density": rank({k: c["density"] for k, c in ctx.items() if c["density"] is not None}),
-        "disadvantage": rank({k: -c["irsdScore"] for k, c in ctx.items() if c["irsdScore"] is not None}),
+        "canopyGap": pct(lambda c: max(0.0, c["goal"] - c["canopy"])),
+        "heat": pct(lambda c: c["heat"]),
+        "density": pct(lambda c: c["density"], "density"),
+        "disadvantage": pct(lambda c: -c["irsdScore"], "irsdScore"),
     }
 
 def weighted_score(parts):
@@ -89,18 +92,20 @@ def build_spots(reports, ctx, envp, now, ttl=60):
             continue
         sk = mode(known)
         c = ctx[sk]
-        pk = sk.split("--")[0]  # percentiles are keyed by the plain suburb name
         parts = {
-            "canopyGap": round(envp["canopyGap"][pk]),
-            "heat": round(envp["heat"][pk]),
-            "density": round(envp["density"][pk]) if pk in envp["density"] else None,
-            "disadvantage": round(envp["disadvantage"][pk]) if pk in envp["disadvantage"] else None,
+            "canopyGap": round(envp["canopyGap"][sk]),
+            "heat": round(envp["heat"][sk]),
+            "density": round(envp["density"][sk]) if sk in envp["density"] else None,
+            "disadvantage": round(envp["disadvantage"][sk]) if sk in envp["disadvantage"] else None,
             "demand": round(demand[(gx, gy)]),
         }
         ats = sorted(r["at"] for r in rs)
         reasons = {}
         for r in rs:
-            reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
+            # a report can carry several reasons, stored in one column, so count each
+            for reason in (part.strip() for part in r["reason"].split("|")):
+                if reason:
+                    reasons[reason] = reasons.get(reason, 0) + 1
         mid_lat = sum(r["lat"] for r in rs) / len(rs)
         mid_lng = sum(r["lng"] for r in rs) / len(rs)
         anchor = min(rs, key=lambda r: (r["lat"] - mid_lat) ** 2 + ((r["lng"] - mid_lng) * LNG_M / LAT_M) ** 2)
@@ -117,7 +122,7 @@ def build_spots(reports, ctx, envp, now, ttl=60):
             "score": weighted_score(parts), "scoreParts": parts,
             "context": {
                 "canopy": c["canopy"], "councilTarget": c["goal"], "targetYear": c["goalYear"],
-                "uhiVsMedian": c["heat"], "tall15mPlus": c["tall"],
+                "uhiVsMedian": c["heat"], "tall15mPlus": c["tall"], "ownFigure": c["own"],
                 "populationDensity": round(c["density"]) if c["density"] is not None else None,
                 "seifaIrsdDecile": c["irsdDecile"],
             },

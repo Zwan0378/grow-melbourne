@@ -162,13 +162,16 @@ export async function downloadPetition(spot: Spot) {
 
   heading('What the published data shows')
   const gap = Math.round((spot.context.councilTarget - spot.context.canopy) * 10) / 10
-  pair('Tree canopy', `${spot.context.canopy}% of ${spot.suburb} is under tree cover`)
+  // the 2018 mapping has no figure for some suburbs, so the council's stands in and the PDF says so
+  const own = spot.context.ownFigure
+  const area = own ? spot.suburb : `the City of ${spot.council} (the 2018 mapping has no separate figure for ${spot.suburb})`
+  pair('Tree canopy', `${spot.context.canopy}% of ${area} is under tree cover`)
   pair('Council target', `${spot.context.councilTarget}% by ${spot.context.targetYear}, a gap of ${gap} points`)
   pair(
     'Heat',
-    `${spot.context.uhiVsMedian > 0 ? '+' : '−'}${Math.abs(spot.context.uhiVsMedian).toFixed(1)} °C against the median Melbourne suburb`,
+    `${spot.context.uhiVsMedian > 0 ? '+' : '−'}${Math.abs(spot.context.uhiVsMedian).toFixed(1)} °C against the median Melbourne suburb${own ? '' : ', council figure'}`,
   )
-  pair('Trees over 15 m', `${spot.context.tall15mPlus}% of the suburb, the trees that shade a street`)
+  pair('Trees over 15 m', `${spot.context.tall15mPlus}% of the ${own ? 'suburb' : 'council area'}, the trees that shade a street`)
   if (spot.context.populationDensity !== null) {
     pair('People per km²', `${spot.context.populationDensity.toLocaleString()}`)
   }

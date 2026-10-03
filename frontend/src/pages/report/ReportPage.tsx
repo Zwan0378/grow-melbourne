@@ -46,6 +46,8 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     if (open) {
       setGreen(canopy)
       setJump(query)
+      // a pin brought in from outside stays held until the map has checked it
+      setRefused(!!point)
     } else {
       setStep(0)
       setReasons([])
