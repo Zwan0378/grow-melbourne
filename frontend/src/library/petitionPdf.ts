@@ -194,5 +194,5 @@ export async function downloadPetition(spot: Spot) {
     disclaimer.forEach((row, index) => doc.text(row, MARGIN, 825 + index * 9))
   }
 
-  doc.save(`grow-melbourne-${spot.suburbKey}-${spot.id}.pdf`)
+  doc.save(`grow-melbourne-${spot.suburbKey.split('--')[0]}-${spot.id}.pdf`)
 }

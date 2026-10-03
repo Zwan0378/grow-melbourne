@@ -39,6 +39,8 @@ def rank(values):
     }
 
 def env_percentiles(ctx):
+    # one entry per suburb name; the council-qualified keys are aliases and would double-count
+    ctx = {k: c for k, c in ctx.items() if "--" not in k}
     return {
         "canopyGap": rank({k: max(0.0, c["goal"] - c["canopy"]) for k, c in ctx.items()}),
         "heat": rank({k: c["heat"] for k, c in ctx.items()}),
@@ -87,20 +89,18 @@ def build_spots(reports, ctx, envp, now, ttl=60):
             continue
         sk = mode(known)
         c = ctx[sk]
+        pk = sk.split("--")[0]  # percentiles are keyed by the plain suburb name
         parts = {
-            "canopyGap": round(envp["canopyGap"][sk]),
-            "heat": round(envp["heat"][sk]),
-            "density": round(envp["density"][sk]) if sk in envp["density"] else None,
-            "disadvantage": round(envp["disadvantage"][sk]) if sk in envp["disadvantage"] else None,
+            "canopyGap": round(envp["canopyGap"][pk]),
+            "heat": round(envp["heat"][pk]),
+            "density": round(envp["density"][pk]) if pk in envp["density"] else None,
+            "disadvantage": round(envp["disadvantage"][pk]) if pk in envp["disadvantage"] else None,
             "demand": round(demand[(gx, gy)]),
         }
         ats = sorted(r["at"] for r in rs)
         reasons = {}
         for r in rs:
-            # a report can carry several reasons, stored in one column, so count each
-            for reason in (part.strip() for part in r["reason"].split("|")):
-                if reason:
-                    reasons[reason] = reasons.get(reason, 0) + 1
+            reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
         mid_lat = sum(r["lat"] for r in rs) / len(rs)
         mid_lng = sum(r["lng"] for r in rs) / len(rs)
         anchor = min(rs, key=lambda r: (r["lat"] - mid_lat) ** 2 + ((r["lng"] - mid_lng) * LNG_M / LAT_M) ** 2)

@@ -17,10 +17,11 @@ const PIN_ZOOM = TILT_ZOOM
 const BUILDING_LAYERS = ['building', 'building-3d']
 const NOT_A_ROAD = /rail|path|pedestrian|pier|hatch|dash|^tunnel_/
 
-type Refusal = 'zoom' | 'building' | 'road'
+type Refusal = 'zoom' | 'check' | 'building' | 'road'
 
 const REFUSALS: Record<Refusal, string> = {
   zoom: 'Zoom in closer to place the pin.',
+  check: 'Zoom in closer so the pin can be checked.',
   building: 'That spot is a building. Choose the footpath, nature strip or park edge beside it.',
   road: 'That spot is on the road. Choose the footpath, nature strip or park edge beside it.',
 }
@@ -105,7 +106,8 @@ export function StepLocation({
   )
   const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({ green, onMap })
 
-  // a pin that came from the Explore map gets the same check once this map has drawn that spot
+  // a pin that came from the Explore map cannot be used until this map has drawn that spot close
+  // enough to run the same check; it is checked on the first idle that is zoomed in enough
   useEffect(() => {
     if (!open || !point) return
     if (clicked.current) {
@@ -114,10 +116,11 @@ export function StepLocation({
     }
     const map = baseMap.current!
     const check = () => {
-      if (map.getZoom() < PIN_ZOOM) return
+      if (map.getZoom() < PIN_ZOOM) return refuse('check')
       refuse(refusalAt(map, map.project([point.lng, point.lat])))
+      map.off('idle', check)
     }
-    map.once('idle', check)
+    map.on('idle', check)
     map.triggerRepaint()
     return () => {
       map.off('idle', check)

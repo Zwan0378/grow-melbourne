@@ -16,6 +16,8 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
   const below = canopyGap < 0
   const canopyMax = Math.max(32, suburb.canopy)
   const tallMax = Math.max(16, suburb.tall)
+  // the suburb bar carries the council figure when the mapping has none for the suburb itself
+  const shown = suburb.canopyLevel === 'suburb' ? suburb.name : `${suburb.name} (council figure)`
 
   return (
     <section data-home-section="comparison" ref={ref} data-s={state} className="relative px-5 py-16 md:px-14 md:py-20">
@@ -44,7 +46,7 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
               </div>
               <div className="mt-4">
                 <Bar
-                  name={suburb.name}
+                  name={shown}
                   value={suburb.canopy}
                   colour={below ? 'var(--heat)' : 'var(--leaf-bright)'}
                   i={0}
@@ -75,7 +77,7 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
                 <p className="label">Trees over 15 metres, per cent of area, 2018</p>
                 <div className="mt-3">
                   <Bar
-                    name={suburb.name}
+                    name={shown}
                     value={suburb.tall}
                     colour={tallGap < 0 ? 'var(--heat)' : 'var(--leaf-bright)'}
                     i={3}
@@ -124,7 +126,7 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
                   <Ref n={4} suburb={suburb} />
                 </span>
               </p>
-              <GapBar name={suburb.name} value={suburb.canopy} metro={METRO.canopy} max={canopyMax} below={below} />
+              <GapBar name={shown} value={suburb.canopy} metro={METRO.canopy} max={canopyMax} below={below} />
               <p className="mt-6 text-[13px] text-[var(--ink-3)]">
                 {suburb.canopyLevel === 'suburb' ? (
                   <>

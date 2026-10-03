@@ -86,13 +86,13 @@ export const NOTES: readonly Note[] = [
     n: 2,
     title: 'Heat exposure',
     short: (s) =>
-      `How hot the surfaces of ${s.name} were on a summer day in 2018 compared with other Melbourne suburbs, from thermal imagery. It was hotter than ${hotterThan(s)}% of the ${MEASURED_COUNT} suburbs measured.`,
+      `How hot the surfaces of ${measured(s)} were on a summer day in 2018 compared with other Melbourne suburbs, from thermal imagery. It was hotter than ${hotterThan(s)}% of the ${MEASURED_COUNT} suburbs measured.${councilNote(s)}`,
   },
   {
     n: 3,
     title: 'Trees over 15 metres',
     short: (s) =>
-      `The share of ${s.name} under trees taller than 15 metres in 2018, from the same mapping. The imagery sorts trees by height, so this is the tallest group only.`,
+      `The share of ${measured(s)} under trees taller than 15 metres in 2018, from the same mapping. The imagery sorts trees by height, so this is the tallest group only.${councilNote(s)}`,
   },
   {
     n: 4,
@@ -136,4 +136,13 @@ export function note(n: number): Note {
 
 export function hotterThan(suburb: Suburb): number {
   return Math.round(suburb.hotterThan * 100)
+}
+
+// whose figure it is: the suburb's own, or the whole council's when the mapping has none for the suburb
+export function measured(suburb: Suburb): string {
+  return suburb.canopyLevel === 'suburb' ? suburb.name : `the City of ${suburb.council.name}`
+}
+
+export function councilNote(suburb: Suburb): string {
+  return suburb.canopyLevel === 'suburb' ? '' : ` The 2018 mapping has no separate figure for ${suburb.name}.`
 }

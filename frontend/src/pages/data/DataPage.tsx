@@ -14,7 +14,9 @@ import {
   PUBLIC_LAND_TARGETS,
   SUBURB_BOUNDARIES,
   VEGETATION_2018,
+  councilNote,
   hotterThan,
+  measured,
   note,
   type Dataset,
 } from '@/data/notes'
@@ -43,6 +45,8 @@ export function DataPage({ suburbSlug, noteNumber }: DataPageProps) {
   const toGoal = Math.round((suburb.goal - suburb.canopy) * 10) / 10
   const years = yearsToGoal(council.goalYear)
   const publicOnly = PUBLIC_LAND_TARGETS[council.id]
+  // whose figure the examples describe, capitalised to open a sentence
+  const place = measured(suburb).replace(/^the/, 'The')
   // the count at the ends of the crown-size range, for the suburb on screen
   const range = (crown: number) => Math.round((suburb.treesNeeded! * CROWN_M2) / crown).toLocaleString()
 
@@ -123,8 +127,8 @@ export function DataPage({ suburbSlug, noteNumber }: DataPageProps) {
                 suburbs with their own figure from coolest to hottest. The four bands on the card are the four
                 quarters of that line: Low is the coolest quarter, Very high the hottest.
                 <Example>
-                  {suburb.name} was hotter than {hotterThan(suburb)}% of the {MEASURED_COUNT} suburbs, which puts it
-                  in {QUARTER[suburb.band]}: {suburb.band}.
+                  {place} was hotter than {hotterThan(suburb)}% of the {MEASURED_COUNT} suburbs, which puts it in{' '}
+                  {QUARTER[suburb.band]}: {suburb.band}.{councilNote(suburb)}
                 </Example>
               </Part>
               <Part label="Why no degrees">
@@ -155,7 +159,8 @@ export function DataPage({ suburbSlug, noteNumber }: DataPageProps) {
                 The same way as tree canopy: the blocks inside the suburb boundary, added up and divided by the
                 suburb's area.
                 <Example>
-                  {suburb.name}: {suburb.tall}% of its land was under trees taller than 15 metres in 2018.
+                  {place}: {suburb.tall}% of its land was under trees taller than 15 metres in 2018.
+                  {councilNote(suburb)}
                 </Example>
               </Part>
               <Part label="Keep in mind">

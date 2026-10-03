@@ -38,7 +38,8 @@ export function Footer() {
               >
                 CC BY 4.0
               </a>
-              . Canopy targets are each council&rsquo;s published urban forest target. Map data
+              . Canopy targets are each council&rsquo;s published urban forest target or, where a council has
+              no target covering all its land, the regional target from Living Melbourne 2019. Map data
               &copy;{' '}
               <a
                 href="https://www.openstreetmap.org/copyright"

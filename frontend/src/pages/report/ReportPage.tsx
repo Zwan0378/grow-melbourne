@@ -6,7 +6,7 @@ import { submitReport } from '@/library/api'
 import { REASON_SEP } from '@/data/reportReasons'
 import { streetAt } from '@/library/search/addressSearch'
 import { withinMelbourne } from '@/library/map/mapSetup'
-import { suburbForReport, suburbKey } from '@/library/search/suburbSearch'
+import { reportKey, suburbForReport } from '@/library/search/suburbSearch'
 import { ReportSubmitted } from '@/pages/report/ReportSubmitted'
 import { StepDescribe } from '@/pages/report/StepDescribe'
 import { StepLocation } from '@/pages/report/StepLocation'
@@ -96,7 +96,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
         lng: at.lng,
         street,
         reason: reasons.join(REASON_SEP),
-        suburbKey: suburbKey(nearest!.name),
+        suburbKey: reportKey(nearest!),
       })
       onSubmitted()
       if (live()) setReference(result.reference)

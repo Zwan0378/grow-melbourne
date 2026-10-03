@@ -80,7 +80,13 @@ export function suburbAt(lat: number, lng: number, councilId?: string): Suburb |
 }
 
 // for a report: the council comes from its boundary, so a point near a border is not handed to the neighbour
+// and a point outside every council (the bay, say) gets no suburb at all
 export async function suburbForReport(point: LatLng): Promise<Suburb | null> {
   const council = await councilAt(point.lat, point.lng)
-  return suburbAt(point.lat, point.lng, council?.id)
+  return council ? suburbAt(point.lat, point.lng, council.id) : null
+}
+
+// the key a report is filed under; the council part keeps a name shared by two councils apart
+export function reportKey(suburb: Suburb): string {
+  return `${suburbKey(suburb.name)}--${suburb.council.id}`
 }

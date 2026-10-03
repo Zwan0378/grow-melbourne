@@ -47,20 +47,25 @@ def parse_suburbs(councils):
         canopy, heat, tall = float(p[3]), float(p[4]), float(p[5])
         c = councils[cid]
         own = canopy >= 0
-        ctx[slug(name)] = {
+        entry = {
             "name": name, "councilName": c["name"], "goal": c["goal"], "goalYear": c["goalYear"],
             "canopy": canopy if own else c["canopy"],
             "heat": heat if own else c["heat"],
             "tall": tall if own else c["tall"],
             "density": None, "irsdScore": None, "irsdDecile": None,
         }
+        # the plain key is what older reports carry (the last row wins for a name shared by councils);
+        # new reports carry the council as well, so a shared name resolves to the right council
+        ctx[slug(name)] = entry
+        ctx[f"{slug(name)}--{cid}"] = dict(entry)
     with open(ABS_CSV, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             sk = row["suburbKey"]
-            if sk in ctx:
-                ctx[sk]["density"] = float(row["density_per_km2"]) if row["density_per_km2"] else None
-                ctx[sk]["irsdScore"] = float(row["irsd_score"]) if row["irsd_score"] else None
-                ctx[sk]["irsdDecile"] = int(row["irsd_decile"]) if row["irsd_decile"] else None
+            for key, entry in ctx.items():
+                if key == sk or key.startswith(sk + "--"):
+                    entry["density"] = float(row["density_per_km2"]) if row["density_per_km2"] else None
+                    entry["irsdScore"] = float(row["irsd_score"]) if row["irsd_score"] else None
+                    entry["irsdDecile"] = int(row["irsd_decile"]) if row["irsd_decile"] else None
     return ctx
 
 def main():
