@@ -12,9 +12,13 @@ const CouncilsPage = lazy(() =>
 const PlantPage = lazy(() =>
   import('@/pages/plant/PlantPage').then((m) => ({ default: m.PlantPage })),
 )
+const DataPage = lazy(() =>
+  import('@/pages/data/DataPage').then((m) => ({ default: m.DataPage })),
+)
 
 export default function App() {
   const hash = useHashRoute()
+  const parts = hash.split('/')
 
   if (hash.startsWith('#/explore'))
     return (
@@ -34,6 +38,14 @@ export default function App() {
     return (
       <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
         <PlantPage />
+      </Suspense>
+    )
+
+  // #/data/<suburb>/<note>: the notes behind the home page figures, worked through for that suburb
+  if (hash.startsWith('#/data'))
+    return (
+      <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
+        <DataPage suburbSlug={parts[2] || null} noteNumber={Number(parts[3]) || null} />
       </Suspense>
     )
 

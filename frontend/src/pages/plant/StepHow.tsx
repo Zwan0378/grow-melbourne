@@ -20,29 +20,29 @@ const METHODS: readonly { id: PlantMethod; label: string }[] = [
   { id: 'pot', label: 'In a pot' },
 ]
 
-// how long each step stays up when the walkthrough plays itself
-const PLAY_MS = 4500
+// how long each step stays up when the walkthrough plays itself; nothing moves on the first step, so it is shorter
+const PLAY_MS = 3000
+const FIRST_MS = 1200
 
 // one step at a time, acted out in the garden; the reader steps through or plays the lot once
 export function StepHow({ hidden, space, method, step, onMethod, onStep, onCouncil }: StepHowProps) {
   const steps = HOW_TO[method]
   const current = steps[step]
   const last = step === steps.length - 1
-  const [playing, setPlaying] = useState(false)
-
-  useEffect(() => {
-    if (hidden) setPlaying(false)
-  }, [hidden])
+  const [wantPlay, setPlaying] = useState(false)
+  const [wasHidden, setWasHidden] = useState(hidden)
+  // opening or closing the panel stops play, and play ends on the last step
+  if (wasHidden !== hidden) {
+    setWasHidden(hidden)
+    setPlaying(false)
+  }
+  const playing = wantPlay && !last
 
   useEffect(() => {
     if (!playing) return
-    if (step >= steps.length - 1) {
-      setPlaying(false)
-      return
-    }
-    const timer = window.setTimeout(() => onStep(step + 1), PLAY_MS)
+    const timer = window.setTimeout(() => onStep(step + 1), step === 0 ? FIRST_MS : PLAY_MS)
     return () => window.clearTimeout(timer)
-  }, [playing, step, steps.length, onStep])
+  }, [playing, step, onStep])
 
   const go = (next: number) => {
     setPlaying(false)

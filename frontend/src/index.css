@@ -296,6 +296,30 @@
     }
   }
 
+  /* numbered note marker after a figure */
+  .ref-mark {
+    display: inline-block;
+    vertical-align: super;
+    margin-left: 3px;
+    padding: 1px 2px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: var(--leaf);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .ref-mark:hover,
+  .ref-mark.is-open {
+    background: var(--leaf-soft);
+    color: var(--canopy-deep);
+  }
+
   .fade-up {
     animation: fadeUp 0.34s var(--ease-out) both;
   }

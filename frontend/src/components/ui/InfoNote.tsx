@@ -4,10 +4,11 @@ import { Info } from 'lucide-react'
 
 interface InfoNoteProps {
   label: string
+  onToggle?: (open: boolean) => void
   children: ReactNode
 }
 
-export function InfoNote({ label, children }: InfoNoteProps) {
+export function InfoNote({ label, onToggle, children }: InfoNoteProps) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
 
@@ -15,7 +16,10 @@ export function InfoNote({ label, children }: InfoNoteProps) {
     <>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          setOpen(!open)
+          onToggle?.(!open)
+        }}
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={label}

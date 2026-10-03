@@ -22,8 +22,8 @@ export interface Council {
   goalYear: number
   goalBasis: GoalBasis
   goalSource: string
-  trees: number
-  perYear: number
+  // land area the 2018 mapping covers, square kilometres
+  areaKm2: number
 }
 
 export interface Suburb extends LatLng {
@@ -33,11 +33,16 @@ export interface Suburb extends LatLng {
   canopy: number
   canopyLevel: CanopyLevel
   heat: number
+  // share of measured suburbs that were cooler in 2018, 0 to 1
+  hotterThan: number
   band: HeatBand
   tall: number
   goal: number
-  treesNeeded: number
-  perYear: number
+  // null when the 2018 mapping has no usable figure for the suburb itself
+  areaKm2: number | null
+  treesNeeded: number | null
+  // trees needed spread evenly over the years left to the council's target year
+  perYear: number | null
   rank: number
   summary: string
   population: number | null

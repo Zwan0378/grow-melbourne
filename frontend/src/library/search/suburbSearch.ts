@@ -15,6 +15,10 @@ export function suburbKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 }
 
+export function suburbBySlug(slug: string): Suburb | null {
+  return UNIQUE_SUBURBS.find((s) => suburbKey(s.name) === slug) ?? null
+}
+
 export function suggestSuburbs(input: string): SuburbSuggestion[] {
   const needle = input.trim().toLowerCase()
   if (!needle) return []

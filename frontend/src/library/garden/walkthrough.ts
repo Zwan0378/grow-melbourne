@@ -284,7 +284,8 @@ export class Walkthrough {
     if (p <= 1) this.carry(this.potPlantMover, [NURSERY_STAND[0], NURSERY_STAND[1], DECK + IN_POT])
     else if (p === 2) this.carry(this.potPlantMover, inPot)
     else this.place(this.potPlantMover, inPot)
-    if (p === 3) this.pour(this.canPot, this.waterPot, potAt.clone().add(new Vector3(0, 0.34, 0)), Math.PI * (150 / 180))
+    // the can comes in from the open side of the balcony, away from the glass wall and the chair
+    if (p === 3) this.pour(this.canPot, this.waterPot, potAt.clone().add(new Vector3(0, 0.34, 0)), Math.PI * (-140 / 180))
     else this.carry(this.canPot, CAN_POT_HOME)
     this.waterPot.visible = p === 3 && !forward
     this.canPot.object.visible = p >= 0
@@ -315,7 +316,7 @@ export class Walkthrough {
   // eases the moving parts along their paths; returns true while any still moves
   step(dt: number): boolean {
     if (this.settled) return false
-    const k = ease(6, dt)
+    const k = ease(5, dt)
     let moving = false
     for (const m of this.movers) {
       const goal = m.path[0]

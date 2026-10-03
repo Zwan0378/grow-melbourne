@@ -2,12 +2,12 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-import { InfoNote } from '@/components/ui/InfoNote'
 import { SectionLabel } from '@/components/ui/SectionLabel'
-import { DATA_NOTES } from '@/data/councils'
+import { useLift } from '@/hooks/useLift'
 import { useReveal } from '@/hooks/useReveal'
 import { prefersReducedMotion, trackCardPointer } from '@/library/animation'
 import { Fireworks } from '@/pages/home/Fireworks'
+import { TargetSource } from '@/pages/home/TargetSource'
 import type { Suburb } from '@/types'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -17,6 +17,7 @@ const RADIUS = 118
 export function GoalReached({ suburb }: { suburb: Suburb }) {
   const council = suburb.council
   const { ref, state } = useReveal()
+  const { ref: liftRef, onToggle: onInfo, style: liftStyle } = useLift()
   const progress = useRef(0)
   const ahead = suburb.canopy - suburb.goal
 
@@ -63,7 +64,7 @@ export function GoalReached({ suburb }: { suburb: Suburb }) {
 
   return (
     <section data-home-section="goal" ref={ref} data-s={state} className="relative px-5 py-16 md:mt-[100px] md:px-14 md:py-20">
-      <div className="mx-auto max-w-[1240px]">
+      <div ref={liftRef} style={liftStyle} className="mx-auto max-w-[1240px] transition-transform duration-500">
         <div
           className="card reveal relative overflow-hidden rounded-[var(--r-lg)] border border-[rgba(42,112,71,.2)] bg-[rgba(42,112,71,.05)] px-6 py-9 md:px-12 md:py-10"
           onMouseMove={trackCardPointer}
@@ -155,14 +156,7 @@ export function GoalReached({ suburb }: { suburb: Suburb }) {
               </div>
 
               <div className="mt-5">
-                <InfoNote label="Where this target comes from">
-                  <p className="text-[12px] leading-relaxed text-[var(--ink-3)]">
-                    {council.goalBasis === 'council'
-                      ? `The City of ${council.name} publishes a ${council.goal} per cent canopy target for ${council.goalYear}.`
-                      : `The City of ${council.name} has no published canopy target, so the ${council.goal} per cent target for the ${council.region.toLowerCase()} region stands in.`}{' '}
-                    {DATA_NOTES.goal}
-                  </p>
-                </InfoNote>
+                <TargetSource suburb={suburb} onToggle={onInfo} />
               </div>
             </div>
           </div>

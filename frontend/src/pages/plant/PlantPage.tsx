@@ -297,7 +297,11 @@ export function PlantPage() {
             space={space}
             method={picked}
             step={stepAt}
-            onMethod={setPicked}
+            onMethod={(method) => {
+              // the other method starts from its first step
+              setPicked(method)
+              setHowStep(0)
+            }}
             onStep={setHowStep}
             onCouncil={(opener) => show('council', opener)}
           />
