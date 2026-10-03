@@ -52,7 +52,8 @@ export function AddressSearch({ value, busy, onChange, onSearch }: AddressSearch
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setOpen(false)
-    onSearch(cursor >= 0 ? options[cursor] : value)
+    // the list may already be closed, so only use a highlighted option that is still there
+    onSearch(options[cursor] ?? value)
   }
 
   const clear = () => {
@@ -69,6 +70,7 @@ export function AddressSearch({ value, busy, onChange, onSearch }: AddressSearch
       setCursor((cursor + step + options.length) % options.length)
     } else if (event.key === 'Escape') {
       setOpen(false)
+      setCursor(-1)
     }
   }
 

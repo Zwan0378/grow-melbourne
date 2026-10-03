@@ -293,7 +293,7 @@ export function PlantPage() {
           />
           <StepWhen hidden={step !== 'when'} month={month} now={NOW} garden={phase !== 'failed'} onMonth={setMonth} />
           <StepHow
-            hidden={step !== 'how'}
+            hidden={!open || step !== 'how'}
             space={space}
             method={picked}
             step={stepAt}

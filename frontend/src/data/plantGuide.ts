@@ -36,7 +36,6 @@ export const SPACES: readonly { id: GardenSpace; title: string; sub: string }[] 
   { id: 'pots', title: 'Pots only', sub: 'Balcony, courtyard or rental home' },
 ]
 
-export const spaceName = (space: GardenSpace) => SPACES.find((s) => s.id === space)!.title
 
 export type Season = 'summer' | 'autumn' | 'winter' | 'spring'
 

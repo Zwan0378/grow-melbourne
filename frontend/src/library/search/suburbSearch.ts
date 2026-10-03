@@ -1,6 +1,7 @@
 import { COUNCILS } from '@/data/councils'
 import { MELBOURNE_POSTCODE_RANGES, SUBURBS, UNIQUE_SUBURBS } from '@/data/suburbs'
-import type { Suburb, SuburbLookup, SuburbSuggestion } from '@/types'
+import { councilAt } from '@/library/search/councilSearch'
+import type { LatLng, Suburb, SuburbLookup, SuburbSuggestion } from '@/types'
 
 const NEAREST_LIMIT_KM = 6
 const SUGGESTION_LIMIT = 6
@@ -59,11 +60,13 @@ export function lookupSuburb(input: string): SuburbLookup {
   return { kind: 'unknown', query }
 }
 
-export function suburbAt(lat: number, lng: number): Suburb | null {
+// the suburb whose centre is nearest, within NEAREST_LIMIT_KM; councilId narrows it to that council's suburbs
+export function suburbAt(lat: number, lng: number, councilId?: string): Suburb | null {
   let nearest: Suburb | null = null
   let shortest = Infinity
 
   for (const suburb of SUBURBS) {
+    if (councilId && suburb.council.id !== councilId) continue
     const x = (suburb.lng - lng) * 88
     const y = (suburb.lat - lat) * 111
     const distance = Math.hypot(x, y)
@@ -74,4 +77,10 @@ export function suburbAt(lat: number, lng: number): Suburb | null {
   }
 
   return shortest > NEAREST_LIMIT_KM ? null : nearest
+}
+
+// for a report: the council comes from its boundary, so a point near a border is not handed to the neighbour
+export async function suburbForReport(point: LatLng): Promise<Suburb | null> {
+  const council = await councilAt(point.lat, point.lng)
+  return suburbAt(point.lat, point.lng, council?.id)
 }

@@ -50,9 +50,20 @@ def paint_blocks(features: list[dict], width: int, height: int) -> np.ndarray:
     draw = ImageDraw.Draw(canvas)
     for feature in features:
         value = int(round(feature["properties"]["canopy"] * 10)) + 1
-        for ring in feature["geometry"]["coordinates"][:1]:
-            points = [((lng - WEST) * sx, (y_north - mercator_y(lat)) * sy) for lng, lat in ring]
-            draw.polygon(points, fill=value)
+        outer, *holes = [
+            [((lng - WEST) * sx, (y_north - mercator_y(lat)) * sy) for lng, lat in ring]
+            for ring in feature["geometry"]["coordinates"]
+        ]
+        if not holes:
+            draw.polygon(outer, fill=value)
+            continue
+        # a block with holes is painted through a mask, so the blocks inside the holes keep their own value
+        mask = Image.new("1", (width, height), 0)
+        mask_draw = ImageDraw.Draw(mask)
+        mask_draw.polygon(outer, fill=1)
+        for hole in holes:
+            mask_draw.polygon(hole, fill=0)
+        canvas.paste(value, mask=mask)
 
     raw = np.asarray(canvas, dtype=np.float32)
     values = (raw - 1) / 10

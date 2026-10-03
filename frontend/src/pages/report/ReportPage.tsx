@@ -6,12 +6,12 @@ import { submitReport } from '@/library/api'
 import { REASON_SEP } from '@/data/reportReasons'
 import { streetAt } from '@/library/search/addressSearch'
 import { withinMelbourne } from '@/library/map/mapSetup'
-import { suburbAt, suburbKey } from '@/library/search/suburbSearch'
+import { suburbForReport, suburbKey } from '@/library/search/suburbSearch'
 import { ReportSubmitted } from '@/pages/report/ReportSubmitted'
 import { StepDescribe } from '@/pages/report/StepDescribe'
 import { StepLocation } from '@/pages/report/StepLocation'
 import { StepReview } from '@/pages/report/StepReview'
-import type { LatLng, Spot } from '@/types'
+import type { LatLng, Spot, Suburb } from '@/types'
 
 const STEPS = ['Choose the location', 'Describe the problem', 'Check and send']
 const DUPLICATE_RADIUS_M = 150
@@ -35,6 +35,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
   const [reference, setReference] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [refused, setRefused] = useState(false)
   const sendRef = useRef(0)
   useEffect(() => {
     if (!open) sendRef.current += 1
@@ -51,10 +52,23 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
       setReference(null)
       setSending(false)
       setFailed(false)
+      setRefused(false)
     }
   }
 
-  const nearest = useMemo(() => (point && withinMelbourne(point) ? suburbAt(point.lat, point.lng) : null), [point])
+  // the suburb (and so the council) the pin belongs to; async because the council boundaries load on demand
+  const [resolved, setResolved] = useState<{ point: LatLng; suburb: Suburb | null } | null>(null)
+  useEffect(() => {
+    if (!point || !withinMelbourne(point)) return
+    let live = true
+    suburbForReport(point).then((suburb) => {
+      if (live) setResolved({ point, suburb })
+    })
+    return () => {
+      live = false
+    }
+  }, [point])
+  const nearest = point && resolved?.point === point ? resolved.suburb : null
 
   const duplicates = useMemo(() => {
     if (!point) return []
@@ -66,7 +80,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
   }, [point, spots])
 
   const canContinue =
-    step === 0 ? !!point && !!nearest : step === 1 ? reasons.length > 0 : true
+    step === 0 ? !!point && !!nearest && !refused : step === 1 ? reasons.length > 0 : true
 
   const submit = async () => {
     const send = ++sendRef.current
@@ -214,6 +228,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
               suburb={nearest?.name}
               duplicates={duplicates}
               actions={<div className="flex justify-center">{advance}</div>}
+              onRefusal={setRefused}
             />
           )}
           {step === 1 && (

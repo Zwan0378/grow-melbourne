@@ -34,7 +34,8 @@ function flyThrough(section: HTMLElement, grid: HTMLElement, next: HTMLElement) 
   const rest = Array.from(section.querySelectorAll<HTMLElement>('[data-home-fade]'))
   const slot = section.querySelector<HTMLElement>('[data-home-slot]')!
   gsap.set(section, { zIndex: 2, pointerEvents: 'none' })
-  gsap.set([grid, slot], { pointerEvents: 'auto' })
+  // the cards, the suburb switcher and the notes stay clickable until the notes fade out below
+  gsap.set([grid, slot, ...rest], { pointerEvents: 'auto' })
   const tail = grid.getBoundingClientRect().bottom - section.getBoundingClientRect().top + FLY_GAP
   const length = cards.length * CARD_SCROLL + tail
   gsap.set(next, { marginTop: () => -section.offsetHeight })

@@ -2,14 +2,14 @@ import type { MapLibreMap, PaddingOptions } from 'maplibre-gl'
 
 import { COUNCILS } from '@/data/councils'
 import { MELBOURNE_CENTRE, fitBounds, flyTo, withinMelbourne } from '@/library/map/mapSetup'
-import { addressLine, photon } from '@/library/search/addressSearch'
+import { photon } from '@/library/search/addressSearch'
 import { lookupSuburb } from '@/library/search/suburbSearch'
 
 export type Bounds = [[number, number], [number, number]]
 
 export type PlaceTarget =
-  | { kind: 'area'; name: string; bounds: Bounds }
-  | { kind: 'point'; name: string; lat: number; lng: number; zoom: number }
+  | { kind: 'area'; bounds: Bounds }
+  | { kind: 'point'; lat: number; lng: number; zoom: number }
 
 export type PlaceLookup =
   | { kind: 'empty' }
@@ -65,14 +65,14 @@ export async function locatePlace(query: string): Promise<PlaceLookup> {
   const needle = text.toLowerCase().replace(/^(city|shire) of /, '')
   const council = COUNCILS.find((c) => c.name.toLowerCase() === needle)
   if (council) {
-    return { kind: 'found', target: { kind: 'area', name: council.name, bounds: await councilBounds(council.id) } }
+    return { kind: 'found', target: { kind: 'area', bounds: await councilBounds(council.id) } }
   }
 
   const suburb = lookupSuburb(text)
   if (suburb.kind === 'outside') return { kind: 'outside', query: text }
   if (suburb.kind === 'found') {
-    const { name, lat, lng } = suburb.suburb
-    return { kind: 'found', target: { kind: 'point', name, lat, lng, zoom: SUBURB_ZOOM } }
+    const { lat, lng } = suburb.suburb
+    return { kind: 'found', target: { kind: 'point', lat, lng, zoom: SUBURB_ZOOM } }
   }
 
   const [feature] = await photon({
@@ -86,11 +86,10 @@ export async function locatePlace(query: string): Promise<PlaceLookup> {
 
   const [lng, lat] = feature.geometry.coordinates
   if (!withinMelbourne({ lat, lng })) return { kind: 'outside', query: text }
-  const name = addressLine(feature.properties)
   const extent = feature.properties.extent
   if (extent) {
     const [west, north, east, south] = extent
-    return { kind: 'found', target: { kind: 'area', name, bounds: [[west, south], [east, north]] } }
+    return { kind: 'found', target: { kind: 'area', bounds: [[west, south], [east, north]] } }
   }
-  return { kind: 'found', target: { kind: 'point', name, lat, lng, zoom: ADDRESS_ZOOM } }
+  return { kind: 'found', target: { kind: 'point', lat, lng, zoom: ADDRESS_ZOOM } }
 }

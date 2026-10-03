@@ -428,8 +428,6 @@ const PARSED = SUBURB_ROWS.map((row) => {
     areaKm2: hasOwnFigure && area >= 0 ? area : null,
     canopyLevel: (hasOwnFigure ? 'suburb' : 'council') as CanopyLevel,
     population: abs?.population ?? null,
-    populationDensity: abs?.densityPerKm2 ?? null,
-    seifaIrsdDecile: abs?.irsdDecile ?? null,
   }
 })
 

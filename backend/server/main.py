@@ -12,7 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND / "scoring"))
@@ -23,6 +23,20 @@ from .store import PostgresReportStore, ReportStore
 
 TTL_DAYS = 60
 SALT = "grow-melbourne"
+# the reasons a report may carry, the same list as frontend/src/data/reportReasons.ts
+REASON_SEP = " | "
+MAX_REASONS = 4
+REPORT_REASONS = frozenset({
+    "No shade on the footpath",
+    "School or childcare walking route",
+    "Shopping strip or high street",
+    "Playground or park needs shade",
+    "Bus stop or station approach",
+    "Car park with no canopy",
+    "Empty nature strip",
+    "Empty tree pit or stump",
+    "Tree removed and not replaced",
+})
 SPOT_ID = re.compile(r"^cell_-?\d+_-?\d+$")
 ORIGINS = os.environ.get(
     "GM_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
@@ -49,6 +63,20 @@ class ReportDraft(BaseModel):
     street: str | None = Field(default=None, max_length=120)
     reason: str = Field(min_length=1, max_length=400)
     suburbKey: str = Field(min_length=1, max_length=80)
+
+    @field_validator("reason")
+    @classmethod
+    def known_reasons(cls, value: str) -> str:
+        """One to MAX_REASONS distinct reasons from the fixed list, stored in their canonical form."""
+        reasons = [part.strip() for part in value.split("|")]
+        if not 1 <= len(reasons) <= MAX_REASONS:
+            raise ValueError(f"choose 1 to {MAX_REASONS} reasons")
+        if len(set(reasons)) != len(reasons):
+            raise ValueError("each reason once")
+        unknown = [r for r in reasons if r not in REPORT_REASONS]
+        if unknown:
+            raise ValueError(f"unknown reason: {unknown[0]}")
+        return REASON_SEP.join(reasons)
 
 def now_utc() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)

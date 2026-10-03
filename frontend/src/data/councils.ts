@@ -1,6 +1,6 @@
 import type { Council, GoalBasis, HeatBand } from '@/types'
 
-// name, region, canopy %, heat, tall %, goal %, goal year, goal basis, goal source, area km2 covered by the 2018 data
+// name, region, canopy %, heat, tall %, goal %, goal year, goal basis, goal source, area km2 covered by the 2018 data (kept for reference, not read)
 const COUNCIL_ROWS: ReadonlyArray<
   readonly [string, string, number, number, number, number, number, GoalBasis, string, number]
 > = [
@@ -63,7 +63,7 @@ export function bandColour(band: HeatBand): string {
 const RANKED = [...COUNCIL_ROWS].sort((a, b) => b[2] - a[2])
 
 export const COUNCILS: Council[] = RANKED.map(
-  ([name, region, canopy, heat, tall, goal, goalYear, goalBasis, goalSource, areaKm2]) => ({
+  ([name, region, canopy, heat, tall, goal, goalYear, goalBasis, goalSource]) => ({
     id: name.toLowerCase().replace(/[^a-z]+/g, '-'),
     name,
     region,
@@ -74,7 +74,6 @@ export const COUNCILS: Council[] = RANKED.map(
     goalYear,
     goalBasis,
     goalSource,
-    areaKm2,
   }),
 )
 

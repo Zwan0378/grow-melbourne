@@ -451,8 +451,12 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     try {
       const result = await locatePlace(text)
       if (search !== placeRef.current) return
-      if (result.kind === 'found') flyToPlace(baseMap.current!, result.target, viewPadding(), duration())
-      else if (result.kind === 'outside') setPlaceNote(PLACE_NOTES.outside(result.query))
+      if (result.kind === 'found') {
+        // a typed place replaces any point picked on the map, so the list and a report follow it
+        pickRef.current += 1
+        setPicked(null)
+        flyToPlace(baseMap.current!, result.target, viewPadding(), duration())
+      } else if (result.kind === 'outside') setPlaceNote(PLACE_NOTES.outside(result.query))
       else if (result.kind === 'unknown') setPlaceNote(PLACE_NOTES.unknown(result.query))
     } catch {
       if (search === placeRef.current) setPlaceNote(PLACE_NOTES.down)

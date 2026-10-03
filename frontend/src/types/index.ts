@@ -22,8 +22,6 @@ export interface Council {
   goalYear: number
   goalBasis: GoalBasis
   goalSource: string
-  // land area the 2018 mapping covers, square kilometres
-  areaKm2: number
 }
 
 export interface Suburb extends LatLng {
@@ -46,8 +44,6 @@ export interface Suburb extends LatLng {
   rank: number
   summary: string
   population: number | null
-  populationDensity: number | null
-  seifaIrsdDecile: number | null
 }
 
 export interface SuburbSuggestion {

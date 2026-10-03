@@ -5,6 +5,7 @@ import { Check } from 'lucide-react'
 
 import { Ref } from '@/components/ui/Ref'
 import { SectionLabel } from '@/components/ui/SectionLabel'
+import { yearsToGoal } from '@/data/suburbs'
 import { useLift } from '@/hooks/useLift'
 import { useReveal } from '@/hooks/useReveal'
 import { prefersReducedMotion, trackCardPointer } from '@/library/animation'
@@ -51,7 +52,8 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
     () =>
       counted
         ? [
-            ...YEARS.map((year) => ({
+            // only the milestones that fall before the target year
+            ...YEARS.filter((year) => year < yearsToGoal(council.goalYear)).map((year) => ({
               at: Math.min(0.92, (perYear * year) / treesNeeded),
               title: year === 1 ? 'One year at an even pace' : `${year} years at an even pace`,
               label: year === 1 ? '1 year' : `${year} years`,

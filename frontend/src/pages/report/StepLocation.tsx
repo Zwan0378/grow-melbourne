@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode, RefObject } from 'react'
-import { Marker, type MapLibreMap } from 'maplibre-gl'
+import { Marker, type MapLibreMap, type PointLike } from 'maplibre-gl'
 import { MapPin, Search, TriangleAlert } from 'lucide-react'
 
 import { CanopyLegend } from '@/components/map/CanopyLegend'
@@ -44,6 +44,16 @@ interface StepLocationProps {
   suburb?: string
   duplicates: Spot[]
   actions: ReactNode
+  // tells the page when the pin cannot be used, so it cannot be sent
+  onRefusal: (refused: boolean) => void
+}
+
+// the same test a click gets: nothing on a building or a road
+function refusalAt(map: MapLibreMap, pixel: PointLike): Refusal | null {
+  const buildings = BUILDING_LAYERS.filter((id) => map.getLayer(id))
+  if (map.queryRenderedFeatures(pixel, { layers: buildings }).length) return 'building'
+  if (map.queryRenderedFeatures(pixel, { layers: roadLayers(map) }).length) return 'road'
+  return null
 }
 
 export function StepLocation({
@@ -58,6 +68,7 @@ export function StepLocation({
   suburb,
   duplicates,
   actions,
+  onRefusal,
 }: StepLocationProps) {
   const pinsRef = useRef<Marker[]>([])
   const [jumpNote, setJumpNote] = useState<string | null>(null)
@@ -69,21 +80,49 @@ export function StepLocation({
     setSeenPoint(point)
     if (!point) setRefusal(null)
   }
+  const clicked = useRef(false)
+
+  const refuse = useCallback(
+    (kind: Refusal | null) => {
+      setRefusal(kind)
+      onRefusal(kind !== null)
+    },
+    [onRefusal],
+  )
 
   const onMap = useCallback(
     (map: MapLibreMap) => {
       map.on('click', (event) => {
-        if (map.getZoom() < PIN_ZOOM) return setRefusal('zoom')
-        const buildings = BUILDING_LAYERS.filter((id) => map.getLayer(id))
-        if (map.queryRenderedFeatures(event.point, { layers: buildings }).length) return setRefusal('building')
-        if (map.queryRenderedFeatures(event.point, { layers: roadLayers(map) }).length) return setRefusal('road')
-        setRefusal(null)
+        if (map.getZoom() < PIN_ZOOM) return refuse('zoom')
+        const refused = refusalAt(map, event.point)
+        if (refused) return refuse(refused)
+        refuse(null)
+        clicked.current = true
         setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng })
       })
     },
-    [setPoint],
+    [setPoint, refuse],
   )
   const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({ green, onMap })
+
+  // a pin that came from the Explore map gets the same check once this map has drawn that spot
+  useEffect(() => {
+    if (!open || !point) return
+    if (clicked.current) {
+      clicked.current = false
+      return
+    }
+    const map = baseMap.current!
+    const check = () => {
+      if (map.getZoom() < PIN_ZOOM) return
+      refuse(refusalAt(map, map.project([point.lng, point.lat])))
+    }
+    map.once('idle', check)
+    map.triggerRepaint()
+    return () => {
+      map.off('idle', check)
+    }
+  }, [open, point, baseMap, refuse])
 
   useEffect(() => {
     const source = from.current
