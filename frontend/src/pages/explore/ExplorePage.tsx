@@ -207,7 +207,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
   const [panelOpen, setPanelOpen] = useState(false)
   const [supported, setSupported] = useState<Set<string>>(new Set())
   const [supportFailed, setSupportFailed] = useState(false)
-  const [searchKey, setSearchKey] = useState(0)
   const [wasGreen, setWasGreen] = useState(green)
   if (wasGreen !== green) {
     setWasGreen(green)
@@ -431,10 +430,10 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     searchRef.current += 1
     pickRef.current += 1
     clearMarks()
+    setQuery('')
     setPicked(null)
     setHighlighted(null)
     setCanopyState({ kind: 'idle' })
-    setSearchKey((key) => key + 1)
     map.flyTo({
       center: [MELBOURNE_CENTRE.lng, MELBOURNE_CENTRE.lat],
       zoom: 11,
@@ -634,9 +633,9 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
         {green ? (
           <CanopyPanel
             state={canopyState}
-            searchKey={searchKey}
-            initialQuery={query}
+            query={query}
             highlighted={highlighted}
+            onQuery={setQuery}
             onSearch={onSearch}
             onClear={onClear}
             onLandUse={onLandUse}

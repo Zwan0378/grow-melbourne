@@ -17,23 +17,15 @@ export type CanopyState =
 
 interface CanopyPanelProps {
   state: CanopyState
-  searchKey: number
-  initialQuery: string
+  query: string
   highlighted: string | null
+  onQuery: (value: string) => void
   onSearch: (place: GeocodeResult | string) => void
   onClear: () => void
   onLandUse: (cover: LandUseCover) => void
 }
 
-export function CanopyPanel({
-  state,
-  searchKey,
-  initialQuery,
-  highlighted,
-  onSearch,
-  onClear,
-  onLandUse,
-}: CanopyPanelProps) {
+export function CanopyPanel({ state, query, highlighted, onQuery, onSearch, onClear, onLandUse }: CanopyPanelProps) {
   const active = state.kind === 'covered' ? state.score.landUse.find((cover) => cover.cat === highlighted) : undefined
 
   return (
@@ -44,12 +36,7 @@ export function CanopyPanel({
           How much tree cover is around you?
         </h1>
         <div className="mt-4">
-          <AddressSearch
-            key={searchKey}
-            busy={state.kind === 'loading'}
-            initial={initialQuery}
-            onSearch={onSearch}
-          />
+          <AddressSearch value={query} busy={state.kind === 'loading'} onChange={onQuery} onSearch={onSearch} />
         </div>
 
         {state.kind !== 'idle' && state.kind !== 'loading' && (

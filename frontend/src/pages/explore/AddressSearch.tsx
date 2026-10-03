@@ -1,26 +1,27 @@
 import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 
 import { suggestAddresses } from '@/library/search/addressSearch'
 import type { GeocodeResult } from '@/types'
 
 interface AddressSearchProps {
+  value: string
   busy: boolean
-  initial: string
+  onChange: (value: string) => void
   onSearch: (place: GeocodeResult | string) => void
 }
 
 const MIN_CHARS = 3
 const DEBOUNCE_MS = 350
 
-export function AddressSearch({ busy, initial, onSearch }: AddressSearchProps) {
-  const [query, setQuery] = useState(initial)
+// the text lives in the page so a map pick and a mode switch show up here too
+export function AddressSearch({ value, busy, onChange, onSearch }: AddressSearchProps) {
   const [open, setOpen] = useState(false)
   const [found, setFound] = useState<{ text: string; places: GeocodeResult[] | null }>({ text: '', places: [] })
   const [cursor, setCursor] = useState(-1)
   const listId = useId()
 
-  const text = query.trim()
+  const text = value.trim()
   const asking = open && text.length >= MIN_CHARS
   const answered = asking && found.text === text
   const options = answered ? (found.places ?? []) : []
@@ -42,7 +43,7 @@ export function AddressSearch({ busy, initial, onSearch }: AddressSearchProps) {
   }, [text, asking])
 
   const choose = (place: GeocodeResult) => {
-    setQuery(place.displayName)
+    onChange(place.displayName)
     setOpen(false)
     setCursor(-1)
     onSearch(place)
@@ -51,7 +52,13 @@ export function AddressSearch({ busy, initial, onSearch }: AddressSearchProps) {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setOpen(false)
-    onSearch(cursor >= 0 ? options[cursor] : query)
+    onSearch(cursor >= 0 ? options[cursor] : value)
+  }
+
+  const clear = () => {
+    onChange('')
+    setOpen(false)
+    setCursor(-1)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -77,9 +84,9 @@ export function AddressSearch({ busy, initial, onSearch }: AddressSearchProps) {
         </label>
         <input
           id="address"
-          value={query}
+          value={value}
           onChange={(event) => {
-            setQuery(event.target.value)
+            onChange(event.target.value)
             setOpen(true)
             setCursor(-1)
           }}
@@ -95,6 +102,16 @@ export function AddressSearch({ busy, initial, onSearch }: AddressSearchProps) {
           aria-activedescendant={cursor >= 0 ? `${listId}-${cursor}` : undefined}
           className="min-w-0 flex-1 bg-transparent py-2 text-[14px] outline-none placeholder:text-[var(--ink-3)]"
         />
+        {value && (
+          <button
+            type="button"
+            onClick={clear}
+            aria-label="Clear address"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[var(--ink-3)] hover:bg-[var(--sunk)]"
+          >
+            <X size={13} strokeWidth={2} />
+          </button>
+        )}
         <button
           type="submit"
           disabled={busy}
