@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 
 import { NavBar } from '@/components/layout/NavBar'
-import { MONTHS, STEPS } from '@/data/plantGuide'
+import { HOW_TO, MONTHS, STEPS } from '@/data/plantGuide'
 import type { PlantMethod, PlantStep } from '@/data/plantGuide'
 import { createGarden } from '@/library/garden/garden'
 import type { Garden, GardenTarget, GardenView } from '@/library/garden/garden'
@@ -12,7 +12,7 @@ import { StepHow } from '@/pages/plant/StepHow'
 import { StepList } from '@/pages/plant/StepList'
 import { StepWhat } from '@/pages/plant/StepWhat'
 import { StepWhen } from '@/pages/plant/StepWhen'
-import type { Council, GardenSpace } from '@/types'
+import type { GardenSpace } from '@/types'
 
 const NOW = new Date().getMonth() + 1
 // below the lg breakpoint the panel is a bottom sheet; on phones the step list sits at the bottom too
@@ -38,6 +38,7 @@ const isSpace = (target: GardenTarget): target is GardenSpace => target === 'bed
 export function PlantPage() {
   const stageRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const skyRef = useRef<HTMLCanvasElement>(null)
   const panelRef = useRef<HTMLElement>(null)
   const listRef = useRef<HTMLElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -53,23 +54,31 @@ export function PlantPage() {
   const [hover, setHover] = useState<GardenTarget | null>(null)
   const [step, setStep] = useState<PlantStep>('what')
   const [open, setOpen] = useState(false)
-  const [done, setDone] = useState<ReadonlySet<PlantStep>>(() => new Set())
+  const [found, setFound] = useState(false)
   const [space, setSpace] = useState<GardenSpace | null>(null)
   const [picked, setPicked] = useState<PlantMethod>('ground')
+  const [howStep, setHowStep] = useState(0)
   const [month, setMonth] = useState(NOW)
-  const [council, setCouncil] = useState<Council | null>(null)
   const [listOpen, setListOpen] = useState(() => window.matchMedia(ROOMY).matches)
   const [nudge, setNudge] = useState(0)
 
-  // a chosen space decides the method; without one the reader picks it in step 3
-  const method: PlantMethod = space ? (space === 'pots' ? 'pot' : 'ground') : picked
-  const view: GardenView | null = !open ? null : step === 'how' ? (method === 'pot' ? 'how-pot' : 'how-ground') : step
+  // the pot has fewer steps, so a change of method can land past its end
+  const stepAt = Math.min(howStep, HOW_TO[picked].length - 1)
+  const view: GardenView | null = !open
+    ? null
+    : step === 'how'
+      ? picked === 'pot' ? 'how-pot' : 'how-ground'
+      : step === 'what' && space
+        ? `what-${space}`
+        : step
   const panel = PANEL[step]
   const numbered = STEPS.find((s) => s.id === step)
 
-  const markDone = (next: PlantStep) => setDone((current) => new Set(current).add(next))
-
-  const hide = () => setOpen(false)
+  // the walkthrough starts over whenever its panel is left
+  const hide = () => {
+    setOpen(false)
+    setHowStep(0)
+  }
 
   const show = (next: PlantStep, opener: HTMLElement | null) => {
     touched.current = true
@@ -77,13 +86,15 @@ export function PlantPage() {
     openerRef.current = opener
     setStep(next)
     setOpen(true)
-    if (next === 'when' || next === 'how') markDone(next)
+    // the space chosen in step 1 picks the method, and the reader can still switch
+    if (next === 'how' && space) setPicked(space === 'pots' ? 'pot' : 'ground')
+    if (next !== 'how') setHowStep(0)
     bodyRef.current!.scrollTop = 0
   }
 
-  const chooseSpace = (next: GardenSpace, fromGarden: boolean) => {
+  const chooseSpace = (next: GardenSpace | null, fromGarden: boolean) => {
     setSpace(next)
-    if (fromGarden) document.getElementById(`plant-space-${next}`)!.focus({ preventScroll: true })
+    if (fromGarden && next) document.getElementById(`plant-space-${next}`)!.focus({ preventScroll: true })
   }
 
   const hoverUI = (target: GardenTarget | null) => {
@@ -96,7 +107,7 @@ export function PlantPage() {
   })
 
   useEffect(() => {
-    const garden = createGarden(stageRef.current!, canvasRef.current!, {
+    const garden = createGarden(stageRef.current!, canvasRef.current!, skyRef.current!, {
       onProgress: (share) => setProgress(Math.min(1, share)),
       onReady: () => setPhase('ready'),
       onFail: () => setPhase('failed'),
@@ -136,8 +147,10 @@ export function PlantPage() {
   }, [view, listOpen])
 
   useEffect(() => gardenRef.current?.setZones(open && step === 'what'), [open, step])
-  useEffect(() => gardenRef.current?.setPit(view === 'how-ground'), [view])
-  useEffect(() => gardenRef.current?.setMonth(open && step === 'when' ? month : NOW), [open, step, month])
+  // the garden acts out the open step of the walkthrough
+  useEffect(() => gardenRef.current?.setHow(view === 'how-ground' || view === 'how-pot' ? { method: picked, step: stepAt } : null), [view, picked, stepAt])
+  // the chosen month stays on the garden after the panel closes
+  useEffect(() => gardenRef.current?.setMonth(month), [month])
   useEffect(() => gardenRef.current?.setSpace(space), [space])
 
   // focus moves to the panel title, and back to whatever opened the panel once it closes
@@ -199,7 +212,6 @@ export function PlantPage() {
           labels={labels}
           ready={phase === 'ready'}
           open={open ? step : null}
-          done={done}
           space={space}
           hover={hover}
           nudge={nudge}
@@ -237,12 +249,14 @@ export function PlantPage() {
         ref={listRef}
         expanded={listOpen}
         open={open ? step : null}
-        done={done}
         onToggle={() => setListOpen((value) => !value)}
         onOpen={show}
       />
 
       {open && <div className="fixed inset-0 z-[880] bg-[rgb(31_42_34/30%)] lg:hidden" onClick={hide} />}
+
+      {/* the birds fly over the garden and its chips, under the step list and the nav bar */}
+      <canvas ref={skyRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[450] block h-full w-full" />
 
       <aside
         ref={panelRef}
@@ -251,7 +265,7 @@ export function PlantPage() {
         className={`plant-panel ${open ? 'is-open' : ''}`}
       >
         <div className="flex items-center gap-3 border-b border-[var(--line)] py-3 pl-4 pr-3.5">
-          {numbered && <StepNumber num={numbered.num} done={done.has(step)} />}
+          {numbered && <StepNumber num={numbered.num} />}
           <h2
             ref={titleRef}
             id="plant-panel-title"
@@ -260,12 +274,7 @@ export function PlantPage() {
           >
             {panel.title}
           </h2>
-          <button
-            type="button"
-            onClick={hide}
-            aria-label="Close and go back to the garden"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--line)] transition-colors hover:border-[var(--leaf-line)]"
-          >
+          <button type="button" onClick={hide} aria-label="Close and go back to the garden" className="plant-close">
             <X size={18} strokeWidth={2} />
           </button>
         </div>
@@ -275,12 +284,10 @@ export function PlantPage() {
             hidden={step !== 'what'}
             space={space}
             hoverSpace={hover && isSpace(hover) ? hover : null}
-            council={council}
             onSpace={(next) => chooseSpace(next, false)}
             onHoverSpace={hoverUI}
-            onCouncil={setCouncil}
             onFound={() => {
-              markDone('what')
+              setFound(true)
               gardenRef.current?.growSeedling()
             }}
           />
@@ -288,8 +295,10 @@ export function PlantPage() {
           <StepHow
             hidden={step !== 'how'}
             space={space}
-            method={method}
+            method={picked}
+            step={stepAt}
             onMethod={setPicked}
+            onStep={setHowStep}
             onCouncil={(opener) => show('council', opener)}
           />
           <section hidden={step !== 'council'} className="space-y-4">
@@ -298,7 +307,7 @@ export function PlantPage() {
               council's own channel.
             </p>
             <a
-              href={council ? `#/councils/${council.id}/plant` : '#/councils'}
+              href="#/councils"
               className="flex min-h-[48px] items-center justify-center rounded-full bg-[var(--leaf)] px-6 text-[15px] font-semibold text-[var(--on-leaf)] transition-colors hover:bg-[var(--leaf-bright)]"
             >
               Open the Councils page
@@ -312,7 +321,7 @@ export function PlantPage() {
             type="button"
             onClick={() => (panel.go ? show(panel.go, openerRef.current) : hide())}
             className={`min-h-[48px] w-full rounded-full border text-[15px] font-semibold transition-colors ${
-              step !== 'what' || done.has('what')
+              step !== 'what' || found
                 ? 'border-[var(--leaf)] bg-[var(--leaf)] text-[var(--on-leaf)] hover:bg-[var(--leaf-bright)]'
                 : 'border-[var(--leaf-line)] bg-[var(--card)] text-[var(--leaf)] hover:border-[var(--leaf)]'
             }`}

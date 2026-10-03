@@ -26,7 +26,7 @@ export default function App() {
   if (hash.startsWith('#/councils'))
     return (
       <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
-        <CouncilsPage councilId={hash.split('/')[2] || null} fromPlant={hash.split('/')[3] === 'plant'} />
+        <CouncilsPage councilId={hash.split('/')[2] || null} />
       </Suspense>
     )
 

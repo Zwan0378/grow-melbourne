@@ -16,20 +16,14 @@ export function ExtraIcon({ id }: { id: 'guide' | 'council' }) {
   )
 }
 
-export function StepNumber({ num, done }: { num: string; done: boolean }) {
-  return (
-    <span className="step-num">
-      {num}
-      {done && <span className="step-tick tick-in" />}
-    </span>
-  )
+export function StepNumber({ num }: { num: string }) {
+  return <span className="step-num">{num}</span>
 }
 
 interface GardenChipsProps {
   labels: Map<GardenTarget, HTMLElement>
   ready: boolean
   open: PlantStep | null
-  done: ReadonlySet<PlantStep>
   space: GardenSpace | null
   hover: GardenTarget | null
   nudge: number
@@ -42,7 +36,6 @@ export function GardenChips({
   labels,
   ready,
   open,
-  done,
   space,
   hover,
   nudge,
@@ -76,13 +69,15 @@ export function GardenChips({
 
   // chips other than the open step fade back while a panel is open
   const state = (id: PlantStep) => (open === id ? 'is-active' : open ? 'is-dim' : '')
+  // step 1 leaves only the three space chips on the garden, and the walkthrough in step 3 has it to itself
+  const chosen = open === 'what' || open === 'how'
 
   return (
     <div className={`pointer-events-none absolute inset-0 ${open ? 'is-panel-open' : ''}`}>
       {STEPS.map((step, index) =>
         hot(
           step.id,
-          true,
+          !chosen,
           state(step.id),
           <button
             type="button"
@@ -91,7 +86,7 @@ export function GardenChips({
             onClick={(event) => onOpen(step.id, event.currentTarget)}
             {...pointer(step.id)}
           >
-            <StepNumber key={step.id === 'what' ? nudge : 0} num={step.num} done={done.has(step.id)} />
+            <StepNumber key={step.id === 'what' ? nudge : 0} num={step.num} />
             <span className="flex flex-col leading-[1.2]">
               <span className="text-[14px] font-semibold max-md:text-[13px]">{step.title}</span>
               <span className="garden-chip-sub">{step.sub}</span>
@@ -104,7 +99,7 @@ export function GardenChips({
       {SPACES.map((option) =>
         hot(
           option.id,
-          open === 'what',
+          open === 'what' && (!space || space === option.id),
           `garden-zone ${space === option.id ? 'is-selected' : ''}`,
           <button type="button" className="garden-chip" onClick={() => onSpace(option.id)} {...pointer(option.id)}>
             {option.title}
@@ -115,7 +110,7 @@ export function GardenChips({
       {EXTRAS.map((extra) =>
         hot(
           extra.id,
-          true,
+          !chosen,
           state(extra.id),
           <button
             type="button"

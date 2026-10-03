@@ -38,76 +38,130 @@ export const SPACES: readonly { id: GardenSpace; title: string; sub: string }[] 
 
 export const spaceName = (space: GardenSpace) => SPACES.find((s) => s.id === space)!.title
 
-// December to February is summer; the window runs from autumn to the end of spring
-export const isSummer = (month: number) => month === 12 || month <= 2
+export type Season = 'summer' | 'autumn' | 'winter' | 'spring'
 
-export function monthStatus(month: number): { kind: 'in' | 'late' | 'out'; heading: string; text: string } {
-  if (isSummer(month)) return { kind: 'out', heading: 'Summer', text: 'Avoid planting now. Wait for autumn.' }
-  if (month === 11)
-    return {
-      kind: 'late',
-      heading: 'Late in the window',
-      text: 'Summer is close. Plant in a pot now and move it into the ground next autumn.',
-    }
-  return { kind: 'in', heading: 'A good month to plant', text: `${MONTHS[month - 1]} is inside Melbourne's planting window.` }
+// December to February is summer; the planting window runs from autumn to the end of spring
+export const seasonOf = (month: number): Season =>
+  month === 12 || month <= 2 ? 'summer' : month <= 5 ? 'autumn' : month <= 8 ? 'winter' : 'spring'
+
+// what to expect from planting in each season, and how to give the plant its best chance
+export const SEASONS: Record<Season, { title: string; months: string; verdict: string; hard: boolean; advice: readonly string[] }> = {
+  autumn: {
+    title: 'Autumn',
+    months: 'March to May',
+    verdict: 'The best time to plant',
+    hard: false,
+    advice: [
+      'The soil is still warm, the rain is coming and the heat has gone, so roots settle in before next summer.',
+      'Water in well on the day, then mulch to hold the moisture.',
+      'Earlier is better: every extra week of autumn is a week more of root growth.',
+    ],
+  },
+  winter: {
+    title: 'Winter',
+    months: 'June to August',
+    verdict: 'A good time to plant',
+    hard: false,
+    advice: [
+      'Little grows above ground, but roots keep settling into the cool, wet soil.',
+      'Keep frost-tender plants in a pot until spring.',
+      'Dig on a dry day; wet soil packs down and drowns new roots.',
+    ],
+  },
+  spring: {
+    title: 'Spring',
+    months: 'September to November',
+    verdict: 'A good time to plant',
+    hard: false,
+    advice: [
+      'Plants take off now, but summer is close: the earlier you plant, the better they cope with it.',
+      'Water deeply through the first summer; new roots dry out fast.',
+      'From November, a pot you can move into shade is the safer choice.',
+    ],
+  },
+  summer: {
+    title: 'Summer',
+    months: 'December to February',
+    verdict: 'Plant only if you must',
+    hard: true,
+    advice: [
+      'Young plants are most likely to die now: their roots cannot keep up with days above 30 °C, and the soil dries out in a day.',
+      'If you must, plant in the evening, soak the hole first, mulch thickly and shade the plant on hot days.',
+      'Water every day or two for the first few weeks, and every day in a heatwave.',
+      'Or keep it in a pot in the shade and plant it out in autumn.',
+    ],
+  },
 }
 
-interface HowStep {
+export interface HowStep {
   title: string
-  text?: string
+  text: string
   source?: string
+  link?: { label: string; href: string }
 }
 
-const WATER: HowStep = { title: 'Water', text: 'Water deeply after planting, and keep watering through the first summer.' }
-
+// each step is acted out in the garden as the reader moves through it
 export const HOW_TO: Record<PlantMethod, readonly HowStep[]> = {
   ground: [
     {
       title: 'Check before you dig',
-      text: 'Look for underground pipes and cables, and overhead lines, before you start.',
-      source: 'Before You Dig Australia, a free service',
+      text: 'Ask Before You Dig Australia where pipes and cables run, and keep a new tree at least a metre clear of them.',
+      source: 'Before You Dig Australia · Energy Safe Victoria',
+      link: { label: 'Lodge a free enquiry', href: 'https://www.byda.com.au' },
     },
-    { title: 'Keep 1 metre clear', text: 'Plant new trees at least 1 metre from service lines.', source: 'Energy Safe Victoria' },
-    { title: 'Dig and plant', text: 'Dig the hole and plant at the right depth.' },
-    { title: 'Mulch', text: 'Spread mulch around the new plant.' },
-    WATER,
+    {
+      title: 'Dig the hole',
+      text: 'Two to three times as wide as the root ball, and no deeper. The ball should sit on firm soil that has not been dug.',
+    },
+    {
+      title: 'Check the roots',
+      text: 'Slide the plant out of its pot. Find the root flare, where the trunk widens into roots, and tease out any roots circling the ball.',
+    },
+    {
+      title: 'Set the depth',
+      text: 'Stand it in the hole with the root flare level with the ground. Planted too deep, a tree can rot at the base of the trunk.',
+    },
+    {
+      title: 'Backfill and water in',
+      text: 'Fill the hole with the soil you dug out and firm it gently. Water slowly and deeply so the soil settles round the roots.',
+    },
+    { title: 'Mulch', text: 'Spread mulch 5 to 7.5 cm deep in a wide ring, and keep it clear of the trunk.' },
+    {
+      title: 'Stake only if needed',
+      text: 'A tree that stands on its own grows a stronger trunk. If it needs support, use two stakes outside the root ball and soft, loose ties.',
+    },
+    {
+      title: 'All planted',
+      text: 'Water deeply once or twice a week through the first summer, and loosen the ties as the trunk thickens.',
+    },
   ],
   pot: [
+    { title: 'Choose the pot', text: 'About 45 cm across, with drainage holes and pot feet so water can run out underneath.' },
+    { title: 'Add potting mix', text: 'Use a quality potting mix and stop a few centimetres below the rim, so there is room to water.' },
     {
-      title: 'Choose the pot',
-      text: '2–5 cm wider than the root ball. For shrubs or small trees: 40–50 cm across, 30–40 litres, at least 40 cm deep, with holes that drain.',
+      title: 'Plant it',
+      text: 'Slide the plant out of its pot, loosen any circling roots and set it with the root flare just above the mix.',
     },
-    { title: 'Use free-draining potting mix' },
-    { title: 'Place it for the light', text: 'Put the pot where the plant gets the light it needs.' },
-    WATER,
-    { title: 'Repot as it grows' },
+    {
+      title: 'Water until it drains',
+      text: 'Water until it runs out of the bottom, then empty the saucer so the roots never sit in water.',
+    },
+    { title: 'Set it up for the weather', text: 'Move it away from hot walls and out of strong wind, into the light the plant needs.' },
   ],
 }
 
 // PDFs kept in public/downloads; each row here becomes a card in the guides panel
-export const GUIDES: readonly { file: string; title: string; text: string }[] = [
-  {
-    file: '01_Melbourne_Ground_Planting_Guide.pdf',
-    title: 'Planting trees in the ground',
-    text: 'Site selection, planting depth, watering, mulching and routine care.',
-  },
-  {
-    file: '02_Melbourne_Container_Tree_Guide.pdf',
-    title: 'Growing trees in pots',
-    text: 'Tree selection, potting mix, drainage, watering, feeding and repotting.',
-  },
-  {
-    file: '03_Melbourne_Tree_and_Garden_Emergencies.pdf',
-    title: 'Tree & garden emergencies',
-    text: 'Dangerous trees, storms, CPR, injuries, heat illness, bites and severe allergy.',
-  },
+export const GUIDES: readonly { file: string; title: string }[] = [
+  { file: '01_Melbourne_Ground_Planting_Guide.pdf', title: 'Planting trees in the ground' },
+  { file: '02_Melbourne_Container_Tree_Guide.pdf', title: 'Growing trees in pots' },
+  { file: '03_Melbourne_Garden_First_Aid.pdf', title: 'Garden first aid' },
 ]
 
 // shown in full when the reader opens the disclaimer under the guides
 export const DISCLAIMER: readonly string[] = [
   'These guides give general information about planting and caring for trees at home in Melbourne. They are not professional, medical or legal advice.',
   "Every garden, tree and situation is different. Check your council's rules and permits before you plant, prune or remove a tree, and check for underground services through Before You Dig Australia before you dig. Use a qualified arborist for large trees, work at height and anything near power lines.",
-  "The emergency guide does not replace first aid training. In an emergency, call 000 and follow the dispatcher's instructions.",
+  "The first aid guide does not replace first aid training. In an emergency, call 000 and follow the dispatcher's instructions.",
   'The guides are based on the public sources listed in each PDF, checked on 1 October 2026. Rules and advice can change, so check the original source before you rely on it.',
   'Grow Melbourne is a student project and is not affiliated with any council or with the organisations cited. We accept no responsibility for any loss, damage or injury that results from using these guides.',
 ]

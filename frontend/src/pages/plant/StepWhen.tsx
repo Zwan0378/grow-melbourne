@@ -1,4 +1,4 @@
-import { MONTHS, isSummer, monthStatus } from '@/data/plantGuide'
+import { MONTHS, SEASONS, seasonOf } from '@/data/plantGuide'
 
 interface StepWhenProps {
   hidden: boolean
@@ -9,16 +9,10 @@ interface StepWhenProps {
 }
 
 export function StepWhen({ hidden, month, now, garden, onMonth }: StepWhenProps) {
-  const status = monthStatus(month)
-  const warn = status.kind !== 'in'
+  const season = SEASONS[seasonOf(month)]
 
   return (
-    <section hidden={hidden} className="space-y-4">
-      <p className="text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-        Melbourne's planting window runs from autumn to the end of spring. Avoid planting in summer.
-      </p>
-      <p className="text-[12.5px] text-[var(--ink-3)]">Source: Australian Plants Society Victoria</p>
-
+    <section className={hidden ? 'hidden' : 'flex min-h-full flex-col gap-5'}>
       <div role="group" aria-label="Pick a month" className="grid grid-cols-12 gap-1">
         {MONTHS.map((name, index) => (
           <button
@@ -27,7 +21,7 @@ export function StepWhen({ hidden, month, now, garden, onMonth }: StepWhenProps)
             aria-pressed={month === index + 1}
             aria-label={index + 1 === now ? `${name}, this month` : name}
             onClick={() => onMonth(index + 1)}
-            className={`plant-month ${isSummer(index + 1) ? 'is-summer' : ''}`}
+            className={`plant-month ${seasonOf(index + 1) === 'summer' ? 'is-summer' : ''}`}
           >
             {name[0]}
             {index + 1 === now && (
@@ -37,28 +31,34 @@ export function StepWhen({ hidden, month, now, garden, onMonth }: StepWhenProps)
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-[var(--ink-3)]">
-        <span className="flex items-center gap-1.5">
-          <span className="plant-month h-3 w-3 min-h-0 rounded-[4px]" />
-          Planting window
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="plant-month is-summer h-3 w-3 min-h-0 rounded-[4px]" />
-          Summer
-        </span>
-      </div>
-
       <div
         aria-live="polite"
-        className={`rounded-[var(--r-sm)] border px-3.5 py-3 ${
-          warn ? 'border-[var(--warn-line)] bg-[var(--warn-soft)]' : 'border-[var(--leaf-line)] bg-[var(--leaf-soft)]'
+        className={`flex flex-1 flex-col justify-center gap-5 rounded-[22px] border px-5 py-6 ${
+          season.hard ? 'border-[var(--warn-line)] bg-[var(--warn-soft)]' : 'border-[var(--leaf-line)] bg-[var(--leaf-soft)]'
         }`}
       >
-        <strong className="block text-[15px]">{status.heading}</strong>
-        <p className="mt-0.5 text-[13.5px] text-[var(--ink-2)]">{status.text}</p>
+        <div>
+          <p className="font-tech text-[13px] uppercase tracking-[0.08em] text-[var(--ink-3)]">
+            {MONTHS[month - 1]} · {season.months}
+          </p>
+          <h3 className="mt-1 text-[32px] font-semibold leading-none tracking-[-0.03em]">{season.title}</h3>
+          <p className={`mt-2 text-[19px] font-semibold tracking-[-0.01em] ${season.hard ? 'text-[var(--heat)]' : 'text-[var(--leaf)]'}`}>
+            {season.verdict}
+          </p>
+        </div>
+        <ul className="space-y-3.5">
+          {season.advice.map((line) => (
+            <li key={line} className="flex gap-3 text-[15.5px] leading-snug text-[var(--ink)]">
+              <span className={`mt-[9px] h-2 w-2 shrink-0 rounded-full ${season.hard ? 'bg-[var(--heat)]' : 'bg-[var(--leaf)]'}`} />
+              {line}
+            </li>
+          ))}
+        </ul>
       </div>
 
-      {garden && <p className="text-[12.5px] text-[var(--ink-3)]">The garden shows the light for the month you pick.</p>}
+      <p className="text-[13px] text-[var(--ink-3)]">
+        Planting window: Australian Plants Society Victoria.{garden && ' The garden shows the light for the month you pick.'}
+      </p>
     </section>
   )
 }
