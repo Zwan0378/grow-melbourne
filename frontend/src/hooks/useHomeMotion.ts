@@ -34,8 +34,8 @@ function flyThrough(section: HTMLElement, grid: HTMLElement, next: HTMLElement) 
   const rest = Array.from(section.querySelectorAll<HTMLElement>('[data-home-fade]'))
   const slot = section.querySelector<HTMLElement>('[data-home-slot]')!
   gsap.set(section, { zIndex: 2, pointerEvents: 'none' })
-  // the cards, the suburb switcher and the notes stay clickable until the notes fade out below
-  gsap.set([grid, slot, ...rest], { pointerEvents: 'auto' })
+  // each card, the suburb switcher and the notes stay clickable until they fade out below
+  gsap.set([...cards, slot, ...rest], { pointerEvents: 'auto' })
   const tail = grid.getBoundingClientRect().bottom - section.getBoundingClientRect().top + FLY_GAP
   const length = cards.length * CARD_SCROLL + tail
   gsap.set(next, { marginTop: () => -section.offsetHeight })
@@ -59,6 +59,7 @@ function flyThrough(section: HTMLElement, grid: HTMLElement, next: HTMLElement) 
     const at = index * CARD_SCROLL
     timeline.to(card, { z: 900, y: -40, ease: 'power2.in', duration: CARD_SCROLL }, at)
     timeline.to(card, { opacity: 0, filter: 'blur(16px)', ease: 'power1.in', duration: CARD_SCROLL * 0.6 }, at + CARD_SCROLL * 0.4)
+    timeline.set(card, { pointerEvents: 'none' }, at + CARD_SCROLL * 0.7)
   })
   timeline.to({}, { duration: tail })
   const travel = () => {
@@ -76,7 +77,6 @@ function flyThrough(section: HTMLElement, grid: HTMLElement, next: HTMLElement) 
       invalidateOnRefresh: true,
     },
   })
-  timeline.set(grid, { pointerEvents: 'none' }, 1)
 }
 
 function dealIn(container: HTMLElement) {
