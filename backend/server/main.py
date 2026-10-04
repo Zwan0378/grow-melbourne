@@ -16,9 +16,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 BACKEND = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND))  # so `plants` (the Plant-at-home API, Epic 7) imports from backend/
 sys.path.insert(0, str(BACKEND / "scoring"))
 
 from scoreEngine import build_spots, load_context
+
+from plants.catalog import get_catalog as get_plant_catalog
+from plants.router import router as plants_router
 
 from .store import PostgresReportStore, ReportStore
 
@@ -52,6 +56,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
 )
+
+app.include_router(plants_router)  # POST /api/plants (Epic 7 "Plant at home")
+get_plant_catalog()  # checks plants.json against plants.schema.json; the app refuses to start if it does not pass
 
 CTX, ENVP = load_context()
 DATABASE_URL = os.environ.get("DATABASE_URL")
