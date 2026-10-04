@@ -76,7 +76,10 @@ def load_areas():
              "resultOffset": off, "resultRecordCount": 2000,
              "orderByFields": "sal_name_2021"}
         j = requests.get(SAL_QUERY, params=p, timeout=90).json()
-        feats = j.get("features", [])
+        # the ABS service answers errors with 200 and an error object; stop rather than write empty areas
+        if "features" not in j:
+            raise SystemExit(f"ABS SAL query failed: {j}")
+        feats = j["features"]
         for f in feats:
             a = f["attributes"]
             areas[norm(a["sal_name_2021"])] = a["area_albers_sqkm"]

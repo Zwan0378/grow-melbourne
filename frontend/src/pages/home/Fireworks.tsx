@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 
 import { makeRandom, prefersReducedMotion, type RGB } from '@/library/animation'
 
-const HEIGHT = 440
+// 90% of the drawn size, like the CSS (postcss.config.js)
+const HEIGHT = 396
 
 interface Burst {
   colour: RGB

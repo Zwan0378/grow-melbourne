@@ -2,8 +2,8 @@
 Describe-your-spot-AI.md: 1, 4, 5, 6, 7 and optionally 13 (latency).
 
     uvicorn server.main:app --port 8000        # in one window, with PLANTS_LLM_* set there
-    python plants/live_check.py                # in another; needs no key itself (about 3 minutes: it spaces requests out)
-    python plants/live_check.py --latency 20 --pause 20     # case 13, slow on purpose (free-tier token limits; also needs the rate limits raised: see the 429 note)
+    python plants/liveCheck.py                 # in another; needs no key itself (about 3 minutes: it spaces requests out)
+    python plants/liveCheck.py --latency 20 --pause 20     # case 13, slow on purpose (free-tier token limits; also needs the rate limits raised: see the 429 note)
 
 Only the standard library is used. The key is never read or sent by this script.
 """
@@ -19,7 +19,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-_PLANTS = json.loads((Path(__file__).parent / "plants.json").read_text(encoding="utf-8"))
+_PLANTS = json.loads((Path(__file__).parent / "data" / "plants.json").read_text(encoding="utf-8"))
 PLANT_IDS = {p["id"] for p in _PLANTS}
 NEAR_SERVICES_IDS = {p["id"] for p in _PLANTS if p["near_services_ok"]}
 # what a reason must never claim when the resident ticked a safety box (spec 3.1)

@@ -12,8 +12,9 @@ export interface GrowthTreeHandle {
   paint: (progress: number) => void
 }
 
-const HEIGHT = 440
-const INSET = 40
+// 90% of the drawn size, like the CSS (postcss.config.js)
+const HEIGHT = 396
+const INSET = 36
 const BARK_POINTS = 9000
 const LEAF_POINTS = 26000
 const GROWN = 0.85

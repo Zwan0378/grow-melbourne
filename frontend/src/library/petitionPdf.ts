@@ -169,7 +169,7 @@ export async function downloadPetition(spot: Spot) {
   pair('Council target', `${spot.context.councilTarget}% by ${spot.context.targetYear}, a gap of ${gap} points`)
   pair(
     'Heat',
-    `${spot.context.uhiVsMedian > 0 ? '+' : '−'}${Math.abs(spot.context.uhiVsMedian).toFixed(1)} °C against the median Melbourne suburb${own ? '' : ', council figure'}`,
+    `${spot.context.heat > 0 ? '+' : '−'}${Math.abs(spot.context.heat).toFixed(1)} °C against nearby non-urban land on a summer morning in 2018${own ? '' : ', council figure'}`,
   )
   pair('Trees over 15 m', `${spot.context.tall15mPlus}% of the ${own ? 'suburb' : 'council area'}, the trees that shade a street`)
   if (spot.context.populationDensity !== null) {

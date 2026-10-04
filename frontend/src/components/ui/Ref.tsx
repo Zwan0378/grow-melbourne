@@ -7,7 +7,8 @@ import { note } from '@/data/notes'
 import { suburbKey } from '@/library/search/suburbSearch'
 import type { Suburb } from '@/types'
 
-const WIDTH = 320
+// 90% of the drawn size, like the CSS (postcss.config.js)
+const WIDTH = 288
 const EDGE = 16
 
 interface RefProps {

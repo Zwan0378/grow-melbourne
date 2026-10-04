@@ -105,7 +105,7 @@ mistake. It carries no address or device detail and is not attached to reports.
 
 ## Plant at home — `POST /api/plants`
 
-Spec: `Describe-your-spot-AI.md`. Frontend-facing status: `plants/FRONTEND_STATUS.md`. Frontend field names are fixed; do not rename them.
+Frontend field names are fixed; do not rename them.
 
 ```
 POST /api/plants
@@ -121,13 +121,13 @@ An empty candidate list returns `200 []` without calling the model.
 
 | Path | Purpose |
 |---|---|
-| `plants/plants.json` | The plant table (86 plants), copied from the reviewed data package (2026-10-03); see `plants/PLANTS_TABLE.md`. |
+| `plants/data/plants.json` | The plant table (86 plants), copied from the reviewed data package (2026-10-03). |
 | `plants/router.py`, `service.py` | Endpoint and the 6-step flow |
 | `plants/llm.py` | Anthropic / OpenAI client (httpx) |
 | `plants/validate.py` | Output checks (never trust the model) |
 | `plants/store.py` | Rate limits, daily cap, request log, 24 h cache (all in Postgres) |
 | `schema.sql` (end of file) | `plant_requests`, `plant_cache`. already appended at the end of this directory's `schema.sql`; that part is idempotent (`IF NOT EXISTS`), so run it on an existing database without touching the older tables |
-| `plants/estimate_cost.py` | Worst-case tokens / spend |
+| `plants/estimateCost.py` | Worst-case tokens / spend |
 | `tests/` | 90 tests incl. all 15 acceptance cases |
 
 `server/main.py` includes the router. The new runtime dependencies are `httpx` and `jsonschema` (`requirements.txt`). The tests need a Postgres of their own (`TEST_DATABASE_URL`); they never touch `DATABASE_URL`.
@@ -162,7 +162,7 @@ An empty candidate list returns `200 []` without calling the model.
 - **Privacy.** The description is sent to the model provider and nowhere else: not in the DB, not in logs (tests check this, including the cache path). The cache key is a hash of the description; the cache stores the answer cards. Logs carry only a hash prefix, description length, candidate count, outcome, time and tokens.
 - **Outcomes** in `plant_requests.outcome`: `ok, empty, model_error, invalid_output, rate_limited` plus `pending` (in flight) and `error` (unexpected failure).
 - **Cap semantics.** Only requests that really call the model count toward the daily cap; cache hits and empty-candidate answers are free.
-- **Safety filter** is code over the table flags only. The model never sees plants the filter removed. The flags are a preliminary screen, not an approval — see `plants/PLANTS_TABLE.md`.
+- **Safety filter** is code over the table flags only. The model never sees plants the filter removed. The flags are a preliminary screen, not an approval.
 
 ### Using Groq (free tier)
 
@@ -197,7 +197,7 @@ Estimated, **not measured** (no real model has been called yet). Input is estima
 | Worst case per day (1,000 requests × 2 calls) | ≈ 22.4 M in + 0.8 M out |
 
 Max daily spend = `1000 × 2 × (11,200 × price_in + 400 × price_out)`. Run
-`python -m plants.estimate_cost --in-price <USD per M> --out-price <USD per M>` with your provider's current prices
+`python -m plants.estimateCost --in-price <USD per M> --out-price <USD per M>` with your provider's current prices
 (none are hard-coded here). Once there is traffic, replace the estimate with the real `tokens_in/tokens_out`
 columns of `plant_requests` (query in the script's docstring). Cache hits cost nothing.
 

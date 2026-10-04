@@ -15,6 +15,7 @@ from typing import Any, Protocol
 import httpx
 
 from .config import Settings
+from .deadline import Deadline, DeadlineExceeded
 from .schemas import OUTPUT_SCHEMA, strict_subset
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
@@ -53,15 +54,20 @@ def _provider_reason(resp: httpx.Response) -> str:
 
 
 class _Base:
-    def __init__(self, settings: Settings, transport: httpx.BaseTransport | None = None):
+    def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
         self.s = settings
         self.transport = transport  # tests inject httpx.MockTransport here
 
     def _post(self, url: str, headers: dict, body: dict, timeout_s: float) -> dict:
+        async def send():
+            async with httpx.AsyncClient(transport=self.transport, timeout=_timeout(timeout_s)) as client:
+                return await client.post(url, headers=headers, json=body)
+
         try:
-            with httpx.Client(transport=self.transport, timeout=_timeout(timeout_s)) as client:
-                resp = client.post(url, headers=headers, json=body)
-        except httpx.HTTPError as exc:  # timeouts, DNS, connection resets
+            # httpx's phase timeouts reset between operations. This absolute deadline
+            # also bounds the complete response, including a slowly arriving body.
+            resp = Deadline.after(timeout_s).run(send)
+        except (httpx.HTTPError, DeadlineExceeded) as exc:
             raise ModelUnavailable(f"model request failed: {type(exc).__name__}") from exc
         if resp.status_code >= 400:
             # Wrong key (401/403), quota (429), provider outage (5xx): all "model unavailable".

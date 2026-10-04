@@ -286,6 +286,13 @@ def test_15d_no_retry_when_the_time_budget_is_spent():
     assert r.status_code == 502 and llm.calls == 1
 
 
+def test_no_model_call_when_the_budget_is_already_spent():
+    # a slow database can use the budget up before the model stage; then the model is not started at all
+    llm = FakeLLM()
+    r = make_client(make_service(llm, request_budget_s=0.6)).post("/api/plants", json=BODY)
+    assert r.status_code == 503 and llm.calls == 0
+
+
 def test_model_timeout_is_capped_by_the_request_budget():
     seen = []
     class Spy(FakeLLM):

@@ -32,7 +32,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
   const [green, setGreen] = useState(canopy)
   const [jump, setJump] = useState(query)
   const [reasons, setReasons] = useState<string[]>([])
-  const [reference, setReference] = useState<string | null>(null)
+  const [submitted, setSubmitted] = useState<{ reference: string; suburb: string } | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
   const [refused, setRefused] = useState(false)
@@ -51,7 +51,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     } else {
       setStep(0)
       setReasons([])
-      setReference(null)
+      setSubmitted(null)
       setSending(false)
       setFailed(false)
       setRefused(false)
@@ -90,6 +90,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     setSending(true)
     setFailed(false)
     const at = point!
+    const suburb = nearest!
     const street = await streetAt(at).catch(() => null)
     if (!live()) return
     try {
@@ -98,10 +99,10 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
         lng: at.lng,
         street,
         reason: reasons.join(REASON_SEP),
-        suburbKey: reportKey(nearest!),
+        suburbKey: reportKey(suburb),
       })
       onSubmitted()
-      if (live()) setReference(result.reference)
+      if (live()) setSubmitted({ reference: result.reference, suburb: suburb.name })
     } catch {
       if (live()) setFailed(true)
     } finally {
@@ -109,13 +110,13 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     }
   }
 
-  if (reference) {
+  if (submitted) {
     return (
       <ReportSubmitted
-        reference={reference}
-        suburb={nearest!.name}
+        reference={submitted.reference}
+        suburb={submitted.suburb}
         onAnother={() => {
-          setReference(null)
+          setSubmitted(null)
           setStep(0)
           setReasons([])
         }}
@@ -139,8 +140,9 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     <div className="flex flex-wrap items-center justify-between gap-4">
       <button
         type="button"
+        disabled={sending}
         onClick={() => setStep((current) => current - 1)}
-        className="flex items-center gap-2 rounded-full border border-[rgba(217,45,32,.26)] bg-[rgba(217,45,32,.10)] px-6 py-3 text-[15px] text-[var(--heat)] transition-colors hover:border-[rgba(217,45,32,.5)] hover:bg-[rgba(217,45,32,.2)]"
+        className="flex items-center gap-2 rounded-full border border-[rgba(217,45,32,.26)] bg-[rgba(217,45,32,.10)] px-6 py-3 text-[15px] text-[var(--heat)] transition-colors enabled:hover:border-[rgba(217,45,32,.5)] enabled:hover:bg-[rgba(217,45,32,.2)] disabled:opacity-40"
       >
         <ArrowLeft size={15} strokeWidth={1.75} />
         Back
@@ -181,7 +183,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
                 <button
                   type="button"
                   onClick={() => index < step && setStep(index)}
-                  disabled={index > step}
+                  disabled={sending || index > step}
                   className={`flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-5 text-[14px] transition-colors ${
                     index === step
                       ? 'bg-[var(--leaf)] text-[var(--on-leaf)]'

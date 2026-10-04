@@ -70,7 +70,8 @@ export interface SpotContext {
   canopy: number
   councilTarget: number
   targetYear: number
-  uhiVsMedian: number
+  // degrees C above nearby non-urban land on a 2018 summer morning, as the heat map measured it
+  heat: number
   tall15mPlus: number
   // false where the 2018 mapping has no figure for the suburb and the council's stands in
   ownFigure: boolean

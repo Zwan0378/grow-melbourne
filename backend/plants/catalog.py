@@ -1,4 +1,4 @@
-"""The plant table: backend/plants/plants.json, loaded once at startup and filtered in memory."""
+"""The plant table: backend/plants/data/plants.json, loaded once at startup and filtered in memory."""
 from __future__ import annotations
 
 import hashlib
@@ -9,8 +9,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-PLANTS_JSON = Path(__file__).resolve().parent / "plants.json"
-PLANTS_SCHEMA = Path(__file__).resolve().parent / "plants.schema.json"
+PLANTS_JSON = Path(__file__).resolve().parent / "data" / "plants.json"
+PLANTS_SCHEMA = Path(__file__).resolve().parent / "data" / "plants.schema.json"
 Space = Literal["bed", "plot", "pots"]
 
 

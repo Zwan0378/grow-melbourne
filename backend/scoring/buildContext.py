@@ -1,7 +1,8 @@
 """Builds the suburb context the scoring engine reads.
 
 Parses the canonical open data in the frontend's suburbs.ts and councils.ts,
-merges the ABS figures, and writes scoring/data/context.json.
+merges the ABS figures, and writes scoring/data/context.json. Copies the council
+outlines next to it, so the API can check which council a report falls in.
 
 The frontend keeps the single source of truth. The backend reads only the JSON
 this script produces, so it never has to reach into the frontend at run time.
@@ -13,14 +14,17 @@ Run:  python backend/scoring/buildContext.py
 import csv
 import json
 import re
+import shutil
 from pathlib import Path
 
 HERE = Path(__file__).parent
 REPO = Path(__file__).resolve().parents[2]
 SUBURBS_TS = REPO / "frontend/src/data/suburbs.ts"
 COUNCILS_TS = REPO / "frontend/src/data/councils.ts"
+COUNCIL_SHAPES = REPO / "frontend/src/data/councilShapes.json"
 ABS_CSV = HERE / "data/suburbStats.csv"
 OUT_JSON = HERE / "data/context.json"
+OUT_SHAPES = HERE / "data/councilShapes.json"
 
 def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower())
@@ -49,6 +53,8 @@ def parse_suburbs(councils):
         own = canopy >= 0
         entry = {
             "name": name, "councilName": c["name"], "goal": c["goal"], "goalYear": c["goalYear"],
+            # the council-qualified key, so a plain key from an older report resolves to the same entity
+            "key": f"{slug(name)}--{cid}", "councilId": cid,
             "lat": float(p[7]), "lng": float(p[8]),
             # own is False where the 2018 mapping has no figure for the suburb and the council's stands in
             "own": own,
@@ -75,7 +81,8 @@ def main():
     ctx = parse_suburbs(parse_councils())
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(ctx, indent=1, sort_keys=True), encoding="utf-8")
-    print(f"wrote {OUT_JSON.relative_to(REPO)}  ({len(ctx)} suburbs)")
+    shutil.copyfile(COUNCIL_SHAPES, OUT_SHAPES)
+    print(f"wrote {OUT_JSON.relative_to(REPO)}  ({len(ctx)} suburbs) and {OUT_SHAPES.relative_to(REPO)}")
 
 if __name__ == "__main__":
     main()

@@ -10,6 +10,7 @@ import { useStackedMaps } from '@/components/map/useStackedMaps'
 import { Panel } from '@/components/ui/Panel'
 import { prefersReducedMotion } from '@/library/animation'
 import { TILT_ZOOM, cameraOf, dropElement } from '@/library/map/mapSetup'
+import { watchLocationTiles } from '@/library/map/locationTiles'
 import { PLACE_NOTES, flyToPlace, locatePlace } from '@/library/search/placeSearch'
 import type { LatLng, Spot } from '@/types'
 
@@ -17,11 +18,13 @@ const PIN_ZOOM = TILT_ZOOM
 const BUILDING_LAYERS = ['building', 'building-3d']
 const NOT_A_ROAD = /rail|path|pedestrian|pier|hatch|dash|^tunnel_/
 
-type Refusal = 'zoom' | 'check' | 'building' | 'road'
+type Refusal = 'zoom' | 'check' | 'loading' | 'failed' | 'building' | 'road'
 
 const REFUSALS: Record<Refusal, string> = {
   zoom: 'Zoom in closer to place the pin.',
-  check: 'Zoom in closer so the pin can be checked.',
+  check: 'Bring the pin into view and zoom in closer so it can be checked.',
+  loading: 'One moment, the map is still loading around the pin.',
+  failed: 'The map could not load the buildings or roads needed to check this pin. Zoom out and in again, or reload the page, then try again.',
   building: 'That spot is a building. Choose the footpath, nature strip or park edge beside it.',
   road: 'That spot is on the road. Choose the footpath, nature strip or park edge beside it.',
 }
@@ -81,7 +84,11 @@ export function StepLocation({
     setSeenPoint(point)
     if (!point) setRefusal(null)
   }
-  const clicked = useRef(false)
+  const tileChecks = useRef(new WeakMap<MapLibreMap, ReturnType<typeof watchLocationTiles>>())
+  const rejectedClick = useRef<Refusal | null>(null)
+  useEffect(() => {
+    rejectedClick.current = null
+  }, [point])
 
   const refuse = useCallback(
     (kind: Refusal | null) => {
@@ -93,39 +100,60 @@ export function StepLocation({
 
   const onMap = useCallback(
     (map: MapLibreMap) => {
+      const tiles = watchLocationTiles(map)
+      tileChecks.current.set(map, tiles)
       map.on('click', (event) => {
-        if (map.getZoom() < PIN_ZOOM) return refuse('zoom')
-        const refused = refusalAt(map, event.point)
-        if (refused) return refuse(refused)
-        refuse(null)
-        clicked.current = true
-        setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng })
+        rejectedClick.current = null
+        const reject = (kind: Refusal) => {
+          rejectedClick.current = kind
+          refuse(kind)
+        }
+        if (map.getZoom() < PIN_ZOOM) return reject('zoom')
+        const at = { lat: event.lngLat.lat, lng: event.lngLat.lng }
+        const status = tiles.status(at)
+        if (status === 'ready' && map.loaded()) {
+          const refused = refusalAt(map, event.point)
+          if (refused) return reject(refused)
+          refuse(null)
+        } else {
+          // the map is still fetching what the check reads: hold the pin and let the idle check below decide
+          refuse(status === 'failed' ? 'failed' : 'loading')
+        }
+        setPoint(at)
       })
     },
     [setPoint, refuse],
   )
   const { baseContainer, greenContainer, baseMap, greenMap } = useStackedMaps({ green, onMap })
 
-  // a pin that came from the Explore map cannot be used until this map has drawn that spot close
-  // enough to run the same check; it is checked on the first idle that is zoomed in enough
+  // a pin that came from the Explore map, or was dropped before the tiles arrived, cannot be used until this
+  // map has drawn that spot close enough to run the same check. Keep checking after a mode switch.
   useEffect(() => {
     if (!open || !point) return
-    if (clicked.current) {
-      clicked.current = false
-      return
-    }
-    const map = baseMap.current!
+    const map = (green ? greenMap.current : baseMap.current)!
     const check = () => {
-      if (map.getZoom() < PIN_ZOOM) return refuse('check')
-      refuse(refusalAt(map, map.project([point.lng, point.lat])))
-      map.off('idle', check)
+      if (rejectedClick.current) return refuse(rejectedClick.current)
+      const pixel = map.project([point.lng, point.lat])
+      const canvas = map.getCanvas()
+      const onScreen = pixel.x >= 0 && pixel.y >= 0 && pixel.x <= canvas.clientWidth && pixel.y <= canvas.clientHeight
+      if (map.getZoom() < PIN_ZOOM || !onScreen) return refuse('check')
+      const status = tileChecks.current.get(map)?.status(point) ?? 'loading'
+      if (status === 'failed') return refuse('failed')
+      if (!map.loaded()) return refuse('loading')
+      if (status !== 'ready') return refuse('check')
+      refuse(refusalAt(map, pixel))
     }
+    check()
     map.on('idle', check)
+    map.on('sourcedataloading', check)
+    map.on('error', check)
     map.triggerRepaint()
     return () => {
       map.off('idle', check)
+      map.off('sourcedataloading', check)
+      map.off('error', check)
     }
-  }, [open, point, baseMap, refuse])
+  }, [open, point, green, baseMap, greenMap, refuse])
 
   useEffect(() => {
     const source = from.current
@@ -174,7 +202,7 @@ export function StepLocation({
           <MapModeToggle
             green={green}
             labels={['Map', 'Tree canopy']}
-            width={240}
+            width={216}
             onChange={setGreen}
             className="absolute bottom-3 left-1/2 z-[500] -translate-x-1/2"
           />

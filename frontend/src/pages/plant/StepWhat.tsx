@@ -37,6 +37,21 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
   const [descriptionError, setDescriptionError] = useState(false)
   const [search, setSearch] = useState<Search>({ kind: 'idle' })
   const resultsRef = useRef<HTMLDivElement>(null)
+  // results belong to the conditions they were asked for; changing one drops them and any answer still on its way
+  const findRef = useRef(0)
+  const invalidate = () => {
+    findRef.current += 1
+    setSearch({ kind: 'idle' })
+  }
+  // the space can also change from the garden, so watch the prop rather than the radio buttons
+  const [seenSpace, setSeenSpace] = useState(space)
+  if (seenSpace !== space) {
+    setSeenSpace(space)
+    setSearch({ kind: 'idle' })
+  }
+  useEffect(() => {
+    findRef.current += 1
+  }, [space])
 
   useEffect(() => {
     if (search.kind === 'done' || search.kind === 'failed')
@@ -55,6 +70,7 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
       return
     }
 
+    const run = ++findRef.current
     setSearch({ kind: 'loading' })
     try {
       const plants = await findPlants({
@@ -63,10 +79,11 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
         underPowerLines: space !== 'pots' && underPower,
         description: description.trim(),
       })
+      if (run !== findRef.current) return
       setSearch({ kind: 'done', plants })
       if (plants.length) onFound()
     } catch {
-      setSearch({ kind: 'failed' })
+      if (run === findRef.current) setSearch({ kind: 'failed' })
     }
   }
 
@@ -109,10 +126,22 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
         <fieldset>
           <legend className="mb-2 text-[15px] font-semibold">Anything underground or overhead?</legend>
           <div className="flex flex-wrap gap-2">
-            <Check checked={nearLines} onChange={setNearLines}>
+            <Check
+              checked={nearLines}
+              onChange={(next) => {
+                invalidate()
+                setNearLines(next)
+              }}
+            >
               Near service lines
             </Check>
-            <Check checked={underPower} onChange={setUnderPower}>
+            <Check
+              checked={underPower}
+              onChange={(next) => {
+                invalidate()
+                setUnderPower(next)
+              }}
+            >
               Under power lines
             </Check>
           </div>
@@ -134,6 +163,7 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
           value={description}
           aria-invalid={descriptionError}
           onChange={(event) => {
+            invalidate()
             setDescriptionError(false)
             setDescription(event.target.value)
           }}
@@ -141,7 +171,7 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
           className="w-full resize-none rounded-[14px] border border-[var(--line)] bg-[var(--field)] px-3.5 py-2.5 text-[15px] placeholder:text-[var(--ink-3)] focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[color:var(--leaf)]"
         />
         <div className="mt-1.5 flex items-start justify-between gap-3 text-[12.5px] text-[var(--ink-3)]">
-          <p>Sent to an AI service for this search only, never saved. Leave out your address and name.</p>
+          <p>Sent to an AI service to pick the plants. Leave out your address and name.</p>
           <span className="shrink-0 font-tech text-[12px]">
             {description.length} / {DESCRIPTION_MAX}
           </span>

@@ -14,10 +14,10 @@ class ReportStore(Protocol):
     def snapshot(self, days: int) -> tuple[list[dict], dict[str, int]]:
         ...
 
-    def add_support(self, spot_id: str, client: str) -> bool:
+    def add_support(self, spot_id: str, client: str) -> tuple[bool, int]:
         ...
 
-    def remove_support(self, spot_id: str, client: str) -> bool:
+    def remove_support(self, spot_id: str, client: str) -> tuple[bool, int]:
         ...
 
 class PostgresReportStore:
@@ -115,9 +115,12 @@ class PostgresReportStore:
 
         return rows, counted
 
-    def add_support(self, spot_id: str, client: str) -> bool:
+    def add_support(self, spot_id: str, client: str) -> tuple[bool, int]:
+        """Whether this client was newly counted, and the total after this operation.
+        Changes to one spot are serialised until the transaction commits."""
         with self._connect() as conn:
             with conn.cursor() as cur:
+                self._lock_supports(cur, spot_id)
                 cur.execute(
                     """
                     INSERT INTO spot_supports (spot_id, client_hash)
@@ -126,11 +129,12 @@ class PostgresReportStore:
                     """,
                     (spot_id, client),
                 )
-                return cur.rowcount == 1
+                return cur.rowcount == 1, self._count(cur, spot_id)
 
-    def remove_support(self, spot_id: str, client: str) -> bool:
+    def remove_support(self, spot_id: str, client: str) -> tuple[bool, int]:
         with self._connect() as conn:
             with conn.cursor() as cur:
+                self._lock_supports(cur, spot_id)
                 cur.execute(
                     """
                     DELETE FROM spot_supports
@@ -138,4 +142,16 @@ class PostgresReportStore:
                     """,
                     (spot_id, client),
                 )
-                return cur.rowcount == 1
+                return cur.rowcount == 1, self._count(cur, spot_id)
+
+    @staticmethod
+    def _lock_supports(cur, spot_id: str):
+        cur.execute(
+            "SELECT pg_advisory_xact_lock(hashtext('spot-supports'), hashtext(%s))",
+            (spot_id,),
+        )
+
+    @staticmethod
+    def _count(cur, spot_id: str) -> int:
+        cur.execute("SELECT COUNT(*) AS supports FROM spot_supports WHERE spot_id = %s", (spot_id,))
+        return cur.fetchone()["supports"]

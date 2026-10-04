@@ -1,6 +1,6 @@
 """Worst-case token and spend estimate for POST /api/plants.
 
-    python -m plants.estimate_cost --in-price 1.00 --out-price 5.00      # USD per million tokens
+    python -m plants.estimateCost --in-price 1.00 --out-price 5.00      # USD per million tokens
 
 Prices are NOT built in: copy them from your provider's pricing page. Input tokens are estimated
 from characters (chars / 3.5), which is a rough, slightly pessimistic rule of thumb. Replace the

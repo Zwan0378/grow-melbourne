@@ -386,6 +386,9 @@ def test_the_app_refuses_to_start_with_a_bad_plants_table(tmp_path):
     "Root depth is short.",
     "Approved for planting near services.",
     "Roots will not reach the pipes.",
+    "Under power lines this tree is safe.",
+    "It will never damage underground cables.",
+    "This shrub is harmless to nearby drains.",
 ])
 def test_reasons_that_claim_safety_or_root_depth_are_dropped(reason):
     assert validate_picks({"picks": [pick("a", reason), pick("b", "Tolerates clay soil and full sun.")]}, IDS) == [("b", "Tolerates clay soil and full sun.")]
@@ -396,6 +399,7 @@ def test_reasons_that_claim_safety_or_root_depth_are_dropped(reason):
     "A lower-risk candidate near water or sewer pipes; confirm local requirements.",
     "Low-height screen only; confirm site clearance with the distributor.",
     "Its roots like draining soil.",
+    "Safe to handle without gloves. Grows well near a fence.",
 ])
 def test_ordinary_reasons_are_not_dropped(reason):
     assert validate_picks({"picks": [pick("a", reason)]}, IDS) == [("a", reason)]

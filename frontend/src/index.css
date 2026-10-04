@@ -57,6 +57,11 @@
     scrollbar-gutter: stable;
   }
 
+  /* icons are sized by their width attribute, so they get the 90% scale here; the rest is in postcss.config.js */
+  svg[width] {
+    zoom: 0.9;
+  }
+
   html,
   body {
     overflow-x: clip;

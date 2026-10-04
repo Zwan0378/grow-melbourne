@@ -29,6 +29,12 @@ CONTEXT_JSON = HERE / "data/context.json"
 
 WEIGHTS = {"canopyGap": 0.30, "heat": 0.25, "density": 0.15, "disadvantage": 0.20, "demand": 0.10}
 
+def canonical_suburb_key(key, ctx):
+    """Resolve a stored key against the current suburb data without changing reports."""
+    # a key whose council was corrected since the report falls back to the suburb name alone
+    entry = ctx.get(key) or ctx.get(key.split("--")[0])
+    return entry["key"] if entry else None
+
 def rank(values, against=None):
     """Rank each value 0-100 against the others, or against `against`. Ties land midway."""
     ordered = sorted((against if against is not None else values).values())
@@ -87,11 +93,14 @@ def build_spots(reports, ctx, envp, now, ttl=60):
 
     spots = []
     for (gx, gy), rs in cells.items():
-        known = [r["suburbKey"] for r in rs if r["suburbKey"] in ctx]
+        # a plain key from an older report counts with its council-qualified twin, so one entity gets the votes
+        resolved = [(r, canonical_suburb_key(r["suburbKey"], ctx)) for r in rs]
+        known = [key for _, key in resolved if key is not None]
         if not known:
             continue
         sk = mode(known)
         c = ctx[sk]
+        identity_reports = [r for r, key in resolved if key == sk]
         parts = {
             "canopyGap": round(envp["canopyGap"][sk]),
             "heat": round(envp["heat"][sk]),
@@ -108,21 +117,21 @@ def build_spots(reports, ctx, envp, now, ttl=60):
                     reasons[reason] = reasons.get(reason, 0) + 1
         mid_lat = sum(r["lat"] for r in rs) / len(rs)
         mid_lng = sum(r["lng"] for r in rs) / len(rs)
-        anchor = min(rs, key=lambda r: (r["lat"] - mid_lat) ** 2 + ((r["lng"] - mid_lng) * LNG_M / LAT_M) ** 2)
+        anchor = min(identity_reports, key=lambda r: (r["lat"] - mid_lat) ** 2 + ((r["lng"] - mid_lng) * LNG_M / LAT_M) ** 2)
         spots.append({
             "id": f"cell_{gx}_{gy}",
             "lat": round(anchor["lat"], 5),
             "lng": round(anchor["lng"], 5),
-            "street": mode([r["street"] for r in rs if r["street"]] or [None]),
-            "suburb": mode([r["suburb"] for r in rs]),
-            "suburbKey": sk, "council": mode([r["council"] for r in rs]),
+            "street": mode([r["street"] for r in identity_reports if r["street"]] or [None]),
+            "suburb": c["name"],
+            "suburbKey": sk, "council": c["councilName"],
             "reports": len(rs), "supports": max(r["supports"] for r in rs),
             "firstReportedAt": ats[0], "lastReportedAt": ats[-1],
             "reasons": dict(sorted(reasons.items(), key=lambda kv: -kv[1])),
             "score": weighted_score(parts), "scoreParts": parts,
             "context": {
                 "canopy": c["canopy"], "councilTarget": c["goal"], "targetYear": c["goalYear"],
-                "uhiVsMedian": c["heat"], "tall15mPlus": c["tall"], "ownFigure": c["own"],
+                "heat": c["heat"], "tall15mPlus": c["tall"], "ownFigure": c["own"],
                 "populationDensity": round(c["density"]) if c["density"] is not None else None,
                 "seifaIrsdDecile": c["irsdDecile"],
             },

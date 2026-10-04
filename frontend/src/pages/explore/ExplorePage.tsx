@@ -29,9 +29,10 @@ import { SpotPanel } from '@/pages/explore/SpotPanel'
 import { ReportPage } from '@/pages/report/ReportPage'
 import type { CanopyBlocks, GeocodeResult, LandUseCover, LatLng, Spot } from '@/types'
 
-const NAV_BOTTOM = 92
-const PANEL_EDGE = 404
-const SHEET_BAR = 68
+// 90% of the drawn size, like the CSS (postcss.config.js)
+const NAV_BOTTOM = 83
+const PANEL_EDGE = 364
+const SHEET_BAR = 61
 
 type Sort = 'near' | 'score' | 'reports' | 'recent'
 
@@ -159,6 +160,8 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
 
   const pick = useCallback(async (point: LatLng) => {
     const id = ++pickRef.current
+    placeRef.current += 1
+    setLocating(false)
     setPicked(point)
     setSelected(null)
     setPlaceNote(null)
@@ -348,6 +351,12 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
   }, [green, greenMap])
 
   const onSearch = async (place: GeocodeResult | string) => {
+    const from = latest.current.picked
+    const fromPick = typeof place !== 'string' && !!from && from.lat === place.lat && from.lng === place.lng
+    if (!fromPick) {
+      pickRef.current += 1
+      setPicked(null)
+    }
     const search = ++searchRef.current
     const stale = () => search !== searchRef.current
     setCanopyState({ kind: 'loading' })
@@ -379,10 +388,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     } else {
       point = place
     }
-
-    const from = latest.current.picked
-    const fromPick = !!from && from.lat === point.lat && from.lng === point.lng
-    if (!fromPick) setPicked(null)
 
     const map = greenMap.current!
     if (!fromPick) {
@@ -445,6 +450,8 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
   }
 
   const onLocate = async (text: string) => {
+    pickRef.current += 1
+    setPicked(null)
     const search = ++placeRef.current
     setPlaceNote(null)
     setLocating(true)
@@ -452,9 +459,6 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
       const result = await locatePlace(text)
       if (search !== placeRef.current) return
       if (result.kind === 'found') {
-        // a typed place replaces any point picked on the map, so the list and a report follow it
-        pickRef.current += 1
-        setPicked(null)
         flyToPlace(baseMap.current!, result.target, viewPadding(), duration())
       } else if (result.kind === 'outside') setPlaceNote(PLACE_NOTES.outside(result.query))
       else if (result.kind === 'unknown') setPlaceNote(PLACE_NOTES.unknown(result.query))
@@ -463,6 +467,17 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
     } finally {
       if (search === placeRef.current) setLocating(false)
     }
+  }
+
+  // typing abandons a lookup still in flight, but keeps a result that is already shown
+  const changeQuery = (text: string) => {
+    pickRef.current += 1
+    placeRef.current += 1
+    searchRef.current += 1
+    setQuery(text)
+    setPlaceNote(null)
+    setLocating(false)
+    setCanopyState((state) => (state.kind === 'loading' ? { kind: 'idle' } : state))
   }
 
   const clearPlace = () => {
@@ -639,7 +654,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
             state={canopyState}
             query={query}
             highlighted={highlighted}
-            onQuery={setQuery}
+            onQuery={changeQuery}
             onSearch={onSearch}
             onClear={onClear}
             onLandUse={onLandUse}
@@ -673,10 +688,7 @@ export function ExplorePage({ green, reportOpen }: { green: boolean; reportOpen:
                   spots={spots}
                   busy={locating}
                   note={placeNote}
-                  onChange={(next) => {
-                    setQuery(next)
-                    setPlaceNote(null)
-                  }}
+                  onChange={changeQuery}
                   onSubmit={onLocate}
                   onSpot={(spot) => {
                     select(spot)

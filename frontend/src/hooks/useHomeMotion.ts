@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const RING_CARD_WIDTH = 520
+// 90% of the drawn size, like the CSS (postcss.config.js)
+const RING_CARD_WIDTH = 468
 const RING_GAP = 48
 const SINK = 56
 const CARD_SCROLL = 300

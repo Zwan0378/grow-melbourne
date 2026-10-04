@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import sys
 import time
 
 from fastapi import HTTPException
 
 from .catalog import Catalog
 from .config import Settings
+from .deadline import Deadline, DeadlineExceeded
 from .llm import ModelClient, ModelUnavailable
 from .prompt import SYSTEM_PROMPT, build_user_message
 from .schemas import PlantRequest
@@ -23,6 +25,7 @@ from .validate import validate_picks
 log = logging.getLogger("plants")
 
 MIN_TIME_FOR_RETRY_S = 2.0   # don't start a retry that cannot finish inside the request budget
+MIN_TIME_FOR_CALL_S = 1.0    # with less than this left (slow database, say) the model cannot answer in time either
 SAFETY_MARGIN_S = 0.5
 
 
@@ -46,19 +49,22 @@ class PlantService:
 
     def recommend(self, req: PlantRequest, ip: str) -> list[dict]:
         t_start = time.monotonic()
+        deadline = Deadline.after(self.s.request_budget_s)
         client = client_hash(ip, self.s.hash_salt)
-
-        # 2. limits
-        request_id = self.store.admit(client, self.s.rate_per_minute, self.s.rate_per_day)
-        if request_id is None:
-            log.info("plants client=%s outcome=rate_limited", client[:12])
-            raise HTTPException(429, "Too many requests. Please try again later.", headers={"Retry-After": "60"})
-
+        request_id = None
         outcome, ms, tin, tout, n_candidates = "error", None, None, None, 0
         try:
+            # The same absolute deadline applies before and after the model stage.
+            request_id = self.store.admit(client, self.s.rate_per_minute, self.s.rate_per_day, deadline=deadline)
+            deadline.check()
+            if request_id is None:
+                log.info("plants client=%s outcome=rate_limited", client[:12])
+                raise HTTPException(429, "Too many requests. Please try again later.", headers={"Retry-After": "60"})
+
             # 3. hard filter (the safety step; the model never sees what this removes)
             candidates = self.catalog.filter(req.space, req.nearServiceLines, req.underPowerLines)
             n_candidates = len(candidates)
+            ids = {p.id for p in candidates}
             if not candidates:
                 outcome = "empty"
                 return []
@@ -66,29 +72,39 @@ class PlantService:
             # cache: the same inputs get the same answer for 24 h and cost nothing
             key = cache_key(req, self.catalog.version)
             if self.s.cache_enabled:
-                hit = self.store.cache_get(key, self.s.cache_ttl_hours)
-                if hit:
+                hit = self.store.cache_get(key, self.s.cache_ttl_hours, deadline=deadline)
+                deadline.check()
+                cached_picks = validate_picks({"picks": hit}, ids)
+                if cached_picks:
                     outcome = "ok"
-                    return hit
+                    # Old cache entries must satisfy today's filter and validation. Table
+                    # fields also come from today's catalog, never from a cached payload.
+                    return self._cards(cached_picks)
 
-            if not self.store.claim_model_call(request_id, self.s.daily_cap):
+            if deadline.remaining() < MIN_TIME_FOR_CALL_S + SAFETY_MARGIN_S:
+                raise DeadlineExceeded("no time left for the model")
+            if not self.store.claim_model_call(request_id, self.s.daily_cap, deadline=deadline):
                 outcome = "rate_limited"  # the store already marked the row
                 raise HTTPException(503, "Plant suggestions are at capacity for today. Please try again tomorrow.")
 
             # 4 + 5. one model call; if nothing usable comes back, one more
             user_message = build_user_message(req, candidates, self.s.compact_candidates)
-            ids = {p.id for p in candidates}
             picks: list[tuple[str, str]] = []
             for attempt in (1, 2):
-                remaining = self.s.request_budget_s - (time.monotonic() - t_start) - SAFETY_MARGIN_S
+                remaining = deadline.remaining() - SAFETY_MARGIN_S
                 if attempt == 2 and remaining < MIN_TIME_FOR_RETRY_S:
                     break
+                if remaining < MIN_TIME_FOR_CALL_S:
+                    outcome = "model_error"
+                    log.warning("plants client=%s no time left for the model: %.1fs", client[:12], remaining)
+                    raise HTTPException(503, "The plant suggestion service is unavailable right now.")
                 try:
-                    result = self.llm.pick(SYSTEM_PROMPT, user_message, timeout_s=min(self.s.model_timeout_s, max(remaining, 0.5)))
+                    result = self.llm.pick(SYSTEM_PROMPT, user_message, timeout_s=min(self.s.model_timeout_s, remaining))
                 except ModelUnavailable as exc:
                     outcome = "model_error"
                     log.warning("plants client=%s model unavailable: %s", client[:12], exc)
                     raise HTTPException(503, "The plant suggestion service is unavailable right now.") from exc
+                deadline.check()
                 ms = (ms or 0) + result.ms
                 if result.tokens_in is not None:
                     tin = (tin or 0) + result.tokens_in
@@ -102,24 +118,46 @@ class PlantService:
                 raise HTTPException(502, "The plant suggestion service returned an unusable answer.")
 
             # 6. assemble: table fields from plants.json, reason from the model
-            cards = []
-            for pid, reason in picks:
-                p = self.catalog.by_id[pid]
-                cards.append({
-                    "id": p.id, "commonName": p.commonName, "scientificName": p.scientificName,
-                    "matureSize": p.matureSize, "lightAndSoil": p.lightAndSoil, "wildlife": p.wildlife,
-                    "reason": reason, "plantingWindow": p.plantingWindow,
-                    "source": p.source, "sourceUrl": p.sourceUrl,
-                })
+            cards = self._cards(picks)
             if self.s.cache_enabled:
-                self.store.cache_set(key, cards)
+                try:
+                    self.store.cache_set(key, cards, deadline=deadline)
+                except DeadlineExceeded as exc:
+                    # A completed answer need not wait beyond its deadline for the
+                    # optional cache write. Other database failures retain the 500 path.
+                    log.warning("plants cache_write_failed=%s", type(exc).__name__)
             outcome = "ok"
             return cards
+        except DeadlineExceeded as exc:
+            outcome = "model_error"
+            raise HTTPException(503, "The plant suggestion service is unavailable right now.") from exc
         finally:
             # The description is never logged: only hash prefix, length, candidate count, timing, tokens, result.
-            self.store.finish(request_id, outcome, ms, tin, tout)
+            propagating_error = sys.exc_info()[0] is not None
+            if request_id is not None and deadline.remaining() > 0:
+                try:
+                    self.store.finish(request_id, outcome, ms, tin, tout, deadline=deadline)
+                except DeadlineExceeded:
+                    log.warning("plants finish_failed=DeadlineExceeded")
+                except Exception as exc:
+                    if not propagating_error:
+                        raise
+                    # Keep the original failure instead of hiding it with a cleanup error.
+                    log.warning("plants finish_failed=%s", type(exc).__name__)
             log.info(
                 "plants client=%s desc_len=%d candidates=%d outcome=%s model_ms=%s tokens_in=%s tokens_out=%s total_ms=%d",
                 client[:12], len(req.description), n_candidates, outcome, ms, tin, tout,
                 int((time.monotonic() - t_start) * 1000),
             )
+
+    def _cards(self, picks: list[tuple[str, str]]) -> list[dict]:
+        cards = []
+        for pid, reason in picks:
+            p = self.catalog.by_id[pid]
+            cards.append({
+                "id": p.id, "commonName": p.commonName, "scientificName": p.scientificName,
+                "matureSize": p.matureSize, "lightAndSoil": p.lightAndSoil, "wildlife": p.wildlife,
+                "reason": reason, "plantingWindow": p.plantingWindow,
+                "source": p.source, "sourceUrl": p.sourceUrl,
+            })
+        return cards

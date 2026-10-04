@@ -10,7 +10,7 @@ interface MapModeToggleProps {
 const OPTION =
   'relative z-10 rounded-full py-2 text-center text-[13.5px] font-medium transition-colors duration-300'
 
-export function MapModeToggle({ green, labels, width = 320, className = '', inert, onChange }: MapModeToggleProps) {
+export function MapModeToggle({ green, labels, width = 288, className = '', inert, onChange }: MapModeToggleProps) {
   const option = (active: boolean) =>
     `${OPTION} ${active ? 'text-[var(--on-leaf)]' : 'text-[var(--ink-2)] hover:text-[var(--leaf)]'}`
 

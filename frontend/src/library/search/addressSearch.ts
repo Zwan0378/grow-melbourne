@@ -4,6 +4,8 @@ const PHOTON = 'https://photon.komoot.io/api/'
 const PHOTON_REVERSE = 'https://photon.komoot.io/reverse'
 const BBOX = '144.15,-38.6,145.65,-37.45'
 const SUGGESTION_LIMIT = 5
+// a street lookup that hangs must not hold up a report; past this the report goes out without a street
+const REVERSE_TIMEOUT_MS = 5000
 
 export interface PhotonFeature {
   geometry: { coordinates: [number, number] }
@@ -46,7 +48,7 @@ export async function geocode(query: string): Promise<GeocodeResult | null> {
 
 async function reverse({ lat, lng }: LatLng): Promise<PhotonFeature['properties'] | null> {
   const params = new URLSearchParams({ lat: String(lat), lon: String(lng), lang: 'en' })
-  const response = await fetch(`${PHOTON_REVERSE}?${params}`)
+  const response = await fetch(`${PHOTON_REVERSE}?${params}`, { signal: AbortSignal.timeout(REVERSE_TIMEOUT_MS) })
   if (!response.ok) throw new Error(`Photon returned ${response.status}`)
   const { features }: { features: PhotonFeature[] } = await response.json()
   return features[0]?.properties ?? null
