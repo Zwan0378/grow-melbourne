@@ -33,6 +33,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import type { PlantMethod } from '@/data/plantGuide'
 import { LEAF_LAYER, LeavesFirstPass } from '@/library/garden/leavesFirst'
 import { magpie } from '@/library/garden/bird'
+import { SummerFountain } from '@/library/garden/fountain'
 import { PaintPass } from '@/library/garden/paintPass'
 import { Seasons } from '@/library/garden/season'
 import type { SeasonTargets } from '@/library/garden/season'
@@ -251,6 +252,7 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
   // the open step of the planting walkthrough, which some views follow
   let how: HowState | null = null
   let walk: Walkthrough | null = null
+  let fountain: SummerFountain | null = null
   const home = { target: BASE.target.clone(), dist: 30, slide: 0 }
   let width = 1
   let height = 1
@@ -383,7 +385,7 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
   // a breeze blows while the pointer is over the garden
   let wind = 0
   let windGoal = 0
-  // the shadows catch up once the walkthrough's parts have settled
+  // the shadows get one more update once the walkthrough's parts have settled
   let walkMoved = false
 
   let ready = false
@@ -499,8 +501,11 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
       if (seedGrowth === seedGoal) renderer.shadowMap.needsUpdate = true
       moving = true
     }
-    if (walk?.step(dt)) moving = true
-    else if (walkMoved) {
+    if (walk?.step(dt)) {
+      moving = true
+      // the shadows keep up with the moving parts
+      renderer.shadowMap.needsUpdate = true
+    } else if (walkMoved) {
       walkMoved = false
       renderer.shadowMap.needsUpdate = true
     }
@@ -511,6 +516,8 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
       seasons.setWind(wind, timer.getElapsed())
       if (wind > 0) moving = true
     }
+
+    if (fountain?.step(dt, camera)) moving = true
 
     // an open step sends the birds away
     if (flight >= 0) {
@@ -739,6 +746,11 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
       ringHome = ring.position.clone()
 
       walk = new Walkthrough(root, seedling, leaves, reduced)
+      const bath = byName('WaterBath')
+      if (bath) {
+        fountain = new SummerFountain(bath, reduced)
+        fountain.setMonth(monthGoal)
+      }
       layout()
 
       scene.add(root)
@@ -827,6 +839,7 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
     },
     setMonth(month) {
       monthGoal = month
+      fountain?.setMonth(month)
       placeRing()
       invalidate()
     },
@@ -855,6 +868,7 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
       canvas.removeEventListener('pointerdown', onCanvasDown)
       canvas.removeEventListener('pointerup', onCanvasUp)
       document.removeEventListener('visibilitychange', schedule)
+      fountain?.dispose()
       for (const root of [scene, skyScene]) {
         root.traverse((object) => {
           if (!(object instanceof Mesh)) return

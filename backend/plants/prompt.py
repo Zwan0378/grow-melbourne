@@ -1,4 +1,4 @@
-"""The model prompt. The system prompt is the one in the interface spec (Describe-your-spot-AI.md, 2026-10-03 version)."""
+"""Instructions for matching a garden description to screened candidate plants."""
 from __future__ import annotations
 
 import json

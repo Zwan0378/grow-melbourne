@@ -1,7 +1,10 @@
-import { Color, Euler, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
-import type { Object3D } from 'three'
+import { CatmullRomCurve3, Color, Euler, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import type { Material, Object3D } from 'three'
 
 import type { PlantMethod } from '@/data/plantGuide'
+import { cutLawnForPit } from '@/library/garden/pitCutaway'
+import { decorateRoots } from '@/library/garden/rootArt'
+import { styleTutorial } from '@/library/garden/tutorialArt'
 
 export interface HowState {
   method: PlantMethod
@@ -43,8 +46,13 @@ const LYING = new Quaternion().setFromEuler(new Euler(Math.PI / 2, -0.5, 0, 'YXZ
 const STILL = new Quaternion()
 // how high a carried thing rises before it travels, so it clears pots, rims and the hole
 const LIFT = 0.3
+// a move takes this long plus this much per metre, so short moves stay quick and long carries do not rush
+const MOVE_BASE_S = 1.2
+const MOVE_PER_M = 0.9
+const MOVE_MAX_S = 3.2
+const FADE_S = 0.65
 
-const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt)
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2)
 
 // scale is only set for parts that grow in; the plant's scale belongs to its growth
 interface Pose {
@@ -53,14 +61,28 @@ interface Pose {
   scale?: Vector3
 }
 
-// a part that eases through a path of poses; the last pose is where it stays, home is where it was built
+// a part that moves between poses: from where its move began to its goal, along an arc when it is carried; home is where it was built
 interface Mover {
   object: Object3D
   home: Vector3
-  path: Pose[]
+  goal: Pose
+  from: Pose | null
+  curve: CatmullRomCurve3 | null
+  t: number
+  duration: number
+  wait: number
+}
+
+// a material fading in once the parts around it have arrived
+interface Fade {
+  material: Material
+  to: number
+  transparent: boolean
+  t: number
 }
 
 const pose = (position: Vector3, quaternion = STILL, scale?: Vector3): Pose => ({ position: position.clone(), quaternion: quaternion.clone(), scale: scale?.clone() })
+const samePose = (a: Pose, b: Pose) => a.position.distanceTo(b.position) < 1e-4 && a.quaternion.angleTo(b.quaternion) < 1e-3 && (!b.scale || (!!a.scale && a.scale.distanceTo(b.scale) < 1e-4))
 
 // the planting steps acted out in the garden: parts show and hide, and the moving parts ease to where each step puts them
 export class Walkthrough {
@@ -69,6 +91,7 @@ export class Walkthrough {
   private readonly bigPot = new Group()
   private readonly parts = new Map<string, Object3D>()
   private readonly movers: Mover[] = []
+  private fades: Fade[] = []
   private readonly ball: Mesh
   private readonly potBall: Mesh
   private readonly nursery: Mover
@@ -125,6 +148,10 @@ export class Walkthrough {
     // water is drawn flat and bright, like the marks
     for (const name of ['Water_stream', 'Saucer_water']) take(name).material = new MeshBasicMaterial({ color: '#5fb0f5', transparent: true, opacity: 0.85 })
 
+    cutLawnForPit(root, at(S))
+    styleTutorial(root, plant)
+    decorateRoots(root)
+
     // the plant carries its root ball; a second plant goes in the balcony pot
     this.ball = take('Rootball')
     plant.add(this.ball)
@@ -166,7 +193,7 @@ export class Walkthrough {
   }
 
   private mover(object: Object3D): Mover {
-    const mover = { object, home: object.position.clone(), path: [pose(object.position, object.quaternion)] }
+    const mover = { object, home: object.position.clone(), goal: pose(object.position, object.quaternion), from: null, curve: null, t: 0, duration: 0, wait: 0 }
     this.movers.push(mover)
     return mover
   }
@@ -175,18 +202,53 @@ export class Walkthrough {
     this.parts.get(name)!.visible = on
   }
 
-  // eases straight to a pose
-  private place(mover: Mover, position: Triple | Vector3, quaternion = STILL) {
-    mover.path = [pose(position instanceof Vector3 ? position : at(position), quaternion)]
+  // shows a part by fading it in, so what a step leaves behind does not pop
+  private reveal(target: string | Object3D) {
+    const object = typeof target === 'string' ? this.parts.get(target)! : target
+    object.visible = true
+    object.traverse((child) => {
+      if (!(child instanceof Mesh)) return
+      const material = child.material as Material
+      if (this.fades.some((fade) => fade.material === material)) return
+      this.fades.push({ material, to: material.opacity, transparent: material.transparent, t: 0 })
+      material.transparent = true
+      material.opacity = 0
+    })
   }
 
-  // carries a thing to a place: up, across and down, so it never passes through what it is leaving or landing in
-  private carry(mover: Mover, position: Triple | Vector3, quaternion = STILL) {
+  // starts a move from where the part is now, after a wait; a part already at its goal, or already on its way there, is left alone
+  private move(mover: Mover, goal: Pose, curve: CatmullRomCurve3 | null, wait: number) {
+    const o = mover.object
+    const now = pose(o.position, o.quaternion, goal.scale ? o.scale : undefined)
+    if (samePose(now, goal)) {
+      mover.goal = goal
+      mover.from = null
+      mover.curve = null
+      return
+    }
+    if (mover.from && samePose(mover.goal, goal)) return
+    mover.goal = goal
+    mover.from = now
+    mover.curve = curve
+    const length = curve ? curve.getLength() : o.position.distanceTo(goal.position)
+    mover.duration = Math.min(MOVE_MAX_S, MOVE_BASE_S + MOVE_PER_M * length)
+    mover.t = 0
+    mover.wait = wait
+  }
+
+  // moves straight to a pose
+  private place(mover: Mover, position: Triple | Vector3, quaternion = STILL, wait = 0) {
+    this.move(mover, pose(position instanceof Vector3 ? position : at(position), quaternion), null, wait)
+  }
+
+  // carries a thing to a place along an arc: up out of what it leaves, over, and down into where it lands
+  private carry(mover: Mover, position: Triple | Vector3, quaternion = STILL, wait = 0) {
     const target = position instanceof Vector3 ? position : at(position)
     const from = mover.object.position
-    if (Math.hypot(target.x - from.x, target.z - from.z) < 0.01) return this.place(mover, target, quaternion)
+    if (Math.hypot(target.x - from.x, target.z - from.z) < 0.01) return this.place(mover, target, quaternion, wait)
     const lift = Math.max(from.y, target.y) + LIFT
-    mover.path = [pose(new Vector3(from.x, lift, from.z), mover.object.quaternion), pose(new Vector3(target.x, lift, target.z)), pose(target, quaternion)]
+    const curve = new CatmullRomCurve3([from.clone(), new Vector3(from.x, lift, from.z), new Vector3(target.x, lift, target.z), target.clone()], false, 'centripetal')
+    this.move(mover, pose(target, quaternion), curve, wait)
   }
 
   // a part built in place rests at home; it enters from an offset and scale when the reader has just reached its step
@@ -194,14 +256,15 @@ export class Walkthrough {
     if (entering) {
       mover.object.position.copy(mover.home).add(start.position)
       if (start.scale) mover.object.scale.copy(start.scale)
+      mover.from = null
     }
-    mover.path = [pose(mover.home, STILL, ONE)]
+    this.move(mover, pose(mover.home, STILL, ONE), null, 0)
   }
 
   // the can at its pouring pose over a point, with the water falling from its rose; turn swings the pair round the point
-  private pour(can: Mover, water: Object3D, point: Vector3, turn: number) {
+  private pour(can: Mover, water: Object3D, point: Vector3, turn: number, wait = 0) {
     const swing = new Quaternion().setFromAxisAngle(UP, turn)
-    this.carry(can, POUR.clone().applyQuaternion(swing).add(point), swing.clone().multiply(POUR_TURN))
+    this.carry(can, POUR.clone().applyQuaternion(swing).add(point), swing.clone().multiply(POUR_TURN), wait)
     water.position.copy(point)
     water.quaternion.copy(swing)
   }
@@ -227,7 +290,7 @@ export class Walkthrough {
     this.show('Mark_width', g === 1)
     this.show('Wet', g === 4 && !forward)
     this.nursery.object.visible = g >= 0 && g <= 2
-    this.place(this.nursery, g === 2 ? POT_LYING : POT_STAND, g === 2 ? LYING : STILL)
+    this.place(this.nursery, g === 2 ? POT_LYING : POT_STAND, g === 2 ? LYING : STILL, g === 2 && forward ? 0.5 : 0)
 
     // the plant: in its pot, out on the lawn, then in the hole; the ball is sawn in half once it has settled there
     const planted = g < 0 || g >= 3
@@ -253,14 +316,14 @@ export class Walkthrough {
     this.enter(this.backfillTop, pose(new Vector3(0, -0.2, 0), STILL, new Vector3(0.85, 1, 0.85)), g === 4 && forward)
     this.enter(this.backfillCut, pose(new Vector3(), STILL, new Vector3(1, 0.01, 1)), g === 4 && forward)
     const spot = at(S)
-    if (g === 4) this.pour(this.can, this.water, spot, 0)
+    if (g === 4) this.pour(this.can, this.water, spot, 0, forward ? 0.85 : 0)
     else this.carry(this.can, CAN_HOME)
     this.water.visible = g === 4 && !forward
     if (g === 4 && forward)
       this.whenSettled = () => {
         this.show('Pit_hole', false)
-        this.show('Wet', true)
-        this.water.visible = true
+        this.reveal('Wet')
+        this.reveal(this.water)
       }
 
     // mulch spreads from the trunk, stakes drop in; the front half of the ring only shows once the cut closes
@@ -278,7 +341,7 @@ export class Walkthrough {
     this.show('PotMix', p !== 0)
     this.show('Saucer_water', p === 3 && !forward)
     this.nurseryPot.object.visible = p >= 0 && p <= 2
-    this.place(this.nurseryPot, p === 2 ? NURSERY_LYING : NURSERY_STAND, p === 2 ? LYING : STILL)
+    this.place(this.nurseryPot, p === 2 ? NURSERY_LYING : NURSERY_STAND, p === 2 ? LYING : STILL, p === 2 && forward ? 0.5 : 0)
     this.potPlant.visible = p >= 0
     const inPot = potAt.clone().add(new Vector3(0, BIG_POT_MIX, 0))
     if (p <= 1) this.carry(this.potPlantMover, [NURSERY_STAND[0], NURSERY_STAND[1], DECK + IN_POT])
@@ -291,8 +354,8 @@ export class Walkthrough {
     this.canPot.object.visible = p >= 0
     if (p === 3 && forward)
       this.whenSettled = () => {
-        this.show('Saucer_water', true)
-        this.waterPot.visible = true
+        this.reveal('Saucer_water')
+        this.reveal(this.waterPot)
       }
 
     this.last = how
@@ -302,41 +365,50 @@ export class Walkthrough {
 
   private snap() {
     for (const m of this.movers) {
-      const end = m.path[m.path.length - 1]
-      m.object.position.copy(end.position)
-      m.object.quaternion.copy(end.quaternion)
-      if (end.scale) m.object.scale.copy(end.scale)
-      m.path = [end]
+      m.object.position.copy(m.goal.position)
+      m.object.quaternion.copy(m.goal.quaternion)
+      if (m.goal.scale) m.object.scale.copy(m.goal.scale)
+      m.from = null
+      m.curve = null
     }
     this.whenSettled?.()
     this.whenSettled = null
+    this.finishFades(true)
     this.settled = true
   }
 
-  // eases the moving parts along their paths; returns true while any still moves
+  // ends the fades that have finished, or all of them; a material that drew opaque goes back to doing so
+  private finishFades(all: boolean) {
+    this.fades = this.fades.filter((fade) => {
+      if (!all && fade.t < 1) return true
+      fade.material.opacity = fade.to
+      fade.material.transparent = fade.transparent
+      return false
+    })
+  }
+
+  // moves the parts along their moves, easing in and out; returns true while anything still moves or fades
   step(dt: number): boolean {
     if (this.settled) return false
-    const k = ease(5, dt)
     let moving = false
     for (const m of this.movers) {
-      const goal = m.path[0]
-      const o = m.object
-      const near = o.position.distanceTo(goal.position) < (m.path.length > 1 ? 0.06 : 0.002)
-      if (near && o.quaternion.angleTo(goal.quaternion) < 0.004 && (!goal.scale || o.scale.distanceTo(goal.scale) < 0.004)) {
-        if (m.path.length > 1) {
-          m.path.shift()
-          moving = true
-          continue
-        }
-        o.position.copy(goal.position)
-        o.quaternion.copy(goal.quaternion)
-        if (goal.scale) o.scale.copy(goal.scale)
+      if (!m.from) continue
+      moving = true
+      if (m.wait > 0) {
+        m.wait -= dt
         continue
       }
-      o.position.lerp(goal.position, k)
-      o.quaternion.slerp(goal.quaternion, k)
-      if (goal.scale) o.scale.lerp(goal.scale, k)
-      moving = true
+      m.t = Math.min(1, m.t + dt / m.duration)
+      const s = easeInOut(m.t)
+      const o = m.object
+      if (m.curve) m.curve.getPointAt(s, o.position)
+      else o.position.lerpVectors(m.from.position, m.goal.position, s)
+      o.quaternion.slerpQuaternions(m.from.quaternion, m.goal.quaternion, s)
+      if (m.goal.scale && m.from.scale) o.scale.lerpVectors(m.from.scale, m.goal.scale, s)
+      if (m.t === 1) {
+        m.from = null
+        m.curve = null
+      }
     }
     if (!moving && this.whenSettled) {
       // what appears once everything has arrived still needs a frame drawn
@@ -344,6 +416,12 @@ export class Walkthrough {
       this.whenSettled = null
       moving = true
     }
+    for (const fade of this.fades) {
+      fade.t = Math.min(1, fade.t + dt / FADE_S)
+      fade.material.opacity = fade.to * fade.t
+      moving = true
+    }
+    this.finishFades(false)
     this.settled = !moving
     return moving
   }

@@ -21,7 +21,7 @@ const METHODS: readonly { id: PlantMethod; label: string }[] = [
 ]
 
 // how long each step stays up when the walkthrough plays itself; nothing moves on the first step, so it is shorter
-const PLAY_MS = 3000
+const PLAY_MS = 5400
 const FIRST_MS = 1200
 
 // one step at a time, acted out in the garden; the reader steps through or plays the lot once

@@ -1,4 +1,4 @@
-"""POST /api/plants flow (see Describe-your-spot-AI.md section 2):
+"""POST /api/plants request flow:
 
  1 validate -> 2 limits -> 3 hard filter -> 4 model -> 5 validate output -> 6 assemble.
 

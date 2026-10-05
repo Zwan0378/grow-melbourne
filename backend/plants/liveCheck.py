@@ -1,5 +1,4 @@
-"""Checks a RUNNING API (with a real model key set on the server) against the model-dependent cases of
-Describe-your-spot-AI.md: 1, 4, 5, 6, 7 and optionally 13 (latency).
+"""Checks a running API with a configured model against the recommendation acceptance cases.
 
     uvicorn server.main:app --port 8000        # in one window, with PLANTS_LLM_* set there
     python plants/liveCheck.py                 # in another; needs no key itself (about 3 minutes: it spaces requests out)

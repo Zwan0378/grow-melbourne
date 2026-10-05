@@ -1,5 +1,4 @@
-"""The 15 acceptance cases from Describe-your-spot-AI.md section 6, run against a real Postgres
-with a scripted model. Case numbers match the spec."""
+"""Plant recommendation acceptance cases using PostgreSQL and a scripted model."""
 from __future__ import annotations
 
 import time
