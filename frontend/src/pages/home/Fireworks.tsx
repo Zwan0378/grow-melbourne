@@ -1,200 +1,331 @@
 import { useEffect, useRef } from 'react'
-import { makeRandom, type RGB } from '@/library/animation'
 
-const COLOURS: RGB[] = [
-  [62, 154, 99],
-  [242, 183, 5],
-  [124, 77, 190],
-  [47, 111, 214],
-  [217, 45, 32],
-  [240, 140, 40],
-]
-const BURSTS = 6
-const RAYS = 70
-const BURST_SPAN = 0.32
-const LAUNCH_SHARE = 0.22
+import { makeRandom, prefersReducedMotion, type RGB } from '@/library/animation'
 
-interface Ray {
-  angle: number
-  speed: number
-  width: number
-  tip: boolean
-}
+// 90% of the drawn size, like the CSS (postcss.config.js)
+const HEIGHT = 396
 
 interface Burst {
+  colour: RGB
   x: number
   y: number
-  at: number
+  z: number
   radius: number
-  colour: RGB
-  rays: Ray[]
 }
 
-interface FireworksProps {
-  progress: { current: number }
-  seed: number
-  className: string
+// firing order jumps around, so neighbours do not open back to back
+const BURSTS: Burst[] = [
+  { colour: [62, 154, 99], x: -17, y: 6, z: -2, radius: 9.5 },
+  { colour: [124, 77, 190], x: 0, y: -10, z: 4, radius: 8.5 },
+  { colour: [47, 111, 214], x: 17, y: 8, z: -5, radius: 10.5 },
+  { colour: [240, 140, 40], x: -16, y: -11, z: 2, radius: 7.5 },
+  { colour: [217, 45, 32], x: 0, y: 12, z: -8, radius: 9 },
+  { colour: [242, 183, 5], x: 17, y: -10, z: 0, radius: 8 },
+]
+const RAYS = 64
+const DOTS = 16
+const SPAN = 0.32
+const GATHER = 0.35
+const GOLDEN = Math.PI * (3 - Math.sqrt(5))
+const SWAY = 0.3
+// narrower canvases scale the bursts down so none is cut at the edge
+const FIT = 1.3
+
+interface Frame {
+  progress: number
+  time: number
+  pointer: { x: number; y: number }
+  repel: number
 }
 
-export function Fireworks({ progress, seed, className }: FireworksProps) {
+interface Scene {
+  render: (frame: Frame) => void
+  resize: (width: number, height: number) => void
+  dispose: () => void
+}
+
+// dust gathers into a ball, then bursts into rays of dots
+const vertex = /* glsl */ `
+  attribute vec3 scatter;
+  attribute vec3 ray;
+  attribute vec3 colour;
+  attribute float at;
+  attribute float reach;
+  attribute float tip;
+  attribute float seed;
+  uniform float uProgress;
+  uniform float uTime;
+  uniform float uPixelRatio;
+  uniform vec2 uPointer;
+  uniform float uRepel;
+  uniform float uAspect;
+  varying vec3 vColour;
+  varying float vAlpha;
+  varying float vGlow;
+  varying float vDepth;
+
+  void main() {
+    float t = clamp((uProgress - at) / ${SPAN.toFixed(2)}, 0.0, 1.0);
+    float gather = smoothstep(seed * 0.4, 1.0, t / ${GATHER.toFixed(2)});
+    float open = clamp((t - ${GATHER.toFixed(2)}) / ${(1 - GATHER).toFixed(2)}, 0.0, 1.0);
+    float eased = 1.0 - pow(1.0 - open, 3.0);
+    float burst = step(0.0001, open);
+
+    vec3 drift = vec3(
+      sin(uTime * 0.35 + seed * 20.0),
+      cos(uTime * 0.28 + seed * 15.0) * 0.6,
+      sin(uTime * 0.31 + seed * 11.0)
+    ) * 4.0 * (1.0 - gather);
+    vec3 shimmer = vec3(
+      sin(uTime * 0.9 + seed * 12.0),
+      cos(uTime * 0.7 + seed * 9.0),
+      sin(uTime * 1.1 + seed * 7.0)
+    ) * 0.15 * eased;
+    vec3 gathered = mix(position + scatter + drift, position, gather);
+    vec3 opened = position + ray * eased + shimmer - vec3(0.0, length(ray) * 0.2 * eased * eased, 0.0);
+    vec3 pos = mix(gathered, opened, burst);
+
+    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    vec4 clip = projectionMatrix * mv;
+    vec2 away = (clip.xy / clip.w - uPointer) * vec2(uAspect, 1.0);
+    float near = exp(-dot(away, away) * 28.0) * uRepel * gather;
+    mv.xy += normalize(away + 0.0001) * near * 7.0;
+    gl_Position = projectionMatrix * mv;
+
+    float flash = burst * (1.0 - smoothstep(0.0, 0.3, open));
+    float depth = clamp((-mv.z - 74.0) / 40.0, 0.0, 1.0);
+    float size = tip > 0.5 ? 2.2 : mix(0.45, 1.15, reach) + seed * 0.25;
+    size *= 1.0 + flash * 0.6 + near * 1.2;
+    gl_PointSize = size * uPixelRatio * (230.0 / -mv.z) * (0.6 + 0.4 * gather) * (1.0 + depth * 0.9);
+
+    float twinkle = tip > 0.5 ? 0.75 + 0.25 * sin(uTime * 3.0 + seed * 40.0) : 1.0;
+    vColour = colour;
+    vGlow = near * 0.8;
+    vDepth = depth;
+    vAlpha = mix(0.14 + 0.5 * gather, 0.15 + 0.85 * reach * reach, burst) * twinkle * (1.0 - depth * 0.45);
+  }
+`
+
+const fragment = /* glsl */ `
+  uniform vec3 uGlow;
+  varying vec3 vColour;
+  varying float vAlpha;
+  varying float vGlow;
+  varying float vDepth;
+
+  void main() {
+    vec2 c = gl_PointCoord - 0.5;
+    float d = length(c);
+    if (d > 0.5) discard;
+    float edge = mix(0.2, 0.42, vDepth);
+    float soft = smoothstep(0.5, edge, d);
+    gl_FragColor = vec4(mix(vColour, uGlow, vGlow), soft * vAlpha);
+  }
+`
+
+async function build(canvas: HTMLCanvasElement, width: number, seed: number, wanted: () => boolean): Promise<Scene | null> {
+  const T = await import('three')
+  if (!wanted()) return null
+
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera(34, width / HEIGHT, 1, 1000)
+  camera.position.set(0, 1, 84)
+  camera.lookAt(0, 1, 0)
+
+  const rand = makeRandom(seed)
+  const total = BURSTS.length * RAYS * DOTS
+  const centres = new Float32Array(total * 3)
+  const rays = new Float32Array(total * 3)
+  const scatter = new Float32Array(total * 3)
+  const colours = new Float32Array(total * 3)
+  const ats = new Float32Array(total)
+  const reaches = new Float32Array(total)
+  const tips = new Float32Array(total)
+  const seeds = new Float32Array(total)
+
+  let i = 0
+  BURSTS.forEach(({ colour: [r, g, b], x, y, z, radius }, index) => {
+    const at = (index / BURSTS.length) * (1 - SPAN)
+    for (let k = 0; k < RAYS; k += 1) {
+      // rays spread evenly over a sphere
+      const up = 1 - (2 * (k + 0.5)) / RAYS
+      const ring = Math.sqrt(1 - up * up)
+      const theta = k * GOLDEN + rand() * 0.2
+      const length = radius * (0.75 + rand() * 0.25)
+      for (let d = 0; d < DOTS; d += 1) {
+        const reach = 0.2 + (0.8 * d) / (DOTS - 1)
+        const jitter = 0.15 * reach
+        const spread = 16 + rand() * 28
+        const spin = rand() * Math.PI * 2
+        const tilt = Math.acos(2 * rand() - 1)
+        centres.set([x, y, z], i * 3)
+        rays.set(
+          [
+            Math.cos(theta) * ring * length * reach + (rand() - 0.5) * jitter,
+            up * length * reach + (rand() - 0.5) * jitter,
+            Math.sin(theta) * ring * length * reach + (rand() - 0.5) * jitter,
+          ],
+          i * 3,
+        )
+        scatter.set(
+          [Math.sin(tilt) * Math.cos(spin) * spread, Math.cos(tilt) * spread * 0.7, Math.sin(tilt) * Math.sin(spin) * spread],
+          i * 3,
+        )
+        colours.set([r / 255, g / 255, b / 255], i * 3)
+        ats[i] = at
+        reaches[i] = reach
+        tips[i] = d === DOTS - 1 ? 1 : 0
+        seeds[i] = rand()
+        i += 1
+      }
+    }
+  })
+
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.BufferAttribute(centres, 3))
+  geometry.setAttribute('ray', new T.BufferAttribute(rays, 3))
+  geometry.setAttribute('scatter', new T.BufferAttribute(scatter, 3))
+  geometry.setAttribute('colour', new T.BufferAttribute(colours, 3))
+  geometry.setAttribute('at', new T.BufferAttribute(ats, 1))
+  geometry.setAttribute('reach', new T.BufferAttribute(reaches, 1))
+  geometry.setAttribute('tip', new T.BufferAttribute(tips, 1))
+  geometry.setAttribute('seed', new T.BufferAttribute(seeds, 1))
+
+  const material = new T.ShaderMaterial({
+    vertexShader: vertex,
+    fragmentShader: fragment,
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uProgress: { value: 0 },
+      uTime: { value: 0 },
+      uPixelRatio: { value: 1 },
+      uPointer: { value: new T.Vector2() },
+      uRepel: { value: 0 },
+      uAspect: { value: width / HEIGHT },
+      uGlow: { value: new T.Vector3(1, 0.97, 0.88) },
+    },
+  })
+  const points = new T.Points(geometry, material)
+  // positions are only burst centres, so culling would drop visible rays
+  points.frustumCulled = false
+  const group = new T.Group()
+  group.add(points)
+  scene.add(group)
+
+  return {
+    render: ({ progress, time, pointer, repel }) => {
+      material.uniforms.uProgress.value = progress
+      material.uniforms.uTime.value = time
+      material.uniforms.uPointer.value.set(pointer.x, pointer.y)
+      material.uniforms.uRepel.value = repel
+      group.rotation.y = Math.sin(time * 0.18) * SWAY + pointer.x * 0.35
+      group.rotation.x = -pointer.y * 0.1
+      renderer.render(scene, camera)
+    },
+    resize: (nextWidth, nextHeight) => {
+      const ratio = Math.min(window.devicePixelRatio, 2)
+      renderer.setPixelRatio(ratio)
+      material.uniforms.uPixelRatio.value = ratio
+      renderer.setSize(nextWidth, nextHeight, false)
+      camera.aspect = nextWidth / nextHeight
+      camera.updateProjectionMatrix()
+      group.scale.setScalar(Math.min(1, camera.aspect / FIT))
+      material.uniforms.uAspect.value = nextWidth / nextHeight
+    },
+    dispose: () => {
+      geometry.dispose()
+      material.dispose()
+      renderer.dispose()
+    },
+  }
+}
+
+export function Fireworks({ progress, seed }: { progress: { current: number }; seed: number }) {
+  const wrapperRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const canvas = canvasRef.current!
-    const ctx = canvas.getContext('2d')!
+    if (!window.matchMedia('(min-width: 1024px)').matches) return
+    const wrapper = wrapperRef.current!
+    const still = prefersReducedMotion()
+    let scene: Scene | null = null
+    let alive = true
+    let visible = false
+    let handle = 0
+    const frame: Frame = { progress: 0, time: 0, pointer: { x: 0, y: 0 }, repel: 0 }
+    const target = { x: 0, y: 0, repel: 0 }
+    const start = performance.now()
+    let ratio = window.devicePixelRatio
 
-    let width = 0
-    let height = 0
-    let frame = 0
-    let painted = -1
-    let bursts: Burst[] = []
-
-    const build = () => {
-      const rand = makeRandom(seed)
-      bursts = []
-      for (let i = 0; i < BURSTS; i++) {
-        const rays: Ray[] = []
-        for (let k = 0; k < RAYS; k++) {
-          rays.push({
-            angle: (k / RAYS) * Math.PI * 2 + (rand() - 0.5) * 0.06,
-            speed: 0.55 + rand() * 0.45,
-            width: 0.8 + rand() * 1.2,
-            tip: rand() < 0.5,
-          })
-        }
-        bursts.push({
-          x: width * (((i % 3) + 0.5) / 3 + (rand() - 0.5) * 0.12),
-          y: height * (((Math.floor(i / 3) + 0.5) / 2) * 0.7 + 0.08 + (rand() - 0.5) * 0.1),
-          at: (i / BURSTS) * (1 - BURST_SPAN) + rand() * 0.03,
-          radius: Math.min(width, height) * (0.26 + rand() * 0.1),
-          colour: COLOURS[i],
-          rays,
-        })
+    const loop = () => {
+      if (ratio !== window.devicePixelRatio) {
+        ratio = window.devicePixelRatio
+        scene!.resize(wrapper.clientWidth, HEIGHT)
       }
+      frame.progress = progress.current
+      frame.time = still ? 0 : (performance.now() - start) / 1000
+      frame.pointer.x += (target.x - frame.pointer.x) * 0.08
+      frame.pointer.y += (target.y - frame.pointer.y) * 0.08
+      frame.repel += (target.repel - frame.repel) * 0.1
+      scene!.render(frame)
+      handle = visible ? requestAnimationFrame(loop) : 0
+    }
+    const wake = () => {
+      if (scene && visible && !handle) handle = requestAnimationFrame(loop)
     }
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      width = canvas.clientWidth
-      height = canvas.clientHeight
-      canvas.width = Math.floor(width * dpr)
-      canvas.height = Math.floor(height * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      painted = -1
-      build()
-    }
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting
+      wake()
+    })
+    observer.observe(wrapper)
+    const resizer = new ResizeObserver(() => {
+      scene?.resize(wrapper.clientWidth, HEIGHT)
+      wake()
+    })
+    resizer.observe(wrapper)
 
-    const draw = () => {
-      const p = Math.max(0, Math.min(1, progress.current))
-      if (p === painted) {
-        frame = requestAnimationFrame(draw)
+    const move = (event: PointerEvent) => {
+      const bounds = wrapper.getBoundingClientRect()
+      target.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
+      target.y = 1 - ((event.clientY - bounds.top) / bounds.height) * 2
+      target.repel = 1
+    }
+    const leave = () => {
+      target.x = 0
+      target.y = 0
+      target.repel = 0
+    }
+    wrapper.addEventListener('pointermove', move)
+    wrapper.addEventListener('pointerleave', leave)
+
+    build(canvasRef.current!, wrapper.clientWidth, seed, () => alive).then((built) => {
+      if (!built) return
+      if (!alive) {
+        built.dispose()
         return
       }
-      painted = p
-      ctx.clearRect(0, 0, width, height)
-
-      for (const burst of bursts) {
-        const age = Math.min(1, (p - burst.at) / BURST_SPAN)
-        if (age <= 0) continue
-        const [r, g, b] = burst.colour
-        const tone = (a: number) => `rgba(${r},${g},${b},${a})`
-
-        const launch = Math.min(1, age / LAUNCH_SHARE)
-        if (launch < 1) {
-          const y = height * 1.05 + (burst.y - height * 1.05) * (1 - (1 - launch) ** 2)
-          const tail = ctx.createLinearGradient(burst.x, y + 40, burst.x, y)
-          tail.addColorStop(0, tone(0))
-          tail.addColorStop(1, tone(0.9))
-          ctx.strokeStyle = tail
-          ctx.lineWidth = 2
-          ctx.beginPath()
-          ctx.moveTo(burst.x, y + 40)
-          ctx.lineTo(burst.x, y)
-          ctx.stroke()
-          ctx.fillStyle = tone(1)
-          ctx.beginPath()
-          ctx.arc(burst.x, y, 2.5, 0, Math.PI * 2)
-          ctx.fill()
-          continue
-        }
-
-        const open = 1 - (1 - (age - LAUNCH_SHARE) / (1 - LAUNCH_SHARE)) ** 3
-        const glowRadius = burst.radius * 0.55 * open + 8
-        const glow = ctx.createRadialGradient(burst.x, burst.y, 0, burst.x, burst.y, glowRadius)
-        glow.addColorStop(0, tone(0.35 * (1 - open * 0.6)))
-        glow.addColorStop(1, tone(0))
-        ctx.fillStyle = glow
-        ctx.beginPath()
-        ctx.arc(burst.x, burst.y, glowRadius, 0, Math.PI * 2)
-        ctx.fill()
-
-        ctx.lineCap = 'round'
-        for (const ray of burst.rays) {
-          const reach = burst.radius * ray.speed * open
-          const drop = burst.radius * 0.22 * open * open * ray.speed
-          const cos = Math.cos(ray.angle)
-          const sin = Math.sin(ray.angle)
-          const x1 = burst.x + cos * reach * 0.25
-          const y1 = burst.y + sin * reach * 0.25
-          const x2 = burst.x + cos * reach
-          const y2 = burst.y + sin * reach + drop
-          const fade = ctx.createLinearGradient(x1, y1, x2, y2)
-          fade.addColorStop(0, tone(0))
-          fade.addColorStop(0.6, tone(0.55))
-          fade.addColorStop(1, tone(0.95))
-          ctx.strokeStyle = fade
-          ctx.lineWidth = ray.width
-          ctx.beginPath()
-          ctx.moveTo(x1, y1)
-          ctx.quadraticCurveTo(burst.x + cos * reach * 0.7, burst.y + sin * reach * 0.7 + drop * 0.3, x2, y2)
-          ctx.stroke()
-          if (ray.tip) {
-            ctx.fillStyle = tone(1)
-            ctx.beginPath()
-            ctx.arc(x2, y2, ray.width * 1.4, 0, Math.PI * 2)
-            ctx.fill()
-          }
-        }
-      }
-
-      frame = requestAnimationFrame(draw)
-    }
-
-    const stop = () => {
-      cancelAnimationFrame(frame)
-      frame = 0
-    }
-
-    const start = () => {
-      if (!frame && !document.hidden) frame = requestAnimationFrame(draw)
-    }
-
-    const onVisibilityChange = () => {
-      if (document.hidden) stop()
-      else start()
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) start()
-        else stop()
-      },
-      { threshold: 0.05 },
-    )
-    observer.observe(canvas)
-
-    resize()
-    window.addEventListener('resize', resize)
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    frame = requestAnimationFrame(draw)
+      built.resize(wrapper.clientWidth, HEIGHT)
+      scene = built
+      wake()
+    })
 
     return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('resize', resize)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
+      alive = false
       observer.disconnect()
+      resizer.disconnect()
+      wrapper.removeEventListener('pointermove', move)
+      wrapper.removeEventListener('pointerleave', leave)
+      cancelAnimationFrame(handle)
+      scene?.dispose()
     }
   }, [progress, seed])
 
-  return <canvas ref={canvasRef} className={className} aria-hidden="true" />
+  return (
+    <div ref={wrapperRef} className="relative w-full" style={{ height: HEIGHT }}>
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+    </div>
+  )
 }

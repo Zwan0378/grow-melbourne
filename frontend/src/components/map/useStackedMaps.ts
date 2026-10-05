@@ -13,6 +13,7 @@ import {
   MIN_ZOOM,
   TILT_PITCH,
   TILT_ZOOM,
+  prepareBuildings,
 } from '@/library/map/mapSetup'
 
 interface StackedMapsOptions {
@@ -33,12 +34,16 @@ function createMap(container: HTMLElement, style: string, padding?: PaddingOptio
     maxBounds: MELBOURNE_BOUNDS,
     renderWorldCopies: false,
     attributionControl: false,
+    // right-drag turns at a fixed gentle rate, wherever the cursor is
+    aroundCenter: false,
+    rotateSpeed: 0.3,
   })
 
   if (padding) map.setPadding(padding)
   map.addControl(new AttributionControl({ customAttribution: MAP_ATTRIBUTION, compact: true }))
   map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right')
   map.addControl(new PitchControl(), 'bottom-right')
+  prepareBuildings(map)
 
   let close = map.getZoom() >= TILT_ZOOM
   let manual = false

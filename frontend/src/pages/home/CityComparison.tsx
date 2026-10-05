@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react'
+
+import { Ref } from '@/components/ui/Ref'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { METRO } from '@/data/councils'
 import { MEASURED_COUNT } from '@/data/suburbs'
@@ -13,6 +16,8 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
   const below = canopyGap < 0
   const canopyMax = Math.max(32, suburb.canopy)
   const tallMax = Math.max(16, suburb.tall)
+  // the suburb bar carries the council figure when the mapping has none for the suburb itself
+  const shown = suburb.canopyLevel === 'suburb' ? suburb.name : `${suburb.name} (council figure)`
 
   return (
     <section data-home-section="comparison" ref={ref} data-s={state} className="relative px-5 py-16 md:px-14 md:py-20">
@@ -36,12 +41,12 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
               onMouseMove={trackCardPointer}
             >
               <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-                <p className="label">Tree canopy, per cent of area</p>
+                <p className="label">Tree canopy, per cent of area, 2018</p>
                 <BarLegend />
               </div>
               <div className="mt-4">
                 <Bar
-                  name={suburb.name}
+                  name={shown}
                   value={suburb.canopy}
                   colour={below ? 'var(--heat)' : 'var(--leaf-bright)'}
                   i={0}
@@ -55,7 +60,12 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
                   max={canopyMax}
                 />
                 <Bar
-                  name="Melbourne average"
+                  name={
+                    <span className="whitespace-nowrap">
+                      Melbourne average
+                      <Ref n={4} suburb={suburb} />
+                    </span>
+                  }
                   value={METRO.canopy}
                   colour="var(--neutral)"
                   i={2}
@@ -64,10 +74,10 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
               </div>
 
               <div className="mt-7 border-t border-[var(--line)] pt-6">
-                <p className="label">Trees over 15 metres, per cent of area</p>
+                <p className="label">Trees over 15 metres, per cent of area, 2018</p>
                 <div className="mt-3">
                   <Bar
-                    name={suburb.name}
+                    name={shown}
                     value={suburb.tall}
                     colour={tallGap < 0 ? 'var(--heat)' : 'var(--leaf-bright)'}
                     i={3}
@@ -110,11 +120,25 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
                 {Math.abs(canopyGap).toFixed(1)}
               </p>
               <p className="mt-4 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
-                points {below ? 'below' : 'above'} the Melbourne average
+                percentage points {below ? 'below' : 'above'} the Melbourne{' '}
+                <span className="whitespace-nowrap">
+                  average
+                  <Ref n={4} suburb={suburb} />
+                </span>
               </p>
-              <GapBar name={suburb.name} value={suburb.canopy} metro={METRO.canopy} max={canopyMax} below={below} />
+              <GapBar name={shown} value={suburb.canopy} metro={METRO.canopy} max={canopyMax} below={below} />
               <p className="mt-6 text-[13px] text-[var(--ink-3)]">
-                Rank {suburb.rank} of {MEASURED_COUNT} suburbs for canopy
+                {suburb.canopyLevel === 'suburb' ? (
+                  <>
+                    Rank {suburb.rank} of {MEASURED_COUNT} suburbs for canopy, 1 ={' '}
+                    <span className="whitespace-nowrap">
+                      most
+                      <Ref n={5} suburb={suburb} />
+                    </span>
+                  </>
+                ) : (
+                  `Not ranked: this is the City of ${council.name} figure`
+                )}
               </p>
             </div>
           </div>
@@ -176,7 +200,7 @@ function GapBar({ name, value, metro, max, below }: {
 }
 
 interface BarProps {
-  name: string
+  name: ReactNode
   value: number
   colour: string
   i: number
@@ -185,7 +209,7 @@ interface BarProps {
 
 function Bar({ name, value, colour, i, max }: BarProps) {
   return (
-    <div className="grid grid-cols-[1fr_52px] items-center gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[minmax(96px,150px)_1fr_58px] sm:gap-y-0">
+    <div className="grid grid-cols-[1fr_52px] items-center gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[minmax(96px,160px)_1fr_58px] sm:gap-y-0">
       <span className="text-[14.5px] text-[var(--ink-2)]">{name}</span>
       <span className="text-right text-[14.5px] font-medium tabular-nums text-[var(--ink)] sm:order-last">
         {value}%

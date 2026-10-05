@@ -1,4 +1,5 @@
 import { Logo } from '@/components/layout/Logo'
+import { DataLink } from '@/components/ui/DataLink'
 
 const LABEL = 'text-[11.5px] font-medium uppercase tracking-[0.1em] text-[rgba(247,244,237,0.58)]'
 const BODY = 'text-[12px] leading-relaxed text-[rgba(247,244,237,0.72)]'
@@ -37,7 +38,8 @@ export function Footer() {
               >
                 CC BY 4.0
               </a>
-              . Canopy targets are each council&rsquo;s published urban forest target. Map data
+              . Canopy targets are each council&rsquo;s published urban forest target or, where a council has
+              no target covering all its land, the regional target from Living Melbourne 2019. Map data
               &copy;{' '}
               <a
                 href="https://www.openstreetmap.org/copyright"
@@ -49,6 +51,9 @@ export function Footer() {
               </a>{' '}
               contributors.
             </p>
+            <DataLink href="#/data" className={`mt-3 inline-block text-[12.5px] font-medium text-[var(--paper)] ${LINK}`}>
+              How every figure is worked out
+            </DataLink>
           </div>
 
           <div>

@@ -3,12 +3,14 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Check } from 'lucide-react'
 
-import { InfoNote } from '@/components/ui/InfoNote'
+import { Ref } from '@/components/ui/Ref'
 import { SectionLabel } from '@/components/ui/SectionLabel'
-import { DATA_NOTES } from '@/data/councils'
+import { yearsToGoal } from '@/data/suburbs'
+import { useLift } from '@/hooks/useLift'
 import { useReveal } from '@/hooks/useReveal'
 import { prefersReducedMotion, trackCardPointer } from '@/library/animation'
 import { GrowthTree, type GrowthMark, type GrowthTreeHandle } from '@/pages/home/GrowthTree'
+import { TargetSource } from '@/pages/home/TargetSource'
 import type { Suburb } from '@/types'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -27,6 +29,7 @@ interface Milestone {
 export function CommunityGoal({ suburb }: { suburb: Suburb }) {
   const council = suburb.council
   const { ref, state } = useReveal()
+  const { ref: liftRef, onToggle: onInfo, style: liftStyle } = useLift()
   const treeRef = useRef<GrowthTreeHandle>(null)
 
   const arcRef = useRef<SVGCircleElement>(null)
@@ -39,26 +42,32 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
   const stepRefs = useRef<(HTMLLIElement | null)[]>([])
   const plantedCount = useRef(-1)
 
-  const treesNeeded = suburb.treesNeeded
-  const perYear = suburb.perYear
+  // no tree count when the 2018 mapping has no usable figure for the suburb itself
+  const treesNeeded = suburb.treesNeeded ?? 0
+  const perYear = suburb.perYear ?? 0
+  const counted = suburb.treesNeeded !== null
   const todayShare = Math.min(1, suburb.canopy / suburb.goal)
 
   const steps = useMemo<Milestone[]>(
-    () => [
-      ...YEARS.map((year) => ({
-        at: Math.min(0.92, (perYear * year) / treesNeeded),
-        title: year === 1 ? 'One year of planting at that pace' : `${year} years of planting`,
-        label: year === 1 ? '1 year' : `${year} years`,
-        meta: `${(perYear * year).toLocaleString()} trees`,
-      })),
-      {
-        at: 1,
-        title: `${suburb.name} reaches ${suburb.goal}% in ${council.goalYear}`,
-        label: `${council.goalYear}`,
-        meta: `${treesNeeded.toLocaleString()} trees`,
-      },
-    ],
-    [perYear, treesNeeded, suburb.name, suburb.goal, council.goalYear],
+    () =>
+      counted
+        ? [
+            // only the milestones that fall before the target year
+            ...YEARS.filter((year) => year < yearsToGoal(council.goalYear)).map((year) => ({
+              at: Math.min(0.92, (perYear * year) / treesNeeded),
+              title: year === 1 ? 'One year at an even pace' : `${year} years at an even pace`,
+              label: year === 1 ? '1 year' : `${year} years`,
+              meta: `${(perYear * year).toLocaleString()} trees`,
+            })),
+            {
+              at: 1,
+              title: `${suburb.name} reaches ${suburb.goal}% in ${council.goalYear}`,
+              label: `${council.goalYear}`,
+              meta: `${treesNeeded.toLocaleString()} trees`,
+            },
+          ]
+        : [],
+    [counted, perYear, treesNeeded, suburb.name, suburb.goal, council.goalYear],
   )
   const marks: GrowthMark[] = steps.map(({ at, label, meta }) => ({ at, label, meta }))
 
@@ -75,7 +84,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
       gainRef.current!.textContent = p > 0.004 ? `+${(canopy - suburb.canopy).toFixed(1)} points` : 'today'
       barRef.current!.style.width = `${share * 100}%`
 
-      if (planted !== plantedCount.current) {
+      if (counted && planted !== plantedCount.current) {
         plantedCount.current = planted
         plantedRef.current!.textContent = `${planted}`
         remainingRef.current!.textContent =
@@ -137,11 +146,11 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
     }, ref)
 
     return () => context.revert()
-  }, [ref, steps, suburb.canopy, suburb.goal, suburb.name, todayShare, treesNeeded])
+  }, [ref, steps, counted, suburb.canopy, suburb.goal, suburb.name, todayShare, treesNeeded])
 
   return (
     <section data-home-section="goal" ref={ref} data-s={state} className="relative px-5 py-16 md:mt-[100px] md:px-14 md:py-20">
-      <div className="mx-auto max-w-[1240px]">
+      <div ref={liftRef} style={liftStyle} className="mx-auto max-w-[1240px] transition-transform duration-500">
         <div
           className="card reveal relative overflow-hidden rounded-[var(--r-lg)] border border-[rgba(42,112,71,.2)] bg-[rgba(42,112,71,.05)] px-6 py-9 md:px-12 md:py-10"
           onMouseMove={trackCardPointer}
@@ -203,24 +212,26 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                     canopy, target {suburb.goal}% by {council.goalYear}
                   </text>
                 </svg>
-                <div>
-                  <p className="text-[12.5px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
-                    Trees planted as you scroll
-                  </p>
-                  <p className="relative mt-1 inline-block text-[40px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--leaf)]">
-                    <span ref={plantedRef}>0</span>
-                    <span
-                      ref={pulseRef}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-6 top-1 text-[16px] font-medium opacity-0"
-                    >
-                      +
-                    </span>
-                  </p>
-                  <p ref={remainingRef} className="mt-1.5 text-[13px] text-[var(--ink-3)]">
-                    {treesNeeded} more to close the gap
-                  </p>
-                </div>
+                {counted && (
+                  <div>
+                    <p className="text-[12.5px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
+                      Trees planted as you scroll
+                    </p>
+                    <p className="relative mt-1 inline-block text-[40px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--leaf)]">
+                      <span ref={plantedRef}>0</span>
+                      <span
+                        ref={pulseRef}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-6 top-1 text-[16px] font-medium opacity-0"
+                      >
+                        +
+                      </span>
+                    </p>
+                    <p ref={remainingRef} className="mt-1.5 text-[13px] text-[var(--ink-3)]">
+                      {treesNeeded} more to close the gap
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -236,11 +247,28 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
                   </span>
                 </span>
               </h2>
-              <p className="reveal mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[var(--ink-2)]">
-                {suburb.name} is at {suburb.canopy}% canopy. Reaching {suburb.goal}% by{' '}
-                {council.goalYear} takes about {treesNeeded.toLocaleString()} more trees. Scroll to
-                plant them.
-              </p>
+              {counted ? (
+                <p className="reveal mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[var(--ink-2)]">
+                  {suburb.name} is at {suburb.canopy}% canopy. Reaching {suburb.goal}% by{' '}
+                  {council.goalYear} takes about {treesNeeded.toLocaleString()} more street and park{' '}
+                  <span className="whitespace-nowrap">
+                    trees,
+                    <Ref n={7} suburb={suburb} />
+                  </span>{' '}
+                  or {perYear.toLocaleString()} a{' '}
+                  <span className="whitespace-nowrap">
+                    year.
+                    <Ref n={8} suburb={suburb} />
+                  </span>{' '}
+                  Scroll to plant them.
+                </p>
+              ) : (
+                <p className="reveal mt-4 max-w-[46ch] text-[15px] leading-relaxed text-[var(--ink-2)]">
+                  {suburb.name} is at {suburb.canopy}% canopy against a {suburb.goal}% target for {council.goalYear}. The
+                  2018 mapping has no usable figure for {suburb.name} itself, so there is no tree count here. Scroll
+                  to watch the gap close.
+                </p>
+              )}
 
               <ul className="mt-5 space-y-1.5">
                 {steps.map((step, index) => (
@@ -279,14 +307,7 @@ export function CommunityGoal({ suburb }: { suburb: Suburb }) {
               </div>
 
               <div className="mt-5">
-                <InfoNote label="Where this target comes from">
-                  <p className="text-[12px] leading-relaxed text-[var(--ink-3)]">
-                    {council.goalBasis === 'council'
-                      ? `The City of ${council.name} publishes a ${council.goal} per cent canopy target for ${council.goalYear}.`
-                      : `The City of ${council.name} has no published canopy target, so the ${council.goal} per cent target for the ${council.region.toLowerCase()} region stands in.`}{' '}
-                    {DATA_NOTES.goal}
-                  </p>
-                </InfoNote>
+                <TargetSource suburb={suburb} onToggle={onInfo} />
               </div>
             </div>
           </div>

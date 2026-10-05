@@ -1,13 +1,10 @@
 import { COUNCILS } from '@/data/councils'
-import { MELBOURNE_POSTCODE_RANGES, SUBURBS } from '@/data/suburbs'
-import type { Suburb, SuburbLookup, SuburbSuggestion } from '@/types'
+import { MELBOURNE_POSTCODE_RANGES, SUBURBS, UNIQUE_SUBURBS } from '@/data/suburbs'
+import { councilAt } from '@/library/search/councilSearch'
+import type { LatLng, Suburb, SuburbLookup, SuburbSuggestion } from '@/types'
 
 const NEAREST_LIMIT_KM = 6
 const SUGGESTION_LIMIT = 6
-
-const UNIQUE_SUBURBS = SUBURBS.filter((s, index) => SUBURBS.findIndex((o) => o.name === s.name) === index).sort(
-  (a, b) => (b.population ?? -1) - (a.population ?? -1),
-)
 
 function isMelbournePostcode(value: string): boolean {
   const code = Number(value)
@@ -17,6 +14,10 @@ function isMelbournePostcode(value: string): boolean {
 
 export function suburbKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+}
+
+export function suburbBySlug(slug: string): Suburb | null {
+  return UNIQUE_SUBURBS.find((s) => suburbKey(s.name) === slug) ?? null
 }
 
 export function suggestSuburbs(input: string): SuburbSuggestion[] {
@@ -59,11 +60,13 @@ export function lookupSuburb(input: string): SuburbLookup {
   return { kind: 'unknown', query }
 }
 
-export function suburbAt(lat: number, lng: number): Suburb | null {
+// the suburb whose centre is nearest, within NEAREST_LIMIT_KM; councilId narrows it to that council's suburbs
+export function suburbAt(lat: number, lng: number, councilId?: string): Suburb | null {
   let nearest: Suburb | null = null
   let shortest = Infinity
 
   for (const suburb of SUBURBS) {
+    if (councilId && suburb.council.id !== councilId) continue
     const x = (suburb.lng - lng) * 88
     const y = (suburb.lat - lat) * 111
     const distance = Math.hypot(x, y)
@@ -74,4 +77,16 @@ export function suburbAt(lat: number, lng: number): Suburb | null {
   }
 
   return shortest > NEAREST_LIMIT_KM ? null : nearest
+}
+
+// for a report: the council comes from its boundary, so a point near a border is not handed to the neighbour
+// and a point outside every council (the bay, say) gets no suburb at all
+export async function suburbForReport(point: LatLng): Promise<Suburb | null> {
+  const council = await councilAt(point.lat, point.lng)
+  return council ? suburbAt(point.lat, point.lng, council.id) : null
+}
+
+// the key a report is filed under; the council part keeps a name shared by two councils apart
+export function reportKey(suburb: Suburb): string {
+  return `${suburbKey(suburb.name)}--${suburb.council.id}`
 }

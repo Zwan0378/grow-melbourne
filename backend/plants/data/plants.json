@@ -1,0 +1,1622 @@
+[
+  {
+    "id": "acacia-acinacea",
+    "commonName": "Gold-dust Wattle",
+    "scientificName": "Acacia acinacea",
+    "matureSize": "0.5–2.5 m high; 2–4 m wide.",
+    "lightAndSoil": "Sun or partial sun; draining soil.",
+    "wildlife": "Provides food for seed-eating and insect-eating birds, and attracts native beetles, moths and butterflies.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Melton — Gardens for Wildlife (undated); Hume City Council — Seedlings for Schools: Lizard Lounge, Flora of Hume Gold-dust Wattle, p. 8",
+    "sourceUrl": "https://www.sgaonline.org.au/wp-content/uploads/2025/03/Gardens-for-WildlifeMelton-2.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Allow room for the mature spread; pot cultivation requires a large container. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "acacia-paradoxa",
+    "commonName": "Hedge Wattle",
+    "scientificName": "Acacia paradoxa",
+    "matureSize": "2-4 m tall, 2-5 m wide",
+    "lightAndSoil": "Sun or part shade; dry to moist soil with good drainage.",
+    "wildlife": "bird shelter or nesting habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Acacia paradoxa (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Acacia-paradoxa",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Dense shrub providing protective cover for birds."
+  },
+  {
+    "id": "acacia-verticillata",
+    "commonName": "Prickly Moses",
+    "scientificName": "Acacia verticillata",
+    "matureSize": "2-5 m tall, 3-5 m wide",
+    "lightAndSoil": "Shade; moist sand or clay with temporary waterlogging.",
+    "wildlife": "bird shelter or nesting habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Acacia verticillata ssp. verticillata (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Acacia-verticillata-ssp.-verticillata",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Bird habitat shrub for seasonally wet ground; prune for denser growth. Council profile covers Acacia verticillata subsp. verticillata."
+  },
+  {
+    "id": "acaena-novae-zelandiae",
+    "commonName": "Bidgee-widgee",
+    "scientificName": "Acaena novae-zelandiae",
+    "matureSize": "Prostrate growth, 1-4 m wide",
+    "lightAndSoil": "Sun through full shade; clay or sand, from moist to dry sites.",
+    "wildlife": "Bird food: seeds; frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Acaena novae-zelandiae (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Acaena-novae-zelandiae",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Spreading groundcover; burrs can catch on clothing."
+  },
+  {
+    "id": "ajuga-australis",
+    "commonName": "Australian Bugle",
+    "scientificName": "Ajuga australis",
+    "matureSize": "0.2-0.5 m tall, 0.3-0.5 m wide",
+    "lightAndSoil": "Sun or part shade; moist soil that drains well.",
+    "wildlife": "Attracts native bees.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Ajuga australis (undated); Green Adelaide — Plants for native bees (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Ajuga-australis",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Small perennial for rockeries and cottage gardens; may sucker. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "aotus-ericoides",
+    "commonName": "Common Aotus",
+    "scientificName": "Aotus ericoides",
+    "matureSize": "Usually 0.5–1 m tall and about 1 m wide in the Port Phillip guide; species can reach about 2 m tall",
+    "lightAndSoil": "Full sun or part shade; well-drained soil",
+    "wildlife": "Attracts insects and birds; dense foliage provides nesting sites",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Port Phillip, nature-strip indigenous plant list; Friends of the Australian National Botanic Gardens; RBG Victoria HortFlora (undated)",
+    "sourceUrl": "https://www.portphillip.vic.gov.au/media/vglkce5n/copp_biodiveristy-plant-list-for-nature-strips.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Choose locally indigenous nursery stock and allow for the unpruned mature form. Prune after flowering. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "arthropodium-strictum",
+    "commonName": "Chocolate Lily",
+    "scientificName": "Arthropodium strictum",
+    "matureSize": "0.2-1 m tall, 0.2-0.8 m wide",
+    "lightAndSoil": "Sun or part shade; freely draining soil.",
+    "wildlife": "The flowers attract bees and other insects.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Arthropodium strictum (undated); City of Casey — Indigenous Plant Guide (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Arthropodium-strictum",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Container or rockery plant with chocolate-scented flowers; summer dormancy. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "atriplex-semibaccata",
+    "commonName": "Berry Saltbush",
+    "scientificName": "Atriplex semibaccata",
+    "matureSize": "0.1–0.3 m high; 1–2 m wide.",
+    "lightAndSoil": "Sun; draining soil.",
+    "wildlife": "Birds and lizards (guide icons).",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Moonee Valley City Council — Wildlife-friendly gardening (undated)",
+    "sourceUrl": "https://mvsustainability.org.au/wp-content/uploads/2024/10/MVCC-Wildlife-friendly-gardening-resource-booklet.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Match the documented light, soil and mature size to the planting position. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "billardiera-mutabilis",
+    "commonName": "Common Apple-berry",
+    "scientificName": "Billardiera mutabilis",
+    "matureSize": "Climber; 1–3 m spread.",
+    "lightAndSoil": "Full sun to full shade; adaptable soils, including dry sandy soil.",
+    "wildlife": "Bird food: nectar, berries.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Billardiera mutabilis (undated); City of Kingston — Indigenous plants; City of Casey, Indigenous Plant Guide",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Climbers-Creepers/Billardiera-mutabilis",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Light climber for a low trellis or understorey support. Climbing height depends on support; keep clear of services. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "bossiaea-cinerea",
+    "commonName": "Showy Bossiaea",
+    "scientificName": "Bossiaea cinerea",
+    "matureSize": "1–2 m high and wide.",
+    "lightAndSoil": "Sun or partial shade; draining sand.",
+    "wildlife": "Insects and butterflies.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Kingston — Indigenous plants (undated)",
+    "sourceUrl": "https://www.kingston.vic.gov.au/environment/trees-plants-and-nature-strips/gardens-for-wildlife/indigenous-plants",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Match the documented light, soil and mature size to the planting position. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "bossiaea-prostrata",
+    "commonName": "Creeping Bossiaea",
+    "scientificName": "Bossiaea prostrata",
+    "matureSize": "Prostrate to 0.2 m high; 1–2 m wide.",
+    "lightAndSoil": "Full sun to full shade; well-drained soils.",
+    "wildlife": "Bird food: seeds.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Bossiaea prostrata (undated); City of Whittlesea — Native peas of Whittlesea",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Bossiaea-prostrata",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Trailing understorey plant; council suggests large tubs with other plants. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "brachyscome-multifida",
+    "commonName": "Cut Leaf Daisy",
+    "scientificName": "Brachyscome multifida",
+    "matureSize": "0.1-0.4 m tall, 0.2 m to over 1 m wide",
+    "lightAndSoil": "Sun or part shade; moist, draining clay or shallow rocky soil.",
+    "wildlife": "butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Brachyscome multifida (undated); City of Casey, Indigenous Plant Guide",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Brachyscome-multifida",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Suitable for pots and hanging baskets; spreading clumps. Low-height powerline screening only; confirm site clearance. Mature spread is not quantified; confirm available room before planting. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "brachyscome-paludicola",
+    "commonName": "Basalt Swamp-daisy",
+    "scientificName": "Brachyscome paludicola",
+    "matureSize": "0.2–0.6 m high; 0.2–0.4 m wide.",
+    "lightAndSoil": "Sunny; moist soil.",
+    "wildlife": "Butterflies, native bees and hoverflies.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Hume City Council — Flora of Hume: Bees and butterflies (undated)",
+    "sourceUrl": "https://www.hume.vic.gov.au/files/assets/public/v/1/flora-of-hume-bees-butterflies.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Use the corrected Victorian name Brachyscome paludicola. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "bulbine-bulbosa",
+    "commonName": "Yellow Bulbine-lily",
+    "scientificName": "Bulbine bulbosa",
+    "matureSize": "0.2-0.5 m tall, 0.3 m wide",
+    "lightAndSoil": "Sun or part shade; moist, draining ground, including seasonally wet sites.",
+    "wildlife": "Attracts butterflies, bees and other insects.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Bulbine bulbosa (undated); City of Casey — Indigenous Plant Guide (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Bulbine-bulbosa",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Plant in groups among rocks; usually dies back after flowering. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "burchardia-umbellata",
+    "commonName": "Milkmaids",
+    "scientificName": "Burchardia umbellata",
+    "matureSize": "0.1-0.65 m tall; garden spread about 0.1 m",
+    "lightAndSoil": "Sun or part shade; moist soil with good drainage.",
+    "wildlife": "Flowers supply nectar to insects.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Burchardia umbellata (undated); Bayside City Council — Landscape Guidelines; Goulburn Broken Catchment Management Authority — Grassy Woodlands of the Goulburn Broken Catchment, p. 34",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Burchardia-umbellata",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Suitable for rockeries and pots; the profile does not quantify spread. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "calocephalus-citreus",
+    "commonName": "Lemon Beauty-heads",
+    "scientificName": "Calocephalus citreus",
+    "matureSize": "0.2-0.5 m tall, 0.3-1 m wide",
+    "lightAndSoil": "Full sun to part shade; dry, well-drained soil.",
+    "wildlife": "Butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Yarra, Gardening with Native Plants in Yarra (2001), pp. 7 and 15",
+    "sourceUrl": "https://www.yarracity.vic.gov.au/sites/default/files/2024-05/www.yarracity.vic.gov.au/-/media/files/ycc/the-area/biodiversity-and-wildlife-in-yarra/gardening-with-native-plants-in-yarra.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Container suitable; drought tolerant; avoid poorly drained soil. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "carex-appressa",
+    "commonName": "Tall Sedge",
+    "scientificName": "Carex appressa",
+    "matureSize": "0.5-1.2 m tall, 0.5-1 m wide",
+    "lightAndSoil": "Sun or part shade; wet ground near water, tolerating some drying.",
+    "wildlife": "bird shelter or nesting habitat; caterpillar food; butterfly nectar; frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Carex appressa (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Grasses-Rushes-Sedges/Carex-appressa",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": true,
+    "under_powerlines_ok": true,
+    "notes": "Sedge for wet garden positions; used to stabilise stream margins. Lower-risk pipe candidate, not site approval; locate services and follow local setbacks. Root depth is not established. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "carex-inversa",
+    "commonName": "Knob Sedge",
+    "scientificName": "Carex inversa",
+    "matureSize": "0.1–0.5 m high; about 0.5 m wide.",
+    "lightAndSoil": "Full sun or partial shade; moist, well-drained soils.",
+    "wildlife": "frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Carex inversa (undated); Australian Ecosystems — Knob Sedge species profile (nursery)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Grasses-Rushes-Sedges/Carex-inversa",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "For moist garden positions; avoid prolonged inundation. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "carex-tereticaulis",
+    "commonName": "Poong'ort",
+    "scientificName": "Carex tereticaulis",
+    "matureSize": "0.4–1.2 m high; about 1 m wide.",
+    "lightAndSoil": "Sun or partial shade; wet, poorly drained soil; tolerates drying.",
+    "wildlife": "Recommended for frog ponds.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Melton — Gardens for Wildlife (undated)",
+    "sourceUrl": "https://www.sgaonline.org.au/wp-content/uploads/2025/03/Gardens-for-WildlifeMelton-2.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Use a suitable wet planting area. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "carpobrotus-modestus",
+    "commonName": "Inland Pigface",
+    "scientificName": "Carpobrotus modestus",
+    "matureSize": "0.1–0.3 m high; 1–3 m wide.",
+    "lightAndSoil": "Sun; draining soil.",
+    "wildlife": "Bees, butterflies, birds and lizards.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Hume City Council — Flora of Hume: Lizard lounge (undated)",
+    "sourceUrl": "https://www.hume.vic.gov.au/files/assets/public/v/1/sfs-lizard-lounge.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Match the documented light, soil and mature size to the planting position. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "cassinia-aculeata",
+    "commonName": "Common Cassinia",
+    "scientificName": "Cassinia aculeata",
+    "matureSize": "2-4 m tall, 1-2 m wide",
+    "lightAndSoil": "Part shade; moist, draining soil, including heavier soil.",
+    "wildlife": "Attracts butterflies, birds and other insects.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Cassinia aculeata (undated); City of Casey — Indigenous Plant Guide (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Cassinia-aculeata",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Prune to retain a bushy form; can establish beneath eucalypts. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "chrysocephalum-apiculatum",
+    "commonName": "Common Everlasting",
+    "scientificName": "Chrysocephalum apiculatum",
+    "matureSize": "0.3 m tall, 0.3-1 m wide",
+    "lightAndSoil": "Full sun; freely draining soil.",
+    "wildlife": "butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Chrysocephalum apiculatum ssp. apiculatum (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Chrysocephalum-apiculatum-ssp.-apiculatum",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Profile covers a smaller local form; useful as a flowering groundcover. Low-height powerline screening only; confirm site clearance. Council profile covers Chrysocephalum apiculatum subsp. apiculatum."
+  },
+  {
+    "id": "chrysocephalum-semipapposum",
+    "commonName": "Clustered Everlasting",
+    "scientificName": "Chrysocephalum semipapposum",
+    "matureSize": "0.3-1 m tall, 1-3 m wide",
+    "lightAndSoil": "Sun or part shade; moist to dry ground.",
+    "wildlife": "caterpillar food; butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Chrysocephalum semipapposum ssp. asperum (undated); City of Yarra, Gardening with Native Plants in Yarra (2001), pp. 7 and 16",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Chrysocephalum-semipapposum-ssp.-asperum",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Spreading flowering plant; cut back after flowering if needed. Low-height powerline screening only; confirm site clearance. Council profile covers Chrysocephalum semipapposum subsp. asperum. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "clematis-microphylla",
+    "commonName": "Small-leaved Clematis",
+    "scientificName": "Clematis microphylla",
+    "matureSize": "Medium climber to 5 m high",
+    "lightAndSoil": "Sun or part shade; dry, draining or rocky soil.",
+    "wildlife": "bird shelter or nesting habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Clematis microphylla (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Climbers-Creepers/Clematis-microphylla",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Climbing plant requiring support; may overwhelm small neighbouring plants. Mature spread is not quantified; confirm available room before planting. Climbing height depends on support; keep clear of services."
+  },
+  {
+    "id": "coronidium-scorpioides",
+    "commonName": "Button Everlasting",
+    "scientificName": "Coronidium scorpioides",
+    "matureSize": "0.2–0.3 m high; 0.2–0.3 m wide.",
+    "lightAndSoil": "Full sun or partial shade; moist, well-drained soil.",
+    "wildlife": "caterpillar food; butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Coronidium scorpioides (undated); Bayside City Council — Live Bayside Plant Bayside, 2024",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Coronidium-scorpioides",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Suited to borders and rockeries; dies back after flowering. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "correa-alba",
+    "commonName": "White Correa",
+    "scientificName": "Correa alba",
+    "matureSize": "0.5–2 m high; 1–3 m wide.",
+    "lightAndSoil": "Sun or partial shade; coastal, draining soil.",
+    "wildlife": "Birds and butterflies.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Kingston — Indigenous plants (undated)",
+    "sourceUrl": "https://www.kingston.vic.gov.au/environment/trees-plants-and-nature-strips/gardens-for-wildlife/indigenous-plants",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Choose the local form; allow for its mature spread. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "correa-glabra",
+    "commonName": "Rock Correa",
+    "scientificName": "Correa glabra",
+    "matureSize": "1-3 m tall, 1-3 m wide",
+    "lightAndSoil": "Part shade; tolerates full sun to full shade; dry, well-drained soil.",
+    "wildlife": "Nectar-feeding birds.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Yarra, Gardening with Native Plants in Yarra (2001), pp. 7 and 31",
+    "sourceUrl": "https://www.yarracity.vic.gov.au/sites/default/files/2024-05/www.yarracity.vic.gov.au/-/media/files/ycc/the-area/biodiversity-and-wildlife-in-yarra/gardening-with-native-plants-in-yarra.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Container suitable; drought tolerant; accepts pruning. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "correa-reflexa",
+    "commonName": "Common Correa",
+    "scientificName": "Correa reflexa",
+    "matureSize": "0.5-2 m tall, 1-2 m wide",
+    "lightAndSoil": "Sun or part shade; freely draining soil.",
+    "wildlife": "Bird food: nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Correa reflexa var. reflexa (undated); Cardinia Shire Council, individual indigenous plant profile; City of Casey, Indigenous Plant Guide",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-to-2m/Correa-reflexa-var.-reflexa",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Use a local form; pruning maintains density and garden hybrids can cross with wild plants. Low-height powerline screening only; confirm site clearance. Council profile covers Correa reflexa var. reflexa. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "craspedia-paludicola",
+    "commonName": "Swamp Billy-buttons",
+    "scientificName": "Craspedia paludicola",
+    "matureSize": "Foliage about 0.2 m tall; flowering stems can reach 1 m; approximately 0.1–0.5 m wide across local planting guides",
+    "lightAndSoil": "Sunny, boggy soil; tolerates light shade and some summer drought",
+    "wildlife": "Flowers attract butterflies",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Merri-bek City Council, Gardening with Indigenous Plants, printed page 11 (undated)",
+    "sourceUrl": "https://www.merri-bek.vic.gov.au/globalassets/website-merri-bek/areas/living-merri-bek/environment/gardening-food-production/gardening-with-indigenous-plants-in-merri-bek-guide-booklet-1.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Plant in groups about 30 cm apart. For containers, maintain moisture with a water tray. Protect young growth from slugs and snails. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "daviesia-latifolia",
+    "commonName": "Hop Bitter-pea",
+    "scientificName": "Daviesia latifolia",
+    "matureSize": "1-3 m tall, 1-2 m wide",
+    "lightAndSoil": "Sun or part shade; dry clay with good drainage.",
+    "wildlife": "Attracts butterflies.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Daviesia latifolia (undated); City of Launceston — Native Plants of the Cataract Gorge Reserve (2016)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Daviesia-latifolia",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Can be pruned for a hedge or screen, including shaded sites. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "daviesia-leptophylla",
+    "commonName": "Narrow-leaf Bitter-pea",
+    "scientificName": "Daviesia leptophylla",
+    "matureSize": "1-2 m tall, 1-2 m wide",
+    "lightAndSoil": "Sun or part shade; dry, freely draining and sometimes shallow soil.",
+    "wildlife": "Flowers provide nectar and pollen for insects and birds.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Daviesia leptophylla (undated); Goulburn Broken Catchment Management Authority — Grassy Woodlands of the Goulburn Broken Catchment",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-to-2m/Daviesia-leptophylla",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Understorey shrub for a natural garden appearance. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "dianella-longifolia",
+    "commonName": "Pale Flax-lily",
+    "scientificName": "Dianella longifolia",
+    "matureSize": "0.3-0.8 m tall, 0.5 m wide",
+    "lightAndSoil": "Sun or part shade; moist soil with good drainage.",
+    "wildlife": "Bird food: berries.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Dianella longifolia var. longifolia (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Dianella-longifolia-var.-longifolia",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Clumping lily for rockeries or beneath trees; profile applies to the named variety. Low-height powerline screening only; confirm site clearance. Council profile covers Dianella longifolia var. longifolia."
+  },
+  {
+    "id": "dianella-revoluta",
+    "commonName": "Black-anther Flax-lily",
+    "scientificName": "Dianella revoluta",
+    "matureSize": "0.3-0.8 m tall, 0.5-1.5 m wide",
+    "lightAndSoil": "Sun or part shade; drier clay that drains well.",
+    "wildlife": "Bird food: berries.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Dianella revoluta var. revoluta (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Dianella-revoluta-var.-revoluta",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Clumping plant for dry gardens and beneath trees; seek the local form. Low-height powerline screening only; confirm site clearance. Council profile covers Dianella revoluta var. revoluta."
+  },
+  {
+    "id": "dianella-tasmanica",
+    "commonName": "Tasman Flax-lily",
+    "scientificName": "Dianella tasmanica",
+    "matureSize": "0.6-1.5 m tall, 0.5-2 m wide",
+    "lightAndSoil": "Part to full shade; moist ground in a sheltered position.",
+    "wildlife": "Bird food: berries; caterpillar food; frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Dianella tasmanica (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Dianella-tasmanica",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Vigorous clumping plant; full sun can scorch its leaves. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "dichanthium-sericeum",
+    "commonName": "Silky Blue-grass",
+    "scientificName": "Dichanthium sericeum",
+    "matureSize": "Up to 0.8 m tall and about 0.2 m wide",
+    "lightAndSoil": "Full sun; well-drained heavy clay soil",
+    "wildlife": "Provides habitat or resources for birds and lizards",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Moonee Valley City Council, Wildlife-friendly gardening, indigenous plant guide, printed page 47 (undated)",
+    "sourceUrl": "https://mvsustainability.org.au/wp-content/uploads/2024/10/MVCC-Wildlife-friendly-gardening-resource-booklet.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Self-seeds readily. Additional summer watering and pruning after flowering can improve appearance. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "dichondra-repens",
+    "commonName": "Kidney-weed",
+    "scientificName": "Dichondra repens",
+    "matureSize": "About 0.15 m high; 2 m spread (garden estimate).",
+    "lightAndSoil": "Partial to heavy shade; well-drained soil or native potting mix.",
+    "wildlife": "Provides refuge for frogs, small reptiles and insects.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Dichondra repens (undated); City of Greater Geelong — Outdoor Dining Guide, plant selection table; City of Port Phillip — Biodiversity Plant List for Nature Strips",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Dichondra-repens",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Spreading mat for light foot traffic; can dominate mixed beds. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "dillwynia-cinerascens",
+    "commonName": "Grey Parrot Pea",
+    "scientificName": "Dillwynia cinerascens",
+    "matureSize": "0.3-1.5 m tall, 0.5-1.5 m wide",
+    "lightAndSoil": "Part shade; relatively dry soil with good drainage.",
+    "wildlife": "Supports butterfly caterpillars and insect-eating birds.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Dillwynia cinerascens (undated); City of Yarra — Gardening with Native Plants in Yarra (2001), p. 31",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-to-2m/Dillwynia-cinerascens",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Small shrub suitable beneath established trees. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "diplarrena-moraea",
+    "commonName": "Butterfly Flag",
+    "scientificName": "Diplarrena moraea",
+    "matureSize": "Foliage 0.1-0.7 m; flowering stems to 1 m; 0.5-1 m wide",
+    "lightAndSoil": "Sun or part shade; moist soil with good drainage.",
+    "wildlife": "frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Diplarrena moraea (undated); Cardinia Shire Council, individual indigenous plant profile",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Diplarrena-moraea",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Clumping plant suitable for pots, rockeries and water-feature margins. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "disphyma-crassifolium",
+    "commonName": "Rounded Noon-flower",
+    "scientificName": "Disphyma crassifolium",
+    "matureSize": "Prostrate/spreading; up to 2 m wide.",
+    "lightAndSoil": "Sun; adaptable soils.",
+    "wildlife": "Nectar-feeding insects and fruit-eating birds; shelter for small mammals and reptiles.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Port Phillip — Biodiversity plant list for nature strips (undated)",
+    "sourceUrl": "https://www.portphillip.vic.gov.au/media/vglkce5n/copp_biodiveristy-plant-list-for-nature-strips.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Melbourne evidence identifies subsp. clavellatum. The runtime record is grouped at species level."
+  },
+  {
+    "id": "duma-florulenta",
+    "commonName": "Tangled Lignum",
+    "scientificName": "Duma florulenta",
+    "matureSize": "1–2 m high; 1–2.5 m wide.",
+    "lightAndSoil": "Sun; moist, heavy soil; occasional flooding tolerated.",
+    "wildlife": "Floodplain animal food and shelter.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Wyndham City Council — Indigenous Plants of Wyndham (undated)",
+    "sourceUrl": "https://www.wyndham.vic.gov.au/sites/default/files/2025-07/Indigenous%20Plants%20of%20Wyndham%20-%20web%20version.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Select a site that fits the documented moisture conditions. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "einadia-nutans",
+    "commonName": "Nodding Saltbush",
+    "scientificName": "Einadia nutans",
+    "matureSize": "0.5–1 m high; 0.5–2 m wide.",
+    "lightAndSoil": "Sun or partial shade; adaptable, coastal soils.",
+    "wildlife": "Saltbush Blue butterfly larvae; shelter for small mammals and reptiles.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Port Phillip — Biodiversity plant list for nature strips (undated)",
+    "sourceUrl": "https://www.portphillip.vic.gov.au/media/vglkce5n/copp_biodiveristy-plant-list-for-nature-strips.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Uses the council profile's dimensions; habit varies with growing conditions. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "enchylaena-tomentosa",
+    "commonName": "Ruby Saltbush",
+    "scientificName": "Enchylaena tomentosa",
+    "matureSize": "Prostrate to 1 m tall, 0.5-1 m wide",
+    "lightAndSoil": "Full sun; tolerates shade; dry, well-drained soil.",
+    "wildlife": "Bird food.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Yarra, Gardening with Native Plants in Yarra (2001), pp. 7 and 18",
+    "sourceUrl": "https://www.yarracity.vic.gov.au/sites/default/files/2024-05/www.yarracity.vic.gov.au/-/media/files/ycc/the-area/biodiversity-and-wildlife-in-yarra/gardening-with-native-plants-in-yarra.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Container suitable; drought tolerant; avoid poorly drained soil. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "epacris-impressa",
+    "commonName": "Common Heath",
+    "scientificName": "Epacris impressa",
+    "matureSize": "0.5-1.5 m tall, 0.2-0.6 m wide",
+    "lightAndSoil": "Part shade; moist, draining loam, sand or rocky soil.",
+    "wildlife": "Bird food: nectar; caterpillar food; butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Epacris impressa (undated); Cardinia Shire Council, individual indigenous plant profile; City of Casey, Indigenous Plant Guide",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-to-2m/Epacris-impressa",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Suitable for pots; maintain summer moisture and prune after flowering. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "eutaxia-microphylla",
+    "commonName": "Common Eutaxia",
+    "scientificName": "Eutaxia microphylla",
+    "matureSize": "0.5–1.5 m high; 0.5–1 m wide.",
+    "lightAndSoil": "Sun; adaptable soils.",
+    "wildlife": "Native bees, butterflies, thornbills and wrens.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Port Phillip — Biodiversity plant list for nature strips (undated)",
+    "sourceUrl": "https://www.portphillip.vic.gov.au/media/vglkce5n/copp_biodiveristy-plant-list-for-nature-strips.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Size follows the Port Phillip profile; other guides describe smaller forms. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "geranium-retrorsum",
+    "commonName": "Grassland Crane's-bill",
+    "scientificName": "Geranium retrorsum",
+    "matureSize": "0.3 m tall, 0.6-1 m wide",
+    "lightAndSoil": "Part shade; seasonally moist ground that dries in summer, without prolonged flooding.",
+    "wildlife": "Flowers are pollinated by bees.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Geranium retrorsum (undated); Hills and Fleurieu Landscape Board — South Australian Blue Gum Grassy Woodland: Vegetation Community Profile",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Geranium-retrorsum",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Low plant for a shaded position beneath established trees. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "glycine-tabacina",
+    "commonName": "Variable Glycine",
+    "scientificName": "Glycine tabacina",
+    "matureSize": "Twining 0.2-2 m",
+    "lightAndSoil": "Sun or part shade; freely draining soil.",
+    "wildlife": "caterpillar food; butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Glycine tabacina (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Climbers-Creepers/Glycine-tabacina",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Light twining plant; provide shrubs or a fence to scramble through. Mature spread is not quantified; confirm available room before planting. Climbing height depends on support; keep clear of services."
+  },
+  {
+    "id": "goodenia-ovata",
+    "commonName": "Hop Goodenia",
+    "scientificName": "Goodenia ovata",
+    "matureSize": "1-2.5 m tall, 1-3 m wide",
+    "lightAndSoil": "Sun through full shade; damp to moist ground, tolerating temporary waterlogging.",
+    "wildlife": "caterpillar food.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Goodenia ovata (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-to-2m/Goodenia-ovata",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Prune to maintain form; can grow beneath existing trees. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "hakea-nodosa",
+    "commonName": "Yellow Hakea",
+    "scientificName": "Hakea nodosa",
+    "matureSize": "1–3 m tall; 1–2 m wide",
+    "lightAndSoil": "Sun through shade; moist to wet clay",
+    "wildlife": "Attracts birds",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Cardinia Shire Council, individual indigenous plant profile; City of Casey, Indigenous Plant Guide (undated)",
+    "sourceUrl": "https://www.cardinia.vic.gov.au/services/environment-and-trees/plant-guide/yellow-hakea",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Needs room for a rounded shrub. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "hardenbergia-violacea",
+    "commonName": "Purple Coral Pea",
+    "scientificName": "Hardenbergia violacea",
+    "matureSize": "Trailing stems to 2 m",
+    "lightAndSoil": "Sun or part shade; relatively dry, draining ground.",
+    "wildlife": "caterpillar food.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Hardenbergia violacea (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Climbers-Creepers/Hardenbergia-violacea",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Trailing or climbing plant; provide support and allow room to spread. Mature spread is not quantified; confirm available room before planting. Climbing height depends on support; keep clear of services."
+  },
+  {
+    "id": "indigofera-australis",
+    "commonName": "Austral Indigo",
+    "scientificName": "Indigofera australis",
+    "matureSize": "1-2.5 m tall, 1-2 m wide",
+    "lightAndSoil": "Sun or part shade; freely draining soil.",
+    "wildlife": "caterpillar food; butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Indigofera australis (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Indigofera-australis",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Pruning maintains a denser shrub; suitable for understorey groups. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "kennedia-prostrata",
+    "commonName": "Running Postman",
+    "scientificName": "Kennedia prostrata",
+    "matureSize": "Prostrate growth, 1-2.5 m wide",
+    "lightAndSoil": "Sun or part shade; freely draining soil, tolerating dryness after establishment.",
+    "wildlife": "Bird food: insects, nectar; caterpillar food; butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Kennedia prostrata (undated); City of Yarra, Gardening with Native Plants in Yarra (2001), pp. 7 and 26",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Kennedia-prostrata",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Trailing groundcover suitable for hanging baskets or large planters. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "leptorhynchos-squamatus",
+    "commonName": "Scaly Buttons",
+    "scientificName": "Leptorhynchos squamatus",
+    "matureSize": "0.15-0.3 m tall, 0.4 m wide",
+    "lightAndSoil": "Sun or part shade; moist, heavy soil with winter inundation.",
+    "wildlife": "Flowers are pollinated by insects.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Leptorhynchos squamatus ssp. squamatus (undated); Hills and Fleurieu Landscape Board — South Australian Blue Gum Grassy Woodland: Vegetation Community Profile",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Leptorhynchos-squamatus-ssp.-squamatus",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Small flowering plant for moist rockeries and cottage gardens. Low-height powerline screening only; confirm site clearance. Council profile covers Leptorhynchos squamatus subsp. squamatus. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "leptorhynchos-tenuifolius",
+    "commonName": "Wiry Buttons",
+    "scientificName": "Leptorhynchos tenuifolius",
+    "matureSize": "0.1-0.4 m tall, 0.3 m wide",
+    "lightAndSoil": "Sun or part shade; soil with good drainage.",
+    "wildlife": "No specific bird, butterfly or frog benefit is listed in this profile.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Leptorhynchos tenuifolius (undated); City of Whitehorse, species sheet (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Leptorhynchos-tenuifolius",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Small flowering herb for rockeries, pots and cottage gardens. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "leptospermum-continentale",
+    "commonName": "Prickly Tea-tree",
+    "scientificName": "Leptospermum continentale",
+    "matureSize": "1-4 m tall, 1-2 m wide",
+    "lightAndSoil": "Sun or part shade; sandy or light clay soil, from draining to moist sites.",
+    "wildlife": "Bird food: insects; butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Leptospermum continentale (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Leptospermum-continentale",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Can be narrow or bushy; pruning helps maintain shape."
+  },
+  {
+    "id": "leucophyta-brownii",
+    "commonName": "Cushion Bush",
+    "scientificName": "Leucophyta brownii",
+    "matureSize": "0.2–1 m high; 0.5–2 m wide.",
+    "lightAndSoil": "Sun or partial shade; draining sand.",
+    "wildlife": "Birds, butterflies, insects and lizards.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Kingston — Indigenous plants (undated)",
+    "sourceUrl": "https://www.kingston.vic.gov.au/environment/trees-plants-and-nature-strips/gardens-for-wildlife/indigenous-plants",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Match the documented light, soil and mature size to the planting position. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "linum-marginale",
+    "commonName": "Native Flax",
+    "scientificName": "Linum marginale",
+    "matureSize": "0.3-0.7 m tall, 0.3 m wide",
+    "lightAndSoil": "Sun or part shade; moist soil with good drainage.",
+    "wildlife": "Attracts native bees.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Linum marginale (undated); Green Adelaide — Plants for native bees (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Linum-marginale",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Small flowering herb for rockeries; may reseed where conditions suit. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "lomandra-filiformis",
+    "commonName": "Wattle Mat-rush",
+    "scientificName": "Lomandra filiformis",
+    "matureSize": "0.15-0.25 m tall, 0.15-0.2 m wide",
+    "lightAndSoil": "Sun or part shade; moist to relatively dry ground.",
+    "wildlife": "Bird food: seeds; caterpillar food.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Lomandra filiformis ssp. filiformis (undated); City of Yarra, Gardening with Native Plants in Yarra (2001), pp. 7 and 19",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Lomandra-filiformis-ssp.-filiformis",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Small clump for borders and rockeries; local filiformis form. Low-height powerline screening only; confirm site clearance. Council profile covers Lomandra filiformis subsp. filiformis. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "lomandra-longifolia",
+    "commonName": "Spiny-headed Mat-rush",
+    "scientificName": "Lomandra longifolia",
+    "matureSize": "0.5-1 m tall, 0.5-1.2 m wide",
+    "lightAndSoil": "Sun or part shade; soil with good drainage, tolerating dry shade.",
+    "wildlife": "Bird food: seeds; caterpillar food; butterfly nectar; frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Lomandra longifolia ssp. longifolia (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Lomandra-longifolia-ssp.-longifolia",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": true,
+    "under_powerlines_ok": true,
+    "notes": "Clumping plant giving vertical structure; profile concerns the local longifolia form. Lower-risk pipe candidate, not site approval; locate services and follow local setbacks. Root depth is not established. Low-height powerline screening only; confirm site clearance. Council profile covers Lomandra longifolia subsp. longifolia."
+  },
+  {
+    "id": "lomandra-multiflora",
+    "commonName": "Many-flowered Mat-rush",
+    "scientificName": "Lomandra multiflora",
+    "matureSize": "0.3-0.9 m tall, 0.3-0.5 m wide",
+    "lightAndSoil": "Part shade; freely draining soil, tolerating dry spells and short wet periods.",
+    "wildlife": "Bird food: seeds; caterpillar food.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Lomandra multiflora ssp. multiflora (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Lomandra-multiflora-ssp.-multiflora",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Clumping plant for rockeries or grouped understorey planting. Low-height powerline screening only; confirm site clearance. Council profile covers Lomandra multiflora subsp. multiflora."
+  },
+  {
+    "id": "melicytus-dentatus",
+    "commonName": "Tree Violet",
+    "scientificName": "Melicytus dentatus",
+    "matureSize": "2-4 m tall, 1-2.5 m wide",
+    "lightAndSoil": "Sun or part shade; moist alluvial soil.",
+    "wildlife": "Bird food: berries; bird shelter or nesting habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Melicytus dentatus (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Melicytus-dentatus",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Fragrant shrub; may spread vigorously outside its natural habitat."
+  },
+  {
+    "id": "microlaena-stipoides",
+    "commonName": "Weeping Grass",
+    "scientificName": "Microlaena stipoides",
+    "matureSize": "Foliage 0.02-0.2 m; flowering stems to 1 m; spreading habit",
+    "lightAndSoil": "Sun or part shade; moist soil with good drainage.",
+    "wildlife": "Bird food: seeds; caterpillar food.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Microlaena stipoides var. stipoides (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Grasses-Rushes-Sedges/Microlaena-stipoides-var.-stipoides",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Mowable lawn alternative; control spread into neighbouring garden beds. Low-height powerline screening only; confirm site clearance. Council profile covers Microlaena stipoides var. stipoides."
+  },
+  {
+    "id": "microseris-walteri",
+    "commonName": "Yam Daisy, murnong",
+    "scientificName": "Microseris walteri",
+    "matureSize": "0.15-0.5 m tall, 0.15-0.25 m wide",
+    "lightAndSoil": "Part shade; freely draining soil.",
+    "wildlife": "butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Microseris walteri (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Microseris-walteri",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Suitable beneath established trees or in containers. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "patersonia-fragilis",
+    "commonName": "Short Purple-flag",
+    "scientificName": "Patersonia fragilis",
+    "matureSize": "0.2-0.6 m tall, 0.4 m wide",
+    "lightAndSoil": "Sun or part shade; moist, light-textured soil with brief swampy periods.",
+    "wildlife": "frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Patersonia fragilis (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Patersonia-fragilis",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Clumping plant for rockeries and wet garden features. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "patersonia-occidentalis",
+    "commonName": "Long Purple-flag",
+    "scientificName": "Patersonia occidentalis",
+    "matureSize": "Foliage 0.08-0.55 m; flowering stems to 0.85 m; 0.3-0.6 m wide",
+    "lightAndSoil": "Sun or part shade; seasonally wet, poorly drained ground, tolerating summer dryness.",
+    "wildlife": "frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Patersonia occidentalis var. occidentalis (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Lilies-Irises/Patersonia-occidentalis-var.-occidentalis",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Clumping plant for bog gardens, rockeries and water-feature margins. Low-height powerline screening only; confirm site clearance. Council profile covers Patersonia occidentalis var. occidentalis."
+  },
+  {
+    "id": "pelargonium-australe",
+    "commonName": "Austral Storksbill",
+    "scientificName": "Pelargonium australe",
+    "matureSize": "0.3-0.6 m tall, 0.3-1 m wide",
+    "lightAndSoil": "Sun or part shade; draining soil, including rocky sites.",
+    "wildlife": "Attracts butterflies and native bees.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Pelargonium australe (undated); City of Darebin — Plants for Darebin's Wildlife (updated September 2024)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Pelargonium-australe",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Suitable for rockeries; may retreat to the rootstock during hot weather. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "pelargonium-rodneyanum",
+    "commonName": "Magenta Stork's-bill",
+    "scientificName": "Pelargonium rodneyanum",
+    "matureSize": "0.1–0.3 m high; 0.3–0.5 m wide.",
+    "lightAndSoil": "Sun or light shade; draining soil, including basalt soil.",
+    "wildlife": "Butterflies.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Melton — Gardens for Wildlife (undated)",
+    "sourceUrl": "https://www.sgaonline.org.au/wp-content/uploads/2025/03/Gardens-for-WildlifeMelton-2.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Match the documented light, soil and mature size to the planting position. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "pimelea-glauca",
+    "commonName": "Smooth Rice-flower",
+    "scientificName": "Pimelea glauca",
+    "matureSize": "Up to 1 m tall; about 0.8 m wide in Banyule garden guidance",
+    "lightAndSoil": "Sun or partial shade; moderately to well-drained clay, loam or sandy soil",
+    "wildlife": "Flowers provide nectar for native butterflies and other insects",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Greening Australia, Pimelea glauca factsheet; Banyule City Council, Nature Strip Planting Toolkit (undated)",
+    "sourceUrl": "https://www.greeningaustralia.org.au/publications/about-pimelea-glauca/",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Tolerates dry periods, wind and frost. Avoid high-phosphorus fertilisers; prune to rejuvenate older plants. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "poa-labillardierei",
+    "commonName": "Common Tussock-grass",
+    "scientificName": "Poa labillardierei",
+    "matureSize": "0.5-1.2 m tall in Casey guide; flowering stems to 1.3 m in Yarra Ranges; 0.5-1.5 m wide",
+    "lightAndSoil": "Full sun to part shade; most soils.",
+    "wildlife": "Food for birds, caterpillars and insects; dense group plantings shelter small mammals such as bandicoots.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Casey, Indigenous Plant Guide (undated); City of Yarra, Gardening with Native Plants in Yarra (2001), p. 7, for planting season; Yarra Ranges Council, Local Plant Directory (undated), flowering height only",
+    "sourceUrl": "https://www.casey.vic.gov.au/indigenous-plant-guide",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": true,
+    "under_powerlines_ok": true,
+    "notes": "Hardy tussock grass. Lower-risk pipe candidate from utility guidance: locate services and confirm local setbacks first; no root-depth guarantee. Powerline height screening only; confirm site clearance. Lower-risk pipe candidate, not site approval; locate services and follow local setbacks. Root depth is not established. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "poa-morrisii",
+    "commonName": "Soft Tussock-grass",
+    "scientificName": "Poa morrisii",
+    "matureSize": "Foliage to 0.25 m; flowering stems 0.5-0.9 m; garden spread about 0.5 m",
+    "lightAndSoil": "Full sun or partial shade; moist to dry, rocky or poor soils with good drainage.",
+    "wildlife": "Bird food: seeds; bird shelter or nesting habitat; caterpillar food.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Poa morrisii (undated); Mornington Peninsula Shire — Briars Nursery indigenous stocklist, May 2026",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Grasses-Rushes-Sedges/Poa-morrisii",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Useful for borders and under trees; mature spread needs a second source. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "pomaderris-racemosa",
+    "commonName": "Cluster Pomaderris",
+    "scientificName": "Pomaderris racemosa",
+    "matureSize": "2-5 m tall, 1-3 m wide",
+    "lightAndSoil": "Part shade; moist loam that drains well.",
+    "wildlife": "Attracts butterflies, other insects and insect-eating birds.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Pomaderris racemosa (undated); Murrindindi Shire Council — Plants in Your Patch, p. 29",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Pomaderris-racemosa",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Taller screen beneath trees; can be pruned and tolerates some sun. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "pycnosorus-globosus",
+    "commonName": "Drumsticks",
+    "scientificName": "Pycnosorus globosus",
+    "matureSize": "0.2–0.9 m high and wide.",
+    "lightAndSoil": "Sun; moist soil.",
+    "wildlife": "Butterflies.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Melton — Gardens for Wildlife (undated)",
+    "sourceUrl": "https://www.sgaonline.org.au/wp-content/uploads/2025/03/Gardens-for-WildlifeMelton-2.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Match the documented light, soil and mature size to the planting position. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "ricinocarpos-pinifolius",
+    "commonName": "Wedding Bush",
+    "scientificName": "Ricinocarpos pinifolius",
+    "matureSize": "1–3 m tall; potentially 3 m wide",
+    "lightAndSoil": "Full sun to part shade; moist, well-drained sandy soil",
+    "wildlife": "Attracts butterflies",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "City of Monash, Gardens for Wildlife, printed page 43 (undated)",
+    "sourceUrl": "https://www.monash.vic.gov.au/files/assets/public/v/1/edms/waste-sustainability/projects/monash-gardens-for-wildlife-v1.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Allow space for a rounded shrub; confirm the spread of the local nursery stock before planting. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "rubus-parvifolius",
+    "commonName": "Native Raspberry",
+    "scientificName": "Rubus parvifolius",
+    "matureSize": "0.6-1 m x 0.5-2 m",
+    "lightAndSoil": "Part shade; moist to relatively dry soil with good drainage.",
+    "wildlife": "Bird food: fruit.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Rubus parvifolius (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Climbers-Creepers/Rubus-parvifolius",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": false,
+    "notes": "Scrambling plant for understorey habitat; allow space and prune as needed. Climbing height depends on support; keep clear of services."
+  },
+  {
+    "id": "scaevola-aemula",
+    "commonName": "Fairy Fan-flower",
+    "scientificName": "Scaevola aemula",
+    "matureSize": "About 0.5 m high and 1 m wide (garden estimate).",
+    "lightAndSoil": "Full sun or partial shade; well-drained soil or native potting mix.",
+    "wildlife": "Attracts native butterflies and other insects; provides food for caterpillars.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Scaevola aemula (undated); City of Greater Geelong — Outdoor Dining Guide, plant selection table; Botanic Gardens and State Herbarium of South Australia — Plant Selector+",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Scaevola-aemula",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Suitable for hanging baskets and pots; spread not quantified in this profile. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "solanum-aviculare",
+    "commonName": "Kangaroo Apple",
+    "scientificName": "Solanum aviculare",
+    "matureSize": "1-3 m tall, 1-4 m wide",
+    "lightAndSoil": "Prefers part shade; moist but freely draining ground.",
+    "wildlife": "Bird food: fruit.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Solanum aviculare (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-1.5-10-metres/Solanum-aviculare",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Fast-growing, short-lived shrub; fruit supports birds. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "spyridium-parvifolium",
+    "commonName": "Dusty Miller",
+    "scientificName": "Spyridium parvifolium",
+    "matureSize": "1-2 m tall, 1-2 m wide",
+    "lightAndSoil": "Part shade; moist soil with good drainage.",
+    "wildlife": "Attracts honeyeaters and small birds.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Spyridium parvifolium (undated); City of Monash — Gardens for Wildlife",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Shrubs/Shrubs-to-2m/Spyridium-parvifolium",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Fragrant flowering shrub; distinguish local plants from commercial nonlocal forms. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "stylidium-armeria",
+    "commonName": "Grass Trigger-plant",
+    "scientificName": "Stylidium armeria",
+    "matureSize": "Foliage 0.2–0.3 m; flower stems to 1.1 m; spread 0.2–0.6 m",
+    "lightAndSoil": "Sun or partial shade; moist to freely draining soil",
+    "wildlife": "Attracts birds",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Cardinia Shire Council, individual indigenous plant profile (undated)",
+    "sourceUrl": "https://www.cardinia.vic.gov.au/services/environment-and-trees/plant-guide/grass-trigger-plant",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Flower stems are taller than the foliage. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "swainsona-lessertifolia",
+    "commonName": "Coast Swainson-pea",
+    "scientificName": "Swainsona lessertifolia",
+    "matureSize": "0.2–0.5 m high; spreading.",
+    "lightAndSoil": "Sun; draining, sandy soil.",
+    "wildlife": "Pollinating insects.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Mornington Peninsula Shire — Briars Nursery indigenous stocklist, May 2026",
+    "sourceUrl": "https://www.mornpen.vic.gov.au/files/assets/public/v/1/new-website-documents/environment/the-briars/docs/briars-nursery-indig-retail-stocklist_may-2026_1.pdf",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Width is described as spreading; confirm available space with the nursery. Low-height powerline screening only; confirm site clearance. Mature spread is not quantified; confirm available room before planting."
+  },
+  {
+    "id": "themeda-triandra",
+    "commonName": "Kangaroo Grass",
+    "scientificName": "Themeda triandra",
+    "matureSize": "Foliage to 0.4 m; flowering stems 0.7-1 m; spread 0.75 m",
+    "lightAndSoil": "Sun or part shade; moist, draining soil, avoiding very wet or very dry conditions.",
+    "wildlife": "Bird food: seeds; bird shelter or nesting habitat; caterpillar food.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Themeda triandra (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Grasses-Rushes-Sedges/Themeda-triandra",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": true,
+    "under_powerlines_ok": true,
+    "notes": "Tussock grass with prominent flowering stems; tolerates light foot traffic. Lower-risk pipe candidate, not site approval; locate services and follow local setbacks. Root depth is not established. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "veronica-gracilis",
+    "commonName": "Slender Speedwell",
+    "scientificName": "Veronica gracilis",
+    "matureSize": "0.15-0.3 m tall, 1 m wide",
+    "lightAndSoil": "Sun through full shade; moist soil with good drainage.",
+    "wildlife": "Attracts butterflies and other pollinators.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Veronica gracilis (undated); City of Darebin — Groundcovers, Herbs and Strappy Plants / Plants for Wildlife",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Veronica-gracilis",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Spreading groundcover suitable for a large container. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "viola-hederacea",
+    "commonName": "Native Violet",
+    "scientificName": "Viola hederacea",
+    "matureSize": "0.17 m tall, 1-2 m wide",
+    "lightAndSoil": "Part sun to full shade; relatively dry to moist, draining soil.",
+    "wildlife": "frog habitat.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Viola hederacea (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Viola-hederacea",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Mat-forming plant for moist shade, containers or hanging baskets. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "wahlenbergia-capillaris",
+    "commonName": "Tufted Bluebell",
+    "scientificName": "Wahlenbergia capillaris",
+    "matureSize": "0.15-0.5 m tall, 0.15 m wide",
+    "lightAndSoil": "Sun through full shade; moist, draining soil.",
+    "wildlife": "butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Wahlenbergia capillaris (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Wahlenbergia-capillaris",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Suitable for mixed containers, rockeries or grouped plantings. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "wahlenbergia-gracilis",
+    "commonName": "Sprawling Bluebell",
+    "scientificName": "Wahlenbergia gracilis",
+    "matureSize": "0.1–0.5 m high; 0.15–0.3 m wide.",
+    "lightAndSoil": "Full or partial sun; moist, well-drained soil.",
+    "wildlife": "butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Wahlenbergia gracilis (undated); City of Whitehorse — Wahlenbergia gracilis species sheet",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Wahlenbergia-gracilis",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Small flowering herb that can reseed readily. Low-height powerline screening only; confirm site clearance. Supplementary field sources are listed in plant_evidence.json."
+  },
+  {
+    "id": "wahlenbergia-stricta",
+    "commonName": "Tall Bluebell",
+    "scientificName": "Wahlenbergia stricta",
+    "matureSize": "0.4-0.9 m tall, 0.3-0.4 m wide",
+    "lightAndSoil": "Sun or part shade; draining soil with limited dry periods.",
+    "wildlife": "butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Wahlenbergia stricta (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Wahlenbergia-stricta",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Small flowering herb for groups or drifts beneath trees. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "xerochrysum-palustre",
+    "commonName": "Swamp Everlasting",
+    "scientificName": "Xerochrysum palustre",
+    "matureSize": "0.3–1 m tall and 0.2–1 m wide",
+    "lightAndSoil": "Full sun; moist to wet heavy clay soil",
+    "wildlife": "Flowers attract pollinators",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "RBG Victoria VicFlora; City of Melbourne floral-emblem reference group; Westgate Biodiversity (undated)",
+    "sourceUrl": "https://vicflora.rbg.vic.gov.au/flora/taxon/2b897163-174b-42a0-94d5-f25fc324977b",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot",
+      "pots"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Maintain soil moisture, including in containers. Obtain nursery-propagated local stock. Low-height powerline screening only; confirm site clearance."
+  },
+  {
+    "id": "xerochrysum-viscosum",
+    "commonName": "Sticky Everlasting",
+    "scientificName": "Xerochrysum viscosum",
+    "matureSize": "0.5-0.8 m tall, 0.3-1 m wide",
+    "lightAndSoil": "Sun or part shade; dry, draining soil, including rocky sites.",
+    "wildlife": "caterpillar food; butterfly nectar.",
+    "plantingWindow": "Autumn or spring (general local guidance)",
+    "source": "Yarra Ranges Council, Local Plant Directory - Xerochrysum viscosum (undated)",
+    "sourceUrl": "https://www.yarraranges.vic.gov.au/PlantDirectory/Herbs-Groundcovers/Xerochrysum-viscosum",
+    "lastChecked": "2026-10-03",
+    "spaces": [
+      "bed",
+      "plot"
+    ],
+    "near_services_ok": false,
+    "under_powerlines_ok": true,
+    "notes": "Flowering plant for small gardens and rockeries; prune after flowering. Low-height powerline screening only; confirm site clearance."
+  }
+]

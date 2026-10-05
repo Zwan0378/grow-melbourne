@@ -6,12 +6,12 @@ import { submitReport } from '@/library/api'
 import { REASON_SEP } from '@/data/reportReasons'
 import { streetAt } from '@/library/search/addressSearch'
 import { withinMelbourne } from '@/library/map/mapSetup'
-import { suburbAt, suburbKey } from '@/library/search/suburbSearch'
+import { reportKey, suburbForReport } from '@/library/search/suburbSearch'
 import { ReportSubmitted } from '@/pages/report/ReportSubmitted'
 import { StepDescribe } from '@/pages/report/StepDescribe'
 import { StepLocation } from '@/pages/report/StepLocation'
 import { StepReview } from '@/pages/report/StepReview'
-import type { LatLng, Spot } from '@/types'
+import type { LatLng, Spot, Suburb } from '@/types'
 
 const STEPS = ['Choose the location', 'Describe the problem', 'Check and send']
 const DUPLICATE_RADIUS_M = 150
@@ -32,9 +32,10 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
   const [green, setGreen] = useState(canopy)
   const [jump, setJump] = useState(query)
   const [reasons, setReasons] = useState<string[]>([])
-  const [reference, setReference] = useState<string | null>(null)
+  const [submitted, setSubmitted] = useState<{ reference: string; suburb: string } | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [refused, setRefused] = useState(false)
   const sendRef = useRef(0)
   useEffect(() => {
     if (!open) sendRef.current += 1
@@ -45,16 +46,31 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     if (open) {
       setGreen(canopy)
       setJump(query)
+      // a pin brought in from outside stays held until the map has checked it
+      setRefused(!!point)
     } else {
       setStep(0)
       setReasons([])
-      setReference(null)
+      setSubmitted(null)
       setSending(false)
       setFailed(false)
+      setRefused(false)
     }
   }
 
-  const nearest = useMemo(() => (point && withinMelbourne(point) ? suburbAt(point.lat, point.lng) : null), [point])
+  // the suburb (and so the council) the pin belongs to; async because the council boundaries load on demand
+  const [resolved, setResolved] = useState<{ point: LatLng; suburb: Suburb | null } | null>(null)
+  useEffect(() => {
+    if (!point || !withinMelbourne(point)) return
+    let live = true
+    suburbForReport(point).then((suburb) => {
+      if (live) setResolved({ point, suburb })
+    })
+    return () => {
+      live = false
+    }
+  }, [point])
+  const nearest = point && resolved?.point === point ? resolved.suburb : null
 
   const duplicates = useMemo(() => {
     if (!point) return []
@@ -66,7 +82,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
   }, [point, spots])
 
   const canContinue =
-    step === 0 ? !!point && !!nearest : step === 1 ? reasons.length > 0 : true
+    step === 0 ? !!point && !!nearest && !refused : step === 1 ? reasons.length > 0 : true
 
   const submit = async () => {
     const send = ++sendRef.current
@@ -74,6 +90,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     setSending(true)
     setFailed(false)
     const at = point!
+    const suburb = nearest!
     const street = await streetAt(at).catch(() => null)
     if (!live()) return
     try {
@@ -82,10 +99,10 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
         lng: at.lng,
         street,
         reason: reasons.join(REASON_SEP),
-        suburbKey: suburbKey(nearest!.name),
+        suburbKey: reportKey(suburb),
       })
       onSubmitted()
-      if (live()) setReference(result.reference)
+      if (live()) setSubmitted({ reference: result.reference, suburb: suburb.name })
     } catch {
       if (live()) setFailed(true)
     } finally {
@@ -93,13 +110,13 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     }
   }
 
-  if (reference) {
+  if (submitted) {
     return (
       <ReportSubmitted
-        reference={reference}
-        suburb={nearest!.name}
+        reference={submitted.reference}
+        suburb={submitted.suburb}
         onAnother={() => {
-          setReference(null)
+          setSubmitted(null)
           setStep(0)
           setReasons([])
         }}
@@ -123,8 +140,9 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
     <div className="flex flex-wrap items-center justify-between gap-4">
       <button
         type="button"
+        disabled={sending}
         onClick={() => setStep((current) => current - 1)}
-        className="flex items-center gap-2 rounded-full border border-[rgba(217,45,32,.26)] bg-[rgba(217,45,32,.10)] px-6 py-3 text-[15px] text-[var(--heat)] transition-colors hover:border-[rgba(217,45,32,.5)] hover:bg-[rgba(217,45,32,.2)]"
+        className="flex items-center gap-2 rounded-full border border-[rgba(217,45,32,.26)] bg-[rgba(217,45,32,.10)] px-6 py-3 text-[15px] text-[var(--heat)] transition-colors enabled:hover:border-[rgba(217,45,32,.5)] enabled:hover:bg-[rgba(217,45,32,.2)] disabled:opacity-40"
       >
         <ArrowLeft size={15} strokeWidth={1.75} />
         Back
@@ -165,7 +183,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
                 <button
                   type="button"
                   onClick={() => index < step && setStep(index)}
-                  disabled={index > step}
+                  disabled={sending || index > step}
                   className={`flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-5 text-[14px] transition-colors ${
                     index === step
                       ? 'bg-[var(--leaf)] text-[var(--on-leaf)]'
@@ -214,6 +232,7 @@ export function ReportPage({ open, canopy, query, from, point, setPoint, spots, 
               suburb={nearest?.name}
               duplicates={duplicates}
               actions={<div className="flex justify-center">{advance}</div>}
+              onRefusal={setRefused}
             />
           )}
           {step === 1 && (

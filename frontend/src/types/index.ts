@@ -14,7 +14,6 @@ export interface LatLng {
 export interface Council {
   id: string
   name: string
-  formerName?: string
   region: string
   canopy: number
   heat: number
@@ -23,8 +22,6 @@ export interface Council {
   goalYear: number
   goalBasis: GoalBasis
   goalSource: string
-  trees: number
-  perYear: number
 }
 
 export interface Suburb extends LatLng {
@@ -34,16 +31,19 @@ export interface Suburb extends LatLng {
   canopy: number
   canopyLevel: CanopyLevel
   heat: number
+  // share of measured suburbs that were cooler in 2018, 0 to 1
+  hotterThan: number
   band: HeatBand
   tall: number
   goal: number
-  treesNeeded: number
-  perYear: number
+  // null when the 2018 mapping has no usable figure for the suburb itself
+  areaKm2: number | null
+  treesNeeded: number | null
+  // trees needed spread evenly over the years left to the council's target year
+  perYear: number | null
   rank: number
   summary: string
   population: number | null
-  populationDensity: number | null
-  seifaIrsdDecile: number | null
 }
 
 export interface SuburbSuggestion {
@@ -70,8 +70,11 @@ export interface SpotContext {
   canopy: number
   councilTarget: number
   targetYear: number
-  uhiVsMedian: number
+  // degrees C above nearby non-urban land on a 2018 summer morning, as the heat map measured it
+  heat: number
   tall15mPlus: number
+  // false where the 2018 mapping has no figure for the suburb and the council's stands in
+  ownFigure: boolean
   populationDensity: number | null
   seifaIrsdDecile: number | null
 }
@@ -152,4 +155,26 @@ export interface ReportDraft {
   street: string | null
   reason: string
   suburbKey: string
+}
+
+export type GardenSpace = 'bed' | 'plot' | 'pots'
+
+export interface PlantRequest {
+  space: GardenSpace
+  nearServiceLines: boolean
+  underPowerLines: boolean
+  description: string
+}
+
+export interface PlantSuggestion {
+  id: string
+  commonName: string
+  scientificName: string
+  matureSize: string
+  lightAndSoil: string
+  wildlife: string
+  reason: string
+  plantingWindow: string
+  source: string
+  sourceUrl: string
 }

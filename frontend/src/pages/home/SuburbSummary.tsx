@@ -2,15 +2,18 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { CircleAlert, Search } from 'lucide-react'
 
+import { DataLink } from '@/components/ui/DataLink'
 import { InfoNote } from '@/components/ui/InfoNote'
+import { Ref } from '@/components/ui/Ref'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { SearchBox } from '@/components/ui/SearchBox'
-import { bandColour, DATA_NOTES, HEAT_BANDS } from '@/data/councils'
+import { bandColour, HEAT_BANDS } from '@/data/councils'
+import { hotterThan } from '@/data/notes'
 import { useCountUp } from '@/hooks/useCountUp'
 import { useReveal } from '@/hooks/useReveal'
 import { trackCardPointer, type StyleWithVars } from '@/library/animation'
-import { suggestSuburbs } from '@/library/search/suburbSearch'
-import type { HeatBand, Suburb } from '@/types'
+import { suburbKey, suggestSuburbs } from '@/library/search/suburbSearch'
+import type { CanopyLevel, HeatBand, Suburb } from '@/types'
 
 interface SuburbSummaryProps {
   suburb: Suburb
@@ -34,13 +37,12 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
   }, [editing])
 
   const canopy = useCountUp(suburb.canopy, shown)
-  const heat = useCountUp(Math.abs(suburb.heat), shown)
   const tall = useCountUp(suburb.tall, shown)
 
   const slotRef = useRef<HTMLDivElement>(null)
   const swapRef = useRef<HTMLButtonElement>(null)
   const [restHeight, setRestHeight] = useState<number>()
-  const [pin, setPin] = useState<{ top: number; right: number; height: number; from: number } | null>(null)
+  const [pin, setPin] = useState<{ top: number; right: number; height: number } | null>(null)
 
   useEffect(() => {
     const slot = slotRef.current!
@@ -56,7 +58,6 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
         top: nav.top,
         height: nav.height,
         right: document.documentElement.getBoundingClientRect().right - slot.getBoundingClientRect().right,
-        from: 0,
       }
     }
 
@@ -77,8 +78,8 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
   const control = editing ? (
     <div
       ref={editRef}
-      className={pin ? 'pin-in swap-pinned fixed z-[900] w-[min(440px,calc(100vw-32px))]' : ''}
-      style={pin ? ({ top: pin.top, right: pin.right, '--pin-from': `${pin.from}px` } as StyleWithVars) : undefined}
+      className={pin ? 'swap-pinned fixed z-[900] w-[min(440px,calc(100vw-32px))]' : ''}
+      style={pin ? { top: pin.top, right: pin.right } : undefined}
     >
       <SearchBox
         placeholder="Another suburb or postcode"
@@ -104,15 +105,14 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
     <button
       ref={swapRef}
       type="button"
-      onClick={() => setEditing(true)}
+      onClick={() => {
+        setError(null)
+        setEditing(true)
+      }}
       className={`flex items-center gap-2 rounded-full bg-[var(--leaf)] px-5 py-2.5 text-[14px] font-semibold text-[var(--on-leaf)] transition-[height,box-shadow,background-color,opacity,transform] duration-300 hover:bg-[var(--leaf-bright)] ${
-        pin ? 'pin-in swap-pinned fixed z-[900] shadow-[var(--shadow-card)]' : ''
+        pin ? 'swap-pinned fixed z-[900] shadow-[var(--shadow-card)]' : ''
       }`}
-      style={
-        (pin
-          ? { top: pin.top, right: pin.right, height: pin.height, '--pin-from': `${pin.from}px` }
-          : { height: restHeight }) as StyleWithVars
-      }
+      style={pin ? { top: pin.top, right: pin.right, height: pin.height } : { height: restHeight }}
     >
       <Search size={14} strokeWidth={1.75} />
       Change Suburb
@@ -161,13 +161,14 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
             <StatCard
               i={0}
               label="Tree canopy"
-              tag={suburb.canopyLevel === 'suburb' ? 'measured' : 'council'}
+              level={suburb.canopyLevel}
               value={`${canopy}%`}
+              mark={<Ref n={1} suburb={suburb} />}
               tone="var(--leaf)"
               foot={
                 suburb.canopyLevel === 'suburb'
-                  ? `of ${suburb.name} is under tree cover`
-                  : `no suburb figure, showing the City of ${council.name}`
+                  ? `of ${suburb.name} was under tree cover in 2018`
+                  : `No separate 2018 figure for ${suburb.name}. This is the City of ${council.name}.`
               }
             />
           </div>
@@ -175,20 +176,30 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
             <StatCard
               i={1}
               label="Heat exposure"
-              tag={suburb.canopyLevel === 'suburb' ? 'measured' : 'council'}
-              value={`${suburb.heat < 0 ? '−' : suburb.heat > 0 ? '+' : ''}${heat}°`}
+              level={suburb.canopyLevel}
+              value={suburb.band}
+              mark={<Ref n={2} suburb={suburb} />}
               tone={bandColour(suburb.band)}
-              foot={<HeatScale band={suburb.band} />}
+              foot={
+                <>
+                  <HeatScale band={suburb.band} />
+                  <p className="mt-3">
+                    {suburb.canopyLevel === 'suburb' ? suburb.name : `The City of ${council.name}`} was hotter than{' '}
+                    {hotterThan(suburb)}% of Melbourne suburbs in 2018
+                  </p>
+                </>
+              }
             />
           </div>
           <div className="grid">
             <StatCard
               i={2}
               label="Trees over 15 m"
-              tag={suburb.canopyLevel === 'suburb' ? 'measured' : 'council'}
+              level={suburb.canopyLevel}
               value={`${tall}%`}
+              mark={<Ref n={3} suburb={suburb} />}
               tone="var(--ink)"
-              foot="the trees that shade a street"
+              foot="was under trees taller than 15 metres in 2018"
             />
           </div>
         </div>
@@ -198,10 +209,14 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
             <p className="max-w-[76ch] text-[15px] leading-relaxed text-[var(--ink-2)]">
               {suburb.summary}
             </p>
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.canopy}</p>
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.heat}</p>
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.tall}</p>
-            <p className="text-[12.5px] leading-relaxed text-[var(--ink-3)]">{DATA_NOTES.metro}</p>
+            <p className="text-[13px] leading-relaxed text-[var(--ink-3)]">
+              Every figure on this page carries a small number. Tap it for where the figure comes from and how it is
+              worked out, or read the{' '}
+              <DataLink href={`#/data/${suburbKey(suburb.name)}`} className="text-[var(--leaf)] underline underline-offset-2">
+                data and methods
+              </DataLink>{' '}
+              page.
+            </p>
           </InfoNote>
         </div>
       </div>
@@ -212,13 +227,14 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
 interface StatCardProps {
   label: string
   value: string
+  mark: ReactNode
   tone: string
-  foot?: ReactNode
+  foot: ReactNode
   i: number
-  tag: 'measured' | 'council'
+  level: CanopyLevel
 }
 
-function StatCard({ label, value, tone, foot, i, tag }: StatCardProps) {
+function StatCard({ label, value, mark, tone, foot, i, level }: StatCardProps) {
   return (
     <div
       className="card rise rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--card)] px-8 py-9"
@@ -228,44 +244,43 @@ function StatCard({ label, value, tone, foot, i, tag }: StatCardProps) {
       <div className="flex items-center justify-between gap-3">
         <p className="label">{label}</p>
         <span
-          className="rounded-full bg-[var(--leaf-soft)] px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[.09em] text-[var(--leaf)]"
+          className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[.09em] ${
+            level === 'suburb' ? 'bg-[var(--leaf-soft)] text-[var(--leaf)]' : 'bg-[var(--warn-soft)] text-[var(--warn-ink)]'
+          }`}
         >
-          {tag}
+          {level} figure
         </span>
       </div>
       <p
-        className="mt-4 text-[56px] font-semibold leading-none tracking-[-0.05em] tabular-nums"
+        className="mt-4 text-[clamp(38px,4.5vw,56px)] font-semibold leading-none tracking-[-0.05em] tabular-nums"
         style={{ color: tone }}
       >
         {value}
+        {mark}
       </p>
-      {foot && <div className="mt-4 text-[14px] leading-relaxed text-[var(--ink-2)]">{foot}</div>}
+      <div className="mt-4 text-[14px] leading-relaxed text-[var(--ink-2)]">{foot}</div>
     </div>
   )
 }
 
+// the four quarters of the 2018 heat ranking, coolest first
 function HeatScale({ band }: { band: HeatBand }) {
   return (
-    <div>
-      <div className="grid grid-cols-4 gap-1">
-        {HEAT_BANDS.map((b) => {
-          const active = b.band === band
-          return (
-            <div key={b.band} className="text-center">
-              <span
-                className="block h-2 rounded-full"
-                style={{ background: bandColour(b.band), opacity: active ? 1 : 0.22 }}
-              />
-              <p
-                className="mt-2 text-[11px] leading-tight"
-                style={{ color: active ? 'var(--ink)' : 'var(--ink-3)', fontWeight: active ? 500 : 400 }}
-              >
-                {b.band}
-              </p>
-            </div>
-          )
-        })}
-      </div>
+    <div className="grid grid-cols-4 gap-1">
+      {HEAT_BANDS.map((b) => {
+        const active = b === band
+        return (
+          <div key={b} className="text-center">
+            <span className="block h-2 rounded-full" style={{ background: bandColour(b), opacity: active ? 1 : 0.22 }} />
+            <p
+              className="mt-2 text-[11px] leading-tight"
+              style={{ color: active ? 'var(--ink)' : 'var(--ink-3)', fontWeight: active ? 500 : 400 }}
+            >
+              {b}
+            </p>
+          </div>
+        )
+      })}
     </div>
   )
 }

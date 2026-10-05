@@ -62,19 +62,22 @@ class FakeStore:
 
     def snapshot(self, days):
         self._check()
-        return list(self.reports), {}
+        counts = {}
+        for spot_id, _ in self.supports:
+            counts[spot_id] = counts.get(spot_id, 0) + 1
+        return list(self.reports), counts
 
     def add_support(self, spot_id, client):
         self._check()
         added = (spot_id, client) not in self.supports
         self.supports.add((spot_id, client))
-        return added
+        return added, sum(spot == spot_id for spot, _ in self.supports)
 
     def remove_support(self, spot_id, client):
         self._check()
         removed = (spot_id, client) in self.supports
         self.supports.discard((spot_id, client))
-        return removed
+        return removed, sum(spot == spot_id for spot, _ in self.supports)
 
 
 @pytest.fixture

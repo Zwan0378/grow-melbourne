@@ -28,3 +28,31 @@ CREATE TABLE spot_supports (
 
     PRIMARY KEY (spot_id, client_hash)
 );
+
+-- Epic 7: Plant at home / Describe your spot (POST /api/plants)
+-- Plant-at-home API (POST /api/plants). Append to backend/schema.sql; safe to run more than once.
+
+-- One row per request: rate limiting, the daily model-call cap, and cost/health monitoring.
+-- The resident's description is never stored; the client is stored only as sha256(ip + salt).
+CREATE TABLE IF NOT EXISTS plant_requests (
+  id          bigserial PRIMARY KEY,
+  client_hash char(64) NOT NULL,      -- sha256(ip + fixed salt), never the raw IP
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  model_ms    integer,               -- NULL = no model call was made; 0 = call claimed, not finished
+  tokens_in   integer,
+  tokens_out  integer,
+  outcome     text NOT NULL          -- ok / empty / model_error / invalid_output / rate_limited
+                                     -- (+ pending while in flight, error for an unexpected failure)
+);
+CREATE INDEX IF NOT EXISTS plant_requests_client_idx  ON plant_requests (client_hash, created_at);
+CREATE INDEX IF NOT EXISTS plant_requests_created_idx ON plant_requests (created_at);
+
+-- Optional answer cache (PLANTS_CACHE_ENABLED). Keyed by a hash of the inputs, so the description
+-- itself is not stored; the key also includes the plant table version, so edits to plants.json
+-- invalidate old answers.
+CREATE TABLE IF NOT EXISTS plant_cache (
+  cache_key  char(64) PRIMARY KEY,
+  response   jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS plant_cache_created_idx ON plant_cache (created_at);

@@ -50,11 +50,10 @@ export function WhyCanopy() {
       data-home-section="why"
       ref={ref}
       data-s={state}
-      id="why"
-      className="relative scroll-mt-24 px-5 py-16 md:px-14 md:py-20"
+      className="relative px-5 py-16 md:px-14 md:py-20"
     >
       <div className="mx-auto max-w-[1240px]">
-        <div data-home-copy="why">
+        <div>
           <SectionLabel>Why canopy is the measure</SectionLabel>
           <h2 className="mt-4 max-w-[22ch] text-4xl font-semibold leading-[1.06] tracking-[-0.04em] md:text-[52px]">
             <span className="line">

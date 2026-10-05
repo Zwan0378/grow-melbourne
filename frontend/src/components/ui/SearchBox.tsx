@@ -9,7 +9,7 @@ interface SearchBoxProps {
   invalid: boolean
   suggest: (query: string) => SuburbSuggestion[]
   onSearch: (query: string) => void
-  onChange: () => void
+  onChange: (query: string) => void
   autoFocus?: boolean
   onCancel?: () => void
 }
@@ -80,7 +80,7 @@ export function SearchBox({
             setQuery(event.target.value)
             setOpen(true)
             setCursor(-1)
-            onChange()
+            onChange(event.target.value)
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
