@@ -87,7 +87,7 @@ const samePose = (a: Pose, b: Pose) => a.position.distanceTo(b.position) < 1e-4 
 // the planting steps acted out in the garden: parts show and hide, and the moving parts ease to where each step puts them
 export class Walkthrough {
   readonly plant: Group
-  private readonly potPlant = new Group()
+  readonly potPlant = new Group()
   private readonly bigPot = new Group()
   private readonly parts = new Map<string, Object3D>()
   private readonly movers: Mover[] = []
@@ -270,7 +270,8 @@ export class Walkthrough {
   }
 
   // lays every part out for a step; grown says whether step 1 has already put the plant at the spot
-  apply(how: HowState | null, grown: boolean) {
+  // rest says what stands in the garden while no step is open: the planted sapling at the spot or in the balcony pot
+  apply(how: HowState | null, grown: boolean, rest: 'spot' | 'pot' | null) {
     const g = how?.method === 'ground' ? how.step : -1
     const p = how?.method === 'pot' ? how.step : -1
     // parts enter with a motion only when the reader has just moved forward to their step; a walkthrough that has just
@@ -294,7 +295,7 @@ export class Walkthrough {
 
     // the plant: in its pot, out on the lawn, then in the hole; the ball is sawn in half once it has settled there
     const planted = g < 0 || g >= 3
-    this.plant.visible = g >= 0 || grown
+    this.plant.visible = g >= 0 || (rest === null ? grown : rest === 'spot')
     this.carry(this.plantMover, planted ? [S[0], S[1], TOP] : g === 2 ? BALL_OUT : [POT_STAND[0], POT_STAND[1], IN_POT])
     const sawn = planted && open && !(g === 3 && forward)
     this.ball.visible = g >= 0 && !sawn
@@ -342,9 +343,9 @@ export class Walkthrough {
     this.show('Saucer_water', p === 3 && !forward)
     this.nurseryPot.object.visible = p >= 0 && p <= 2
     this.place(this.nurseryPot, p === 2 ? NURSERY_LYING : NURSERY_STAND, p === 2 ? LYING : STILL, p === 2 && forward ? 0.5 : 0)
-    this.potPlant.visible = p >= 0
+    this.potPlant.visible = p >= 0 || (how === null && rest === 'pot')
     const inPot = potAt.clone().add(new Vector3(0, BIG_POT_MIX, 0))
-    if (p <= 1) this.carry(this.potPlantMover, [NURSERY_STAND[0], NURSERY_STAND[1], DECK + IN_POT])
+    if (p >= 0 && p <= 1) this.carry(this.potPlantMover, [NURSERY_STAND[0], NURSERY_STAND[1], DECK + IN_POT])
     else if (p === 2) this.carry(this.potPlantMover, inPot)
     else this.place(this.potPlantMover, inPot)
     // the can comes in from the open side of the balcony, away from the glass wall and the chair

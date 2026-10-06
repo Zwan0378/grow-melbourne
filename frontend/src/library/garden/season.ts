@@ -117,9 +117,11 @@ const CURVES: Record<string, Curve> = {
   lush: [0, 0, 0, 0.2, 0.5, 0.8, 1, 0.8, 0.4, 0.1, 0, 0],
 }
 
-type Kind = 'DECIDUOUS' | 'BLOSSOM' | 'FALLEN' | 'GRASS' | 'FLOWERING' | 'EVERGREEN'
+type Kind = 'DECIDUOUS' | 'BLOSSOM' | 'FALLEN' | 'GRASS' | 'FLOWERING' | 'EVERGREEN' | 'KEPT'
 
 const KIND: Record<string, Kind> = {
+  // the reader's own plant keeps every leaf through the year
+  leaf_mine: 'KEPT',
   leaf_tree: 'DECIDUOUS',
   leaf_street: 'DECIDUOUS',
   leaf_blossom: 'BLOSSOM',
@@ -529,7 +531,7 @@ export class Seasons {
             ? curve(CURVES.blossomOn, month)
             : kind === 'FALLEN'
               ? curve(CURVES.fallen, month)
-              : kind === 'GRASS'
+              : kind === 'GRASS' || kind === 'KEPT'
                 ? 1
                 : curve(CURVES.shrubs, month)
       own.uBloom.value = kind === 'BLOSSOM' ? curve(CURVES.blossom, month) : CURVES[name] ? curve(CURVES[name], month) : 1

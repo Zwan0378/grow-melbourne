@@ -12,6 +12,9 @@ const CouncilsPage = lazy(() =>
 const PlantPage = lazy(() =>
   import('@/pages/plant/PlantPage').then((m) => ({ default: m.PlantPage })),
 )
+const MyPlantsPage = lazy(() =>
+  import('@/pages/plant/MyPlantsPage').then((m) => ({ default: m.MyPlantsPage })),
+)
 const DataPage = lazy(() =>
   import('@/pages/data/DataPage').then((m) => ({ default: m.DataPage })),
 )
@@ -31,6 +34,13 @@ export default function App() {
     return (
       <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
         <CouncilsPage councilId={hash.split('/')[2] || null} />
+      </Suspense>
+    )
+
+  if (hash.startsWith('#/plant/mine'))
+    return (
+      <Suspense fallback={<div className="h-[100dvh] bg-[var(--paper)]" />}>
+        <MyPlantsPage />
       </Suspense>
     )
 

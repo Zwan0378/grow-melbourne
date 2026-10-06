@@ -164,3 +164,54 @@ export const DISCLAIMER: readonly string[] = [
   'The guides are based on the public sources listed in each PDF, checked on 1 October 2026. Rules and advice can change, so check the original source before you rely on it.',
   'Grow Melbourne is a student project and is not affiliated with any council or with the organisations cited. We accept no responsibility for any loss, damage or injury that results from using these guides.',
 ]
+
+// how often a new plant is watered while it settles in, by days since planting; pots dry out faster than the ground
+export interface CarePhase {
+  until: number
+  title: string
+  every: { ground: number; pot: number }
+  amount: { ground: string; pot: string }
+}
+
+export const CARE: readonly CarePhase[] = [
+  {
+    until: 14,
+    title: 'Just planted',
+    every: { ground: 2, pot: 1 },
+    amount: { ground: 'A full watering can', pot: 'Until it runs out of the bottom' },
+  },
+  {
+    until: 90,
+    title: 'Settling in',
+    every: { ground: 3, pot: 2 },
+    amount: { ground: 'A full watering can', pot: 'Until it runs out of the bottom' },
+  },
+  {
+    until: 365,
+    title: 'First year',
+    every: { ground: 7, pot: 3 },
+    amount: { ground: 'Two cans, slowly, so it soaks in', pot: 'Until it runs out of the bottom' },
+  },
+  {
+    until: Infinity,
+    title: 'Established',
+    every: { ground: 30, pot: 7 },
+    amount: { ground: 'Two cans in hot, dry weeks', pot: 'Until it runs out of the bottom' },
+  },
+]
+
+// outside the warm months the ground stays wet for longer, so waterings in the ground stretch out
+export const CARE_WARM_MONTHS = [10, 11, 12, 1, 2, 3] as const
+export const CARE_SOURCE = 'Planting trees in the ground and Growing trees in pots, the guides under Planting guides'
+
+// a plant that was just put in is drawn small and fills out over its first year
+export const stageOf = (days: number) => (days < 14 ? 0 : days < 90 ? 1 : days < 365 ? 2 : 3)
+
+// two jobs that come up once a plant in the ground has settled in: the stakes come off, and the mulch is topped up each spring
+export const CARE_EXTRAS: readonly { text: string; afterDays?: number; month?: number }[] = [
+  { afterDays: 365, text: 'Loosen or take off the stakes and ties: a tree that stands on its own grows a stronger trunk.' },
+  { month: 9, text: 'Top up the mulch to 5 to 7 cm in a wide ring, kept clear of the trunk.' },
+]
+// rain that counts as a watering, and the heat that brings one forward
+export const RAIN_ENOUGH_MM = 10
+export const HOT_DAY_C = 32

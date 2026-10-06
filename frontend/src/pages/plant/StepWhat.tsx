@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { CircleAlert, Loader2, X } from 'lucide-react'
+import { Check as CheckIcon, CircleAlert, Info, Loader2, X } from 'lucide-react'
 
 import { SPACES } from '@/data/plantGuide'
 import { prefersReducedMotion } from '@/library/animation'
@@ -16,6 +16,9 @@ interface StepWhatProps {
   onSpace: (space: GardenSpace | null) => void
   onHoverSpace: (space: GardenSpace | null) => void
   onFound: () => void
+  // the reader has put one of the suggestions in; true once it is on the list
+  onPlanted: (plant: PlantSuggestion) => void
+  planted: (plant: PlantSuggestion) => boolean
 }
 
 const DESCRIPTION_MIN = 10
@@ -29,7 +32,7 @@ const NOTICES = {
     "These plants meet a preliminary low-height screen. Confirm the electricity distributor's planting rules and the actual clearance at your site.",
 }
 
-export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onFound }: StepWhatProps) {
+export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onFound, onPlanted, planted }: StepWhatProps) {
   const [spaceError, setSpaceError] = useState(false)
   const [nearLines, setNearLines] = useState(false)
   const [underPower, setUnderPower] = useState(false)
@@ -209,7 +212,10 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
             No plants match these choices. Try another space.
           </p>
         )}
-        {search.kind === 'done' && search.plants.map((plant) => <PlantCard key={plant.id} plant={plant} />)}
+        {search.kind === 'done' &&
+          search.plants.map((plant, index) => (
+            <PlantCard key={plant.id} plant={plant} rank={index + 1} planted={planted(plant)} onPlanted={() => onPlanted(plant)} />
+          ))}
       </div>
     </section>
   )
@@ -241,15 +247,31 @@ function Check({ checked, onChange, children }: { checked: boolean; onChange: (o
   )
 }
 
-function PlantCard({ plant }: { plant: PlantSuggestion }) {
+// the picks come back in the model's order, so the first is the best fit; the rest of the facts open on request
+function PlantCard({ plant, rank, planted, onPlanted }: { plant: PlantSuggestion; rank: number; planted: boolean; onPlanted: () => void }) {
+  const [more, setMore] = useState(false)
   return (
     <article className="fade-up rounded-[18px] border border-[var(--line)] bg-[var(--card)] p-4">
-      <h3 className="text-[16px] font-semibold tracking-[-0.02em]">{plant.commonName}</h3>
-      <p className="text-[13px] italic text-[var(--ink-3)]">{plant.scientificName}</p>
+      <div className="flex items-start gap-3">
+        <span aria-label={`Pick ${rank}`} className="step-num">
+          {rank}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[16px] font-semibold tracking-[-0.02em]">{plant.commonName}</h3>
+          <p className="text-[13px] italic text-[var(--ink-3)]">{plant.scientificName}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMore((value) => !value)}
+          aria-expanded={more}
+          aria-label={more ? 'Hide the details' : 'Light, soil, wildlife, planting window and source'}
+          className={`plant-arrow ${more ? 'is-on' : ''}`}
+        >
+          <Info size={18} strokeWidth={2} />
+        </button>
+      </div>
       <dl className="mt-3 space-y-2">
         <Row label="Mature size">{plant.matureSize}</Row>
-        <Row label="Light and soil">{plant.lightAndSoil}</Row>
-        <Row label="Wildlife">{plant.wildlife}</Row>
         <Row
           label={
             <>
@@ -262,13 +284,34 @@ function PlantCard({ plant }: { plant: PlantSuggestion }) {
         >
           {plant.reason}
         </Row>
-        <Row label="Planting window">{plant.plantingWindow}</Row>
-        <Row label="Source">
-          <a href={plant.sourceUrl} target="_blank" rel="noreferrer" className="text-[var(--leaf)] underline underline-offset-2">
-            {plant.source}
-          </a>
-        </Row>
       </dl>
+      {more && (
+        <dl className="fade-up mt-3 space-y-2 rounded-[14px] bg-[var(--sunk)] px-3.5 py-3">
+          <Row label="Light and soil">{plant.lightAndSoil}</Row>
+          <Row label="Wildlife">{plant.wildlife}</Row>
+          <Row label="Planting window">{plant.plantingWindow}</Row>
+          <Row label="Source">
+            <a href={plant.sourceUrl} target="_blank" rel="noreferrer" className="text-[var(--leaf)] underline underline-offset-2">
+              {plant.source}
+            </a>
+          </Row>
+        </dl>
+      )}
+      <button
+        type="button"
+        onClick={onPlanted}
+        disabled={planted}
+        className="mt-3 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full border border-[var(--leaf-line)] bg-[var(--card)] text-[14px] font-semibold text-[var(--leaf)] transition-colors hover:border-[var(--leaf)] disabled:border-[var(--leaf-line)] disabled:bg-[var(--leaf-soft)]"
+      >
+        {planted ? (
+          <>
+            <CheckIcon size={15} strokeWidth={2.2} />
+            On your list
+          </>
+        ) : (
+          'I planted this'
+        )}
+      </button>
     </article>
   )
 }

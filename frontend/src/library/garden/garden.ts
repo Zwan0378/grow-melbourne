@@ -38,12 +38,20 @@ import { PaintPass } from '@/library/garden/paintPass'
 import { Seasons } from '@/library/garden/season'
 import type { SeasonTargets } from '@/library/garden/season'
 import { Walkthrough } from '@/library/garden/walkthrough'
+import { PLANTED_SIZE } from '@/library/garden/plantedSize'
 import type { HowState } from '@/library/garden/walkthrough'
+import type { PlantForm } from '@/library/planted'
 import type { GardenSpace } from '@/types'
 
 export type GardenSpot = 'what' | 'when' | 'how' | 'council' | 'guide'
 export type GardenTarget = GardenSpot | GardenSpace
 export type GardenView = 'what' | 'what-bed' | 'what-plot' | 'what-pots' | 'when' | 'how-ground' | 'how-pot' | 'council' | 'guide'
+
+// a plant the reader has put in, drawn at its stage of growth without any animation
+export interface PlantedView {
+  form: PlantForm
+  stage: number
+}
 
 export interface GardenInsets {
   top: number
@@ -68,6 +76,7 @@ export interface Garden {
   setSpace: (space: GardenSpace | null) => void
   setMonth: (month: number) => void
   setHow: (how: HowState | null) => void
+  setPlanted: (planted: PlantedView | null) => void
   growSeedling: () => void
   dispose: () => void
 }
@@ -193,7 +202,7 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
     skyRenderer = new WebGLRenderer({ canvas: sky, alpha: true, antialias: true })
   } catch {
     events.onFail()
-    return { setLabels() {}, setView() {}, setZones() {}, setHover() {}, setSpace() {}, setMonth() {}, setHow() {}, growSeedling() {}, dispose() {} }
+    return { setLabels() {}, setView() {}, setZones() {}, setHover() {}, setSpace() {}, setMonth() {}, setHow() {}, setPlanted() {}, growSeedling() {}, dispose() {} }
   }
   // every frame draws at the screen's own resolution, so the strokes always look the same
   const pixelRatio = Math.min(window.devicePixelRatio, 2)
@@ -372,6 +381,7 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
   const seedling = new Group()
   let seedGrowth = 0
   let seedGoal = 0
+  let planted: PlantedView | null = null
 
   // birds: a flight runs from 0 to 1, and is -1 between flights
   const birds = FLOCK.map(() => magpie())
@@ -802,14 +812,26 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
 
   // lays the walkthrough out for the open step; in the ground steps the plant is full size whether or not step 1 found it
   function layout() {
-    walk!.apply(how, seedGoal > 0)
+    walk!.apply(how, seedGoal > 0, planted ? (planted.form === 'pot' ? 'pot' : 'spot') : null)
     if (how?.method === 'ground') {
       seedling.scale.setScalar(1)
       seedGrowth = seedGoal
     } else if (seedGoal === 0) seedling.scale.setScalar(0.001)
+    if (!how) sizePlanted()
+    else walk!.potPlant.scale.setScalar(1)
     walkMoved = true
     renderer.shadowMap.needsUpdate = true
     invalidate()
+  }
+
+  // the planted plant keeps its size for its form and stage; the pot plant is the same sapling, scaled in its pot
+  function sizePlanted() {
+    if (!planted) return
+    const size = PLANTED_SIZE[planted.form][planted.stage]
+    if (planted.form === 'pot') {
+      seedling.scale.setScalar(seedGoal > 0 ? 1 : 0.001)
+      walk!.potPlant.scale.setScalar(size[0])
+    } else seedling.scale.set(size[0], size[1], size[0])
   }
 
   return {
@@ -851,10 +873,19 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
       if (reduced) snap()
       invalidate()
     },
+    setPlanted(next) {
+      planted = next
+      if (next && next.form !== 'pot') {
+        // the plant is simply there, full stop: no growing in
+        seedGoal = 1
+        seedGrowth = 1
+      }
+      if (walk) layout()
+    },
     growSeedling() {
       if (seedGoal === 1) return
       seedGoal = 1
-      seedGrowth = how?.method === 'ground' ? 1 : 0
+      seedGrowth = how?.method === 'ground' || planted ? 1 : 0
       if (walk) layout()
     },
     dispose() {

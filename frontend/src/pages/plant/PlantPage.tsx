@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { ChevronRight, Sprout, X } from 'lucide-react'
 
 import { NavBar } from '@/components/layout/NavBar'
-import { HOW_TO, MONTHS, STEPS } from '@/data/plantGuide'
+import { HOW_TO, MONTHS, STEPS, stageOf } from '@/data/plantGuide'
 import type { PlantMethod, PlantStep } from '@/data/plantGuide'
 import { createGarden } from '@/library/garden/garden'
 import type { Garden, GardenTarget, GardenView } from '@/library/garden/garden'
+import { daysSince, formOf, load, takeFromAddress, upsert } from '@/library/planted'
+import type { Planted } from '@/library/planted'
 import { GardenChips, StepNumber } from '@/pages/plant/GardenChips'
 import { StepGuides } from '@/pages/plant/StepGuides'
 import { StepHow } from '@/pages/plant/StepHow'
 import { StepList } from '@/pages/plant/StepList'
 import { StepWhat } from '@/pages/plant/StepWhat'
 import { StepWhen } from '@/pages/plant/StepWhen'
-import type { GardenSpace } from '@/types'
+import { usePlanted } from '@/pages/plant/usePlanted'
+import type { GardenSpace, PlantSuggestion } from '@/types'
 
 const NOW = new Date().getMonth() + 1
 // below the lg breakpoint the panel is a bottom sheet; on phones the step list sits at the bottom too
@@ -61,6 +64,8 @@ export function PlantPage() {
   const [month, setMonth] = useState(NOW)
   const [listOpen, setListOpen] = useState(() => window.matchMedia(ROOMY).matches)
   const [nudge, setNudge] = useState(0)
+  // the plants the reader has put in; the current one stands in the garden
+  const { records, current, keep } = usePlanted()
 
   // the pot has fewer steps, so a change of method can land past its end
   const stepAt = Math.min(howStep, HOW_TO[picked].length - 1)
@@ -97,6 +102,18 @@ export function PlantPage() {
     if (fromGarden && next) document.getElementById(`plant-space-${next}`)!.focus({ preventScroll: true })
   }
 
+  const plantIt = (plant: PlantSuggestion) => {
+    const record: Planted = {
+      id: plant.id,
+      name: plant.commonName,
+      scientificName: plant.scientificName,
+      form: formOf(plant, space === 'pots'),
+      planted: new Date().toISOString(),
+      watered: null,
+    }
+    keep(upsert(records, record), record)
+  }
+
   const hoverUI = (target: GardenTarget | null) => {
     if (target) touched.current = true
     gardenRef.current?.setHover(target)
@@ -105,6 +122,12 @@ export function PlantPage() {
   useEffect(() => {
     latest.current = (target) => (isSpace(target) ? chooseSpace(target, true) : show(target, null))
   })
+
+  // a link in the address bar adds its plant and makes it the current one
+  useEffect(() => {
+    const fromLink = takeFromAddress()
+    if (fromLink) keep(upsert(load(), fromLink), fromLink)
+  }, [])
 
   useEffect(() => {
     const garden = createGarden(stageRef.current!, canvasRef.current!, skyRef.current!, {
@@ -152,6 +175,8 @@ export function PlantPage() {
   // the chosen month stays on the garden after the panel closes
   useEffect(() => gardenRef.current?.setMonth(month), [month])
   useEffect(() => gardenRef.current?.setSpace(space), [space])
+  // the current plant stands in the garden at the size its age has reached
+  useEffect(() => gardenRef.current?.setPlanted(current ? { form: current.form, stage: stageOf(daysSince(current.planted)) } : null), [current])
 
   // focus moves to the panel title, and back to whatever opened the panel once it closes
   useEffect(() => {
@@ -239,10 +264,25 @@ export function PlantPage() {
         )}
 
         {open && step === 'when' && phase === 'ready' && (
-          <p className="fade-up absolute left-6 top-[101px] rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 font-tech text-[12px] text-[var(--ink-2)] shadow-[var(--shadow-card)] max-md:left-4 max-md:top-[86px] lg:bottom-6 lg:top-auto">
+          <p className="fade-up absolute left-6 top-[101px] rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 font-tech text-[12px] text-[var(--ink-2)] shadow-[var(--shadow-card)] max-md:left-4 max-md:top-[86px] lg:bottom-[76px] lg:top-auto">
             {MONTHS[month - 1]} light
           </p>
         )}
+
+        <a href="#/plant/mine" className="planted-entry">
+          <span className="garden-chip-icon">
+            <Sprout size={16} strokeWidth={2} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col leading-[1.25]">
+            <span className="text-[14px] font-semibold">I planted</span>
+            <span className="truncate text-[12px] text-[var(--ink-3)]">
+              {current
+                ? `${current.name} · day ${daysSince(current.planted) + 1}${records.length > 1 ? ` · ${records.length - 1} more` : ''}`
+                : 'Nothing yet'}
+            </span>
+          </span>
+          <ChevronRight size={18} strokeWidth={2} className="shrink-0 text-[var(--ink-3)]" />
+        </a>
       </section>
 
       <StepList
@@ -290,6 +330,8 @@ export function PlantPage() {
               setFound(true)
               gardenRef.current?.growSeedling()
             }}
+            onPlanted={plantIt}
+            planted={(plant) => records.some((r) => r.id === plant.id)}
           />
           <StepWhen hidden={step !== 'when'} month={month} now={NOW} garden={phase !== 'failed'} onMonth={setMonth} />
           <StepHow

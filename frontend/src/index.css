@@ -709,7 +709,7 @@
     background: linear-gradient(var(--leaf-soft), var(--leaf-soft)), var(--card);
   }
 
-  .plant-step[aria-current='step'] {
+  .plant-step[aria-current] {
     border-color: var(--leaf);
     background: linear-gradient(var(--leaf-soft), var(--leaf-soft)), var(--card);
   }
@@ -858,6 +858,55 @@
 
   .plant-arrow:disabled {
     opacity: 0.35;
+  }
+
+  .plant-arrow[aria-expanded='true'] {
+    border-color: var(--leaf);
+    background: var(--leaf-soft);
+    color: var(--leaf);
+  }
+
+  /* the plants the reader has put in: a card bottom left of the garden that opens their page */
+  .planted-entry {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    z-index: 500;
+    display: flex;
+    width: 232px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px 9px 9px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    box-shadow: var(--shadow-pop);
+    color: var(--ink);
+    transition: border-color 0.18s ease;
+  }
+
+  .planted-entry:hover {
+    border-color: var(--leaf-line);
+  }
+
+  .planted-field {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--field);
+    font-size: 13px;
+  }
+
+  .planted-field:focus {
+    outline: 2px solid var(--leaf);
+    outline-offset: 1px;
+  }
+
+  /* on phones the step list has the bottom of the screen */
+  @media (max-width: 767px) {
+    .planted-entry {
+      display: none;
+    }
   }
 
   .plant-dot {

@@ -186,14 +186,14 @@ function finish(mesh: Mesh, kind: Finish) {
   mesh.material = material
 }
 
-export function styleTutorial(root: Object3D, plant: Group) {
+export function styleTutorial(root: Object3D, plant?: Group) {
   root.updateMatrixWorld(true)
   for (const [name, kind] of Object.entries(PARTS)) {
     root.getObjectByName(name)?.traverse((object) => {
       if (object instanceof Mesh) finish(object, kind)
     })
   }
-  plant.traverse((object) => {
+  plant?.traverse((object) => {
     if (object instanceof Mesh) finish(object, object.name === 'Sapling' ? 'leaf' : 'bark')
   })
 }
