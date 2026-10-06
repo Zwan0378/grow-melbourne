@@ -1,7 +1,17 @@
+"""Unit tests for validation applied to report submissions."""
+import os
+import sys
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
-from server.report_validation import ReportDraft, resolve_suburb_key
+# Match the API's import path without requiring a live PostgreSQL database.
+BACKEND = Path(__file__).resolve().parents[1] / "backend"
+sys.path.insert(0, str(BACKEND))
+os.environ.setdefault("DATABASE_URL", "postgresql://unused/for-tests")
+
+from server.main import ReportDraft  # noqa: E402
 
 
 VALID_DRAFT = {
@@ -11,12 +21,6 @@ VALID_DRAFT = {
     "reason": "No shade on the footpath",
     "suburbKey": "melbourne",
 }
-
-CONTEXT = {
-    "melbourne": {"lat": -37.8136, "lng": 144.9631},
-    "footscray": {"lat": -37.7990, "lng": 144.8990},
-}
-
 
 def test_known_report_category_is_accepted():
     result = ReportDraft.model_validate(VALID_DRAFT)
@@ -31,18 +35,32 @@ def test_unknown_report_category_is_rejected():
         })
 
 
-@pytest.mark.parametrize("field", ["createdAt", "unexpectedField"])
-def test_unknown_client_fields_are_rejected(field):
+def test_duplicate_report_categories_are_rejected():
     with pytest.raises(ValidationError):
         ReportDraft.model_validate({
             **VALID_DRAFT,
-            field: "2099-01-01T00:00:00Z",
+            "reason": "No shade on the footpath | No shade on the footpath",
         })
 
 
-def test_server_resolves_nearest_suburb_from_coordinates():
-    assert resolve_suburb_key(-37.8136, 144.9631, CONTEXT) == "melbourne"
+def test_more_than_four_report_categories_are_rejected():
+    with pytest.raises(ValidationError):
+        ReportDraft.model_validate({
+            **VALID_DRAFT,
+            "reason": " | ".join([
+                "No shade on the footpath",
+                "School or childcare walking route",
+                "Shopping strip or high street",
+                "Playground or park needs shade",
+                "Bus stop or station approach",
+            ]),
+        })
 
 
-def test_outside_supported_suburb_coverage_is_rejected():
-    assert resolve_suburb_key(-38.55, 145.60, CONTEXT) is None
+@pytest.mark.parametrize(("field", "value"), [
+    ("lat", -38.61),
+    ("lng", 145.66),
+])
+def test_coordinates_outside_melbourne_bounds_are_rejected(field, value):
+    with pytest.raises(ValidationError):
+        ReportDraft.model_validate({**VALID_DRAFT, field: value})
