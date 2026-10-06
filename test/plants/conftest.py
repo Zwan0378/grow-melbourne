@@ -1,7 +1,7 @@
 """Test setup: a real Postgres (TEST_DATABASE_URL), a fake model, and a small plant table.
 
     createdb grow_melbourne_test
-    TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/grow_melbourne_test pytest backend/tests
+    TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/grow_melbourne_test pytest test/plants
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-BACKEND = Path(__file__).resolve().parents[1]
+BACKEND = Path(__file__).resolve().parents[2] / "backend"
 sys.path.insert(0, str(BACKEND))
 
 from plants.catalog import Catalog, Plant  # noqa: E402

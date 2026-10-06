@@ -128,7 +128,7 @@ An empty candidate list returns `200 []` without calling the model.
 | `plants/store.py` | Rate limits, daily cap, request log, 24 h cache (all in Postgres) |
 | `schema.sql` (end of file) | `plant_requests`, `plant_cache`. already appended at the end of this directory's `schema.sql`; that part is idempotent (`IF NOT EXISTS`), so run it on an existing database without touching the older tables |
 | `plants/estimateCost.py` | Worst-case tokens / spend |
-| `tests/` | 90 tests incl. all 15 acceptance cases |
+| `../test/plants/` | 90 tests incl. all 15 acceptance cases |
 
 `server/main.py` includes the router. The new runtime dependencies are `httpx` and `jsonschema` (`requirements.txt`). The tests need a Postgres of their own (`TEST_DATABASE_URL`); they never touch `DATABASE_URL`.
 
@@ -206,7 +206,7 @@ columns of `plant_requests` (query in the script's docstring). Cache hits cost n
 ```
 pip install -r requirements-dev.txt
 createdb grow_melbourne_test
-TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/grow_melbourne_test pytest tests -q
+TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/grow_melbourne_test pytest ../test/plants -q
 ```
 
 Tests use a real Postgres and a **scripted fake model** (and `httpx.MockTransport` for the provider clients).
