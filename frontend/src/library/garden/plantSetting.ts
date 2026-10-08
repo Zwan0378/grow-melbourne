@@ -263,7 +263,7 @@ const SKY_FRAGMENT = /* glsl */ `
   }
 `
 
-export interface Sky {
+interface Sky {
   mesh: Mesh
   set: (horizon: Color, sun: Vector3) => void
 }

@@ -595,6 +595,8 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
   let downAt: [number, number] | null = null
 
   function pick(event: PointerEvent): GardenTarget | null {
+    // nothing is clickable while the planting walkthrough plays, so a stray click cannot cut it short
+    if (how) return null
     const rect = canvas.getBoundingClientRect()
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(pointer, camera)

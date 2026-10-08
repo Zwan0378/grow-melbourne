@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Check as CheckIcon, CircleAlert, Info, Loader2, X } from 'lucide-react'
+import { Check as CheckIcon, ChevronDown, CircleAlert, Info, Loader2, TriangleAlert, X } from 'lucide-react'
 
 import { SPACES } from '@/data/plantGuide'
 import { prefersReducedMotion } from '@/library/animation'
@@ -24,12 +24,16 @@ interface StepWhatProps {
 const DESCRIPTION_MIN = 10
 const DESCRIPTION_MAX = 500
 
-// fixed wording from the plant data review; shown whenever the box is ticked
+// fixed wording from the plant data review, shown whenever the box is ticked: a short line, with the full note a click away
 const NOTICES = {
-  nearLines:
-    "These are lower-risk candidates for consideration near water or sewer pipes. Locate the services and confirm the local asset owner's planting clearances first. Root depth and freedom from pipe damage are not guaranteed. Gas, electrical and unidentified services require their owner's advice. Do not assume planting directly over a pipe is allowed.",
-  underPower:
-    "These plants meet a preliminary low-height screen. Confirm the electricity distributor's planting rules and the actual clearance at your site.",
+  nearLines: {
+    short: 'Lower-risk picks only. Check clearances with the pipe owner first.',
+    full: "These are lower-risk candidates for consideration near water or sewer pipes. Locate the services and confirm the local asset owner's planting clearances first. Root depth and freedom from pipe damage are not guaranteed. Gas, electrical and unidentified services require their owner's advice. Do not assume planting directly over a pipe is allowed.",
+  },
+  underPower: {
+    short: 'Low-height picks only. Confirm the clearance with your electricity distributor.',
+    full: "These plants meet a preliminary low-height screen. Confirm the electricity distributor's planting rules and the actual clearance at your site.",
+  },
 }
 
 export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onFound, onPlanted, planted }: StepWhatProps) {
@@ -149,8 +153,8 @@ export function StepWhat({ hidden, space, hoverSpace, onSpace, onHoverSpace, onF
             </Check>
           </div>
           <p className="mt-2 text-[12.5px] text-[var(--ink-3)]">Either one limits results to small plants or pots.</p>
-          {nearLines && <Notice>{NOTICES.nearLines}</Notice>}
-          {underPower && <Notice>{NOTICES.underPower}</Notice>}
+          {nearLines && <Notice short={NOTICES.nearLines.short}>{NOTICES.nearLines.full}</Notice>}
+          {underPower && <Notice short={NOTICES.underPower.short}>{NOTICES.underPower.full}</Notice>}
         </fieldset>
       )}
 
@@ -230,11 +234,21 @@ function FieldError({ children, className = '' }: { children: ReactNode; classNa
   )
 }
 
-function Notice({ children }: { children: ReactNode }) {
+function Notice({ short, children }: { short: string; children: ReactNode }) {
+  const [more, setMore] = useState(false)
   return (
-    <p role="note" className="fade-up mt-2 rounded-[14px] border border-[var(--line)] bg-[var(--sunk)] px-3.5 py-2.5 text-[13px] leading-snug text-[var(--ink-2)]">
-      {children}
-    </p>
+    <div className="fade-up mt-2">
+      <button type="button" onClick={() => setMore((value) => !value)} aria-expanded={more} className="plant-notice">
+        <TriangleAlert size={15} strokeWidth={2} className="mt-[2px] shrink-0 text-[var(--score-mid)]" />
+        <span className="min-w-0 flex-1">{short}</span>
+        <ChevronDown size={16} strokeWidth={2} className="plant-notice-chevron mt-[1px] shrink-0 text-[var(--ink-3)]" />
+      </button>
+      {more && (
+        <p role="note" className="fade-up mt-1.5 rounded-[14px] bg-[var(--sunk)] px-3.5 py-2.5 text-[13px] leading-snug text-[var(--ink-2)]">
+          {children}
+        </p>
+      )}
+    </div>
   )
 }
 

@@ -6,7 +6,7 @@ import { HOW_TO, MONTHS, STEPS, stageOf } from '@/data/plantGuide'
 import type { PlantMethod, PlantStep } from '@/data/plantGuide'
 import { createGarden } from '@/library/garden/garden'
 import type { Garden, GardenTarget, GardenView } from '@/library/garden/garden'
-import { daysSince, formOf, load, takeFromAddress, upsert } from '@/library/planted'
+import { daysSince, formOf, load, soilOf, takeFromAddress, upsert } from '@/library/planted'
 import type { Planted } from '@/library/planted'
 import { GardenChips, StepNumber } from '@/pages/plant/GardenChips'
 import { StepGuides } from '@/pages/plant/StepGuides'
@@ -109,7 +109,8 @@ export function PlantPage() {
       scientificName: plant.scientificName,
       form: formOf(plant, space === 'pots'),
       planted: new Date().toISOString(),
-      watered: null,
+      soil: soilOf(plant),
+      watered: [],
     }
     keep(upsert(records, record), record)
   }
@@ -273,14 +274,7 @@ export function PlantPage() {
           <span className="garden-chip-icon">
             <Sprout size={16} strokeWidth={2} />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col leading-[1.25]">
-            <span className="text-[14px] font-semibold">I planted</span>
-            <span className="truncate text-[12px] text-[var(--ink-3)]">
-              {current
-                ? `${current.name} · day ${daysSince(current.planted) + 1}${records.length > 1 ? ` · ${records.length - 1} more` : ''}`
-                : 'Nothing yet'}
-            </span>
-          </span>
+          <span className="flex-1 text-[15px] font-semibold">I planted</span>
           <ChevronRight size={18} strokeWidth={2} className="shrink-0 text-[var(--ink-3)]" />
         </a>
       </section>
