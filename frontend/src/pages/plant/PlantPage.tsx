@@ -6,7 +6,7 @@ import { HOW_TO, MONTHS, STEPS, stageOf } from '@/data/plantGuide'
 import type { PlantMethod, PlantStep } from '@/data/plantGuide'
 import { createGarden } from '@/library/garden/garden'
 import type { Garden, GardenTarget, GardenView } from '@/library/garden/garden'
-import { daysSince, formOf, load, takeFromAddress, upsert } from '@/library/planted'
+import { daysSince, formOf, soilOf } from '@/library/planted'
 import type { Planted } from '@/library/planted'
 import { GardenChips, StepNumber } from '@/pages/plant/GardenChips'
 import { StepGuides } from '@/pages/plant/StepGuides'
@@ -15,6 +15,8 @@ import { StepList } from '@/pages/plant/StepList'
 import { StepWhat } from '@/pages/plant/StepWhat'
 import { StepWhen } from '@/pages/plant/StepWhen'
 import { usePlanted } from '@/pages/plant/usePlanted'
+import { useLocalClock } from '@/pages/plant/useLocalClock'
+import { usePlantLink } from '@/pages/plant/usePlantLink'
 import type { GardenSpace, PlantSuggestion } from '@/types'
 
 const NOW = new Date().getMonth() + 1
@@ -49,6 +51,7 @@ export function PlantPage() {
   const gardenRef = useRef<Garden | null>(null)
   const openerRef = useRef<HTMLElement | null>(null)
   const touched = useRef(false)
+  const planting = useRef(new Set<string>())
   const latest = useRef<(target: GardenTarget) => void>(() => {})
 
   const [labels] = useState(() => new Map<GardenTarget, HTMLElement>())
@@ -65,7 +68,9 @@ export function PlantPage() {
   const [listOpen, setListOpen] = useState(() => window.matchMedia(ROOMY).matches)
   const [nudge, setNudge] = useState(0)
   // the plants the reader has put in; the current one stands in the garden
-  const { records, current, keep } = usePlanted()
+  const { records, current, add, error, refresh } = usePlanted()
+  const now = useLocalClock()
+  const retryLink = usePlantLink(add)
 
   // the pot has fewer steps, so a change of method can land past its end
   const stepAt = Math.min(howStep, HOW_TO[picked].length - 1)
@@ -102,16 +107,23 @@ export function PlantPage() {
     if (fromGarden && next) document.getElementById(`plant-space-${next}`)!.focus({ preventScroll: true })
   }
 
-  const plantIt = (plant: PlantSuggestion) => {
+  const plantIt = async (plant: PlantSuggestion) => {
+    if (planting.current.has(plant.id)) return
+    planting.current.add(plant.id)
     const record: Planted = {
       id: plant.id,
       name: plant.commonName,
       scientificName: plant.scientificName,
       form: formOf(plant, space === 'pots'),
       planted: new Date().toISOString(),
-      watered: null,
+      soil: soilOf(plant),
+      watered: [],
     }
-    keep(upsert(records, record), record)
+    try {
+      await add([record])
+    } finally {
+      planting.current.delete(plant.id)
+    }
   }
 
   const hoverUI = (target: GardenTarget | null) => {
@@ -122,12 +134,6 @@ export function PlantPage() {
   useEffect(() => {
     latest.current = (target) => (isSpace(target) ? chooseSpace(target, true) : show(target, null))
   })
-
-  // a link in the address bar adds its plant and makes it the current one
-  useEffect(() => {
-    const fromLink = takeFromAddress()
-    if (fromLink) keep(upsert(load(), fromLink), fromLink)
-  }, [])
 
   useEffect(() => {
     const garden = createGarden(stageRef.current!, canvasRef.current!, skyRef.current!, {
@@ -176,7 +182,7 @@ export function PlantPage() {
   useEffect(() => gardenRef.current?.setMonth(month), [month])
   useEffect(() => gardenRef.current?.setSpace(space), [space])
   // the current plant stands in the garden at the size its age has reached
-  useEffect(() => gardenRef.current?.setPlanted(current ? { form: current.form, stage: stageOf(daysSince(current.planted)) } : null), [current])
+  useEffect(() => gardenRef.current?.setPlanted(current ? { form: current.form, stage: stageOf(daysSince(current.planted, now)) } : null), [current, now])
 
   // focus moves to the panel title, and back to whatever opened the panel once it closes
   useEffect(() => {
@@ -223,6 +229,7 @@ export function PlantPage() {
   return (
     <div className="relative h-[100dvh] overflow-clip bg-[var(--paper)] text-[var(--ink)]">
       <NavBar active="Plant At Home" />
+      {error && <div role="alert" className="absolute inset-x-4 top-24 z-50 rounded-xl bg-[var(--card)] p-4 text-[14px] shadow-lg">{error} <button type="button" onClick={() => { refresh(); retryLink() }} className="underline">Retry</button></div>}
       <h1 className="sr-only">Plant At Home</h1>
 
       <section
@@ -273,14 +280,7 @@ export function PlantPage() {
           <span className="garden-chip-icon">
             <Sprout size={16} strokeWidth={2} />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col leading-[1.25]">
-            <span className="text-[14px] font-semibold">I planted</span>
-            <span className="truncate text-[12px] text-[var(--ink-3)]">
-              {current
-                ? `${current.name} · day ${daysSince(current.planted) + 1}${records.length > 1 ? ` · ${records.length - 1} more` : ''}`
-                : 'Nothing yet'}
-            </span>
-          </span>
+          <span className="flex-1 text-[15px] font-semibold">I planted</span>
           <ChevronRight size={18} strokeWidth={2} className="shrink-0 text-[var(--ink-3)]" />
         </a>
       </section>

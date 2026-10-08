@@ -33,9 +33,9 @@ import type { SeasonTargets } from '@/library/garden/season'
 import { styleTutorial } from '@/library/garden/tutorialArt'
 import type { PlantForm } from '@/library/planted'
 
-// one planted plant on its own on a lawn, in its mulch ring or in the big pot, under a low sun
+// one planted plant on its own on a lawn, in its mulch ring or in the big pot, under a low sun; with no plant, the ring waits empty
 export interface PlantView {
-  show: (form: PlantForm, stage: number, seed: number) => void
+  show: (plant: { id: string; form: PlantForm } | null, stage: number, seed: number) => void
   dispose: () => void
 }
 
@@ -116,8 +116,6 @@ export function createPlantView(stage: HTMLElement, canvas: HTMLCanvasElement, o
     const t = MathUtils.degToRad(CAMERA_TURN)
     fill.position.set(-Math.sin(t), 0.4, Math.cos(t)).multiplyScalar(30).add(centre)
     fill.intensity *= 1.4
-    fog.near = 8
-    fog.far = 44
     sky.set(background, towardSun)
   }
   season()
@@ -142,6 +140,10 @@ export function createPlantView(stage: HTMLElement, canvas: HTMLCanvasElement, o
   pot.add(nearGrass)
 
   let form: PlantForm | null = null
+  let plantId: string | null = null
+  let shown = false
+  // nothing is drawn until the model's pieces are in and the camera has been placed, so no half-built frame shows
+  let loaded = false
   let stageAt = 0
   let seedAt = 0
   let growth = 1
@@ -158,47 +160,57 @@ export function createPlantView(stage: HTMLElement, canvas: HTMLCanvasElement, o
     renderer.setSize(width, height, false)
     composer.setSize(width, height)
     camera.aspect = width / height
+    // on a wide screen the panel covers the right of the view, so the plant sits in the middle of what is left
+    camera.setViewOffset(width, height, width >= 1024 ? 80 : 0, 0, width, height)
     camera.updateProjectionMatrix()
     frame()
   }
 
-  // a three-quarter view that fits the plant, and its pot, whatever size it has grown to; the ring around it may be cut off
+  // a three-quarter view that fits the plant, and its pot, whatever size it has grown to; the ring around it may be cut off, unless it is all there is
   function frame() {
-    if (!form) return
+    if (!shown || !loaded) return
     plant.scale.setScalar(1)
     const box = new Box3().setFromObject(plant)
     if (form === 'pot') for (const part of pot.children) if (part !== nearGrass) box.expandByObject(part)
+    if (!model) for (const part of ring.children) box.expandByObject(part)
+    if (box.isEmpty()) return
     const extent = box.getSize(new Vector3())
     const lookAt = box.getCenter(new Vector3())
     const tilt = MathUtils.degToRad(CAMERA_TILT)
     const turn = MathUtils.degToRad(CAMERA_TURN)
     const seenHeight = extent.y * Math.cos(tilt) + extent.z * Math.sin(tilt)
     const seenWidth = Math.hypot(extent.x, extent.z)
-    // the plant takes about half the height of the view, with sky above it
+    // the plant takes about half the height of the view, with sky above it; a small plant is seen from no closer than a couple of metres
     const vertical = seenHeight / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2)) / 0.5
     const horizontal = seenWidth / 2 / Math.tan(Math.atan(Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.aspect)) / 0.6
-    const dist = Math.max(1.2, vertical, horizontal) + seenWidth / 4
+    const dist = Math.max(2.4, vertical, horizontal) + seenWidth / 4
     lookAt.y += extent.y * 0.1
+    // the haze starts beyond the plant, however far back the camera has to stand for it
+    fog.near = dist + 6
+    fog.far = dist + 40
     camera.position.set(lookAt.x - Math.sin(turn) * dist * Math.cos(tilt), lookAt.y + dist * Math.sin(tilt), lookAt.z + Math.cos(turn) * dist * Math.cos(tilt))
     camera.lookAt(lookAt)
     camera.updateMatrixWorld()
     seasons.setUp(up.set(0, 1, 0).transformDirection(camera.matrixWorldInverse))
   }
 
-  // the plant is rebuilt for its form and stage
+  // the plant is rebuilt for its form and stage, or taken away
   function build() {
-    if (!form) return
     model?.dispose()
+    model = null
     plant.clear()
-    model = buildPlant(form, stageAt, seedAt, anisotropy, seasons)
+    leaves.splice(0, leaves.length, grass, nearGrass)
+    if (!form || !plantId) return
+    model = buildPlant(plantId, form, stageAt, seedAt, anisotropy, seasons)
     ;(model.leaves.material as MeshStandardMaterial).depthWrite = false
     model.leaves.layers.enable(LEAF_LAYER)
-    leaves.splice(0, leaves.length, grass, nearGrass, model.leaves)
+    leaves.push(model.leaves)
     plant.add(model.wood, model.leaves)
+    if (model.flowers) plant.add(model.flowers)
   }
 
   function layout() {
-    if (!form) return
+    if (!shown) return
     ring.visible = form !== 'pot'
     pot.visible = form === 'pot'
     plant.position.y = form === 'pot' ? POT_MIX : 0
@@ -216,11 +228,11 @@ export function createPlantView(stage: HTMLElement, canvas: HTMLCanvasElement, o
     } else plant.scale.setScalar(1)
     if (!reduced) seasons.setWind(BREEZE, timer.getElapsed())
     composer.render()
-    if (!disposed && !document.hidden && form) raf = requestAnimationFrame(draw)
+    if (!disposed && !document.hidden && shown && loaded) raf = requestAnimationFrame(draw)
   }
 
   function schedule() {
-    if (!raf && !disposed && !document.hidden && form) raf = requestAnimationFrame(draw)
+    if (!raf && !disposed && !document.hidden && shown && loaded) raf = requestAnimationFrame(draw)
   }
 
   const observer = new ResizeObserver(resize)
@@ -251,6 +263,7 @@ export function createPlantView(stage: HTMLElement, canvas: HTMLCanvasElement, o
           object.castShadow = true
           object.receiveShadow = true
         })
+      loaded = true
       season()
       layout()
       resize()
@@ -261,9 +274,13 @@ export function createPlantView(stage: HTMLElement, canvas: HTMLCanvasElement, o
   )
 
   return {
-    show(nextForm, nextStage, nextSeed) {
-      const changed = nextForm !== form || nextStage !== stageAt || nextSeed !== seedAt
+    show(next, nextStage, nextSeed) {
+      const nextForm = next?.form ?? null
+      const nextId = next?.id ?? null
+      const changed = !shown || nextForm !== form || nextId !== plantId || nextStage !== stageAt || nextSeed !== seedAt
+      shown = true
       form = nextForm
+      plantId = nextId
       stageAt = nextStage
       seedAt = nextSeed
       if (changed) {

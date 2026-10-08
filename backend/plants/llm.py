@@ -111,7 +111,7 @@ class AnthropicClient(_Base):
 
 JSON_OBJECT_HINT = (
     '\n\nReturn a single JSON object of exactly this shape and nothing else: '
-    '{"picks": [{"id": "<candidate id>", "reason": "<one or two English sentences, max 200 characters>"}]}'
+    '{"picks": [{"id": "<candidate id>", "reason": "<copy exactly one of this candidate\'s reasonChoices>"}]}'
 )
 
 

@@ -2,7 +2,7 @@
 
  1 validate -> 2 limits -> 3 hard filter -> 4 model -> 5 validate output -> 6 assemble.
 
-Only the "reason" on each card comes from the model; every other field is copied from plants.json.
+The model ranks candidates and selects a catalogue-backed reason; card facts come from plants.json.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from .llm import ModelClient, ModelUnavailable
 from .prompt import SYSTEM_PROMPT, build_user_message
 from .schemas import PlantRequest
 from .store import PlantStore
-from .validate import validate_picks
+from .reasons import validate_catalog_picks
 
 log = logging.getLogger("plants")
 
@@ -64,7 +64,6 @@ class PlantService:
             # 3. hard filter (the safety step; the model never sees what this removes)
             candidates = self.catalog.filter(req.space, req.nearServiceLines, req.underPowerLines)
             n_candidates = len(candidates)
-            ids = {p.id for p in candidates}
             if not candidates:
                 outcome = "empty"
                 return []
@@ -74,7 +73,7 @@ class PlantService:
             if self.s.cache_enabled:
                 hit = self.store.cache_get(key, self.s.cache_ttl_hours, deadline=deadline)
                 deadline.check()
-                cached_picks = validate_picks({"picks": hit}, ids)
+                cached_picks = validate_catalog_picks({"picks": hit}, candidates)
                 if cached_picks:
                     outcome = "ok"
                     # Old cache entries must satisfy today's filter and validation. Table
@@ -110,14 +109,14 @@ class PlantService:
                     tin = (tin or 0) + result.tokens_in
                 if result.tokens_out is not None:
                     tout = (tout or 0) + result.tokens_out
-                picks = validate_picks(result.payload, ids)
+                picks = validate_catalog_picks(result.payload, candidates)
                 if picks:
                     break
             if not picks:
                 outcome = "invalid_output"
                 raise HTTPException(502, "The plant suggestion service returned an unusable answer.")
 
-            # 6. assemble: table fields from plants.json, reason from the model
+            # 6. assemble: all displayed facts, including the chosen reason, are catalogue-backed.
             cards = self._cards(picks)
             if self.s.cache_enabled:
                 try:

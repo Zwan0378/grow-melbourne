@@ -335,6 +335,27 @@
     pointer-events: none;
   }
 
+  /* on a phone the pinned button shares the navbar's row: the navbar moves left and the button keeps only its icon */
+  @media (max-width: 639px) {
+    body:has(.swap-pinned) .navbar-zone {
+      margin-right: auto;
+    }
+
+    body:has(.swap-pinned) .navbar-zone.is-compact {
+      max-width: 268px;
+    }
+
+    button.swap-pinned {
+      width: var(--swap-size);
+      justify-content: center;
+      padding: 0;
+    }
+
+    button.swap-pinned .swap-label {
+      display: none;
+    }
+  }
+
   .report-card {
     top: 88px;
     right: 12px;
@@ -650,6 +671,54 @@
   }
 
   /* half the pill's height, not 9999px: a huge radius would keep the card arched while it grows */
+  /* the My plants page keeps its button and cards in one column on the left */
+  .my-plants-side {
+    position: absolute;
+    left: 24px;
+    top: 100px;
+    z-index: 500;
+    display: flex;
+    width: 272px;
+    max-height: calc(100dvh - 112px);
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* the list grows with the plants; once the column is full it is the list that scrolls, not the column */
+  .my-plants-side > .plant-steps {
+    position: static;
+    width: auto;
+    max-height: none;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .my-plants-side > .plant-steps:last-child,
+  .my-plants-side > .plant-back {
+    flex-shrink: 0;
+  }
+
+  .plant-back {
+    display: flex;
+    min-height: 46px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    background: var(--heat);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: var(--shadow-pop);
+    transition: background-color 0.18s ease;
+  }
+
+  .plant-back:hover {
+    background: #b8261b;
+  }
+
   .plant-steps.is-collapsed {
     width: 176px;
     border-radius: 29px;
@@ -866,6 +935,36 @@
     color: var(--leaf);
   }
 
+  /* a ticked condition's note: one amber line, the full wording opens under it */
+  .plant-notice {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid rgb(221 165 47 / 40%);
+    border-radius: 14px;
+    background: rgb(221 165 47 / 10%);
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+    transition: background-color 0.18s ease;
+  }
+
+  .plant-notice:hover {
+    background: rgb(221 165 47 / 18%);
+  }
+
+  .plant-notice-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .plant-notice[aria-expanded='true'] .plant-notice-chevron {
+    transform: rotate(180deg);
+  }
+
   /* the plants the reader has put in: a card bottom left of the garden that opens their page */
   .planted-entry {
     position: absolute;
@@ -890,11 +989,12 @@
   }
 
   .planted-field {
-    padding: 8px 10px;
+    padding: 10px 12px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 14px;
     background: var(--field);
-    font-size: 13px;
+    font-size: 13.5px;
+    line-height: 1.4;
   }
 
   .planted-field:focus {
@@ -947,6 +1047,60 @@
   .plant-disclaimer::backdrop {
     background: rgb(31 42 34 / 30%);
     animation: veilIn 0.3s var(--ease-out);
+  }
+
+  /* removing a plant takes a three-second hold: the red fills the button from the left while it is held */
+  .plant-hold {
+    position: relative;
+    display: flex;
+    min-height: 46px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgb(217 45 32 / 35%);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--heat);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .plant-hold-fill {
+    position: absolute;
+    inset: 0;
+    width: 0;
+    background: rgb(217 45 32 / 22%);
+  }
+
+  .plant-hold.is-holding .plant-hold-fill {
+    animation: holdFill 3s linear forwards;
+  }
+
+  /* a tall box keeps one size and scrolls inside */
+  .plant-tall[open] {
+    display: flex;
+    flex-direction: column;
+    height: min(520px, calc(100dvh - 140px));
+  }
+
+  /* the box of links is wide, and on wide screens sits over the garden, clear of the panels */
+  .all-links[open] {
+    width: min(720px, calc(100% - 32px));
+  }
+
+  @media (min-width: 1024px) {
+    .all-links[open] {
+      /* the room between the left column (320px) and the panel (444px), with the box centred in it */
+      --room: calc(100% - 764px);
+      --box: min(720px, calc(var(--room) - 32px));
+      width: var(--box);
+      margin-left: calc(320px + (var(--room) - var(--box)) / 2);
+      margin-right: 0;
+    }
   }
 
   /* close buttons: a faint red that fills on hover and gives under the pointer */
@@ -1012,6 +1166,33 @@
       width: 176px;
     }
 
+    /* on a phone the panel is a bottom sheet, so the column of cards takes the top of the screen, folded to its headers until opened */
+    .my-plants-side {
+      top: 88px;
+      left: 12px;
+      width: calc(100% - 24px);
+      max-height: 40dvh;
+      gap: 0;
+    }
+
+    .my-plants-side:not(.is-open) .my-plants-more {
+      display: none;
+    }
+
+    /* open, the list card and the import card read as one: the join between them is a single line */
+    .my-plants-side.is-open > nav.plant-steps {
+      border-bottom: 0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .my-plants-side.is-open > .my-plants-more {
+      border-top: 1px solid var(--line);
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+      box-shadow: none;
+    }
+
     /* at the bottom of the screen the list opens upwards */
     .plant-steps-chevron {
       rotate: 180deg;
@@ -1024,6 +1205,7 @@
 
   /* below the lg breakpoint the panel becomes a bottom sheet, as on the Explore page */
   @media (max-width: 1023px) {
+
     .is-panel-open > .garden-hot,
     .plant-steps.is-panel-open {
       display: none;
@@ -1039,6 +1221,42 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
       transform: translateY(105%);
     }
+
+    /* the My plants page keeps its cards above the sheet, so the sheet stays shorter there, and folds down to its header on a tap of the grip */
+    .plant-panel.my-plants-panel {
+      max-height: 54dvh;
+      transition: max-height 0.4s var(--ease-out);
+    }
+
+    .plant-panel.my-plants-panel.is-shut {
+      max-height: 112px;
+      overflow: hidden;
+    }
+
+    .plant-sheet-grip {
+      display: grid;
+      place-items: center;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .plant-sheet-grip > span {
+      display: block;
+      width: 40px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--line);
+    }
+  }
+}
+
+@keyframes holdFill {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
   }
 }
 

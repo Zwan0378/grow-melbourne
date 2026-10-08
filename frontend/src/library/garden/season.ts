@@ -429,6 +429,11 @@ export class Seasons {
       }
       entry = { own, kind, name: material.name }
       this.materials.set(material, entry)
+      const onDispose = () => {
+        this.materials.delete(material)
+        material.removeEventListener('dispose', onDispose)
+      }
+      material.addEventListener('dispose', onDispose)
       material.defines = { ...material.defines, [kind]: '', ...(snows ? { SNOWS: '' } : {}) }
       material.customProgramCacheKey = () => `foliage:${kind}:${shadowLift.toFixed(2)}:${snows}`
       material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { CircleAlert, Crosshair, Loader2 } from 'lucide-react'
@@ -26,6 +26,9 @@ export function HomePage() {
   const [error, setError] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
   const anchorRef = useRef<HTMLDivElement>(null)
+  const locationRequest = useRef(0)
+
+  useEffect(() => () => { locationRequest.current++ }, [])
 
   const showSuburb = (next: Suburb) => {
     if (suburb) anchorRef.current!.scrollIntoView({ block: 'start' })
@@ -42,17 +45,20 @@ export function HomePage() {
   }
 
   const locate = () => {
+    const request = ++locationRequest.current
     setError(null)
     setLocating(true)
 
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        if (request !== locationRequest.current) return
         setLocating(false)
         const match = suburbAt(coords.latitude, coords.longitude)
         if (match) return showSuburb(match)
         setError('We could not match your location to a suburb we cover yet. Try typing it above.')
       },
       () => {
+        if (request !== locationRequest.current) return
         setLocating(false)
         setError('We could not read your location. Allow location access, or type your suburb above.')
       },
@@ -61,6 +67,8 @@ export function HomePage() {
   }
 
   const search = (query: string): string | null => {
+    locationRequest.current++
+    setLocating(false)
     const result = lookupSuburb(query)
 
     switch (result.kind) {
