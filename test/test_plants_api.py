@@ -14,8 +14,8 @@ How it is tested
                          keeps the cache in a dict.
       - the real Catalog loaded from backend/plants/data/plants.json, so the plant table under
                          test is the one the site ships.
-    Only the "reason" on a card may come from the model; TC-32 also checks that every other field
-    is copied from the catalog.
+    The model selects a catalogue-backed reason; TC-32 also checks that other card fields
+    are copied from the catalog.
 
 Run from the repository root:
     pip install -r backend/requirements.txt pytest httpx
@@ -36,6 +36,7 @@ from plants.config import Settings  # noqa: E402
 from plants.llm import ModelResult, ModelUnavailable  # noqa: E402
 from plants.schemas import PlantRequest  # noqa: E402
 from plants.service import PlantService  # noqa: E402
+from plants.reasons import reason_choices  # noqa: E402
 
 
 class RecordingModel:
@@ -114,7 +115,8 @@ def test_TC32_hard_filter_decides_what_the_model_may_choose():
     excluded = [p for p in catalog.plants if p not in allowed]
     assert allowed and excluded, "the table needs both kinds of plant for this test to mean anything"
 
-    model = RecordingModel({"picks": [{"id": allowed[0].id, "reason": "Handles clay and feeds small birds."}]})
+    reason = reason_choices(allowed[0])[0]
+    model = RecordingModel({"picks": [{"id": allowed[0].id, "reason": reason}]})
     cards = service(model).recommend(ask(nearServiceLines=True), "198.51.100.7")
 
     offered = model.prompts[0]
@@ -126,7 +128,7 @@ def test_TC32_hard_filter_decides_what_the_model_may_choose():
     assert cards[0]["scientificName"] == entry.scientificName
     assert cards[0]["matureSize"] == entry.matureSize
     assert cards[0]["sourceUrl"] == entry.sourceUrl
-    assert cards[0]["reason"] == "Handles clay and feeds small birds."
+    assert cards[0]["reason"] == reason
 
 
 def test_TC33_plant_outside_the_table_is_dropped():
@@ -139,7 +141,7 @@ def test_TC33_plant_outside_the_table_is_dropped():
     valid = catalog.filter("bed", False, False)[0].id
     model = RecordingModel({"picks": [
         {"id": "golden-wattle-deluxe-9000", "reason": "Invented by the model."},
-        {"id": valid, "reason": "Suits a sunny bed with clay soil."},
+        {"id": valid, "reason": reason_choices(catalog.by_id[valid])[0]},
     ]})
 
     cards = service(model).recommend(ask(), "198.51.100.7")
@@ -179,7 +181,7 @@ def test_TC35_link_in_the_reason_is_dropped():
     first, second = [p.id for p in catalog.filter("bed", False, False)[:2]]
     model = RecordingModel({"picks": [
         {"id": first, "reason": "Buy it from www.bunnings.com.au this weekend."},
-        {"id": second, "reason": "Copes with dry summers once established."},
+        {"id": second, "reason": reason_choices(catalog.by_id[second])[0]},
     ]})
 
     cards = service(model).recommend(ask(), "198.51.100.7")

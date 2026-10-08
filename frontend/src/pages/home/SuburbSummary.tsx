@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { CircleAlert, Search } from 'lucide-react'
 
@@ -42,7 +42,7 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
   const slotRef = useRef<HTMLDivElement>(null)
   const swapRef = useRef<HTMLButtonElement>(null)
   const [restHeight, setRestHeight] = useState<number>()
-  const [pin, setPin] = useState<{ top: number; right: number; height: number } | null>(null)
+  const [pin, setPin] = useState<{ top: number; right: number; height: number; narrow: boolean } | null>(null)
 
   useEffect(() => {
     const slot = slotRef.current!
@@ -52,12 +52,15 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
     const navTop = Math.round(navRect().top)
     const clear = 8
 
+    // the pinned button keeps the slot's right edge; on a phone the slot sits left, so the button goes to the navbar's own margin instead
     const measure = () => {
       const nav = navRect()
+      const narrow = window.innerWidth < 640
       return {
         top: nav.top,
         height: nav.height,
-        right: document.documentElement.getBoundingClientRect().right - slot.getBoundingClientRect().right,
+        right: narrow ? 16 : document.documentElement.getBoundingClientRect().right - slot.getBoundingClientRect().right,
+        narrow,
       }
     }
 
@@ -75,11 +78,12 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // on a phone the open search box drops under the navbar, where there is room for it
   const control = editing ? (
     <div
       ref={editRef}
       className={pin ? 'swap-pinned fixed z-[900] w-[min(440px,calc(100vw-32px))]' : ''}
-      style={pin ? { top: pin.top, right: pin.right } : undefined}
+      style={pin ? { top: pin.narrow ? pin.top + pin.height + 8 : pin.top, right: pin.right } : undefined}
     >
       <SearchBox
         placeholder="Another suburb or postcode"
@@ -112,10 +116,10 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
       className={`flex items-center gap-2 rounded-full bg-[var(--leaf)] px-5 py-2.5 text-[14px] font-semibold text-[var(--on-leaf)] transition-[height,box-shadow,background-color,opacity,transform] duration-300 hover:bg-[var(--leaf-bright)] ${
         pin ? 'swap-pinned fixed z-[900] shadow-[var(--shadow-card)]' : ''
       }`}
-      style={pin ? { top: pin.top, right: pin.right, height: pin.height } : { height: restHeight }}
+      style={pin ? ({ top: pin.top, right: pin.right, height: pin.height, '--swap-size': `${pin.height}px` } as CSSProperties) : { height: restHeight }}
     >
       <Search size={14} strokeWidth={1.75} />
-      Change Suburb
+      <span className="swap-label">Change Suburb</span>
     </button>
   )
 

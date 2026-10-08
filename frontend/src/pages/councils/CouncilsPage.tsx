@@ -38,8 +38,10 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
   const [error, setError] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
+  const locationRequest = useRef<object | null>(null)
   const [seenId, setSeenId] = useState(councilId)
   if (seenId !== councilId) {
+    setLocating(false)
     setSeenId(councilId)
     setPicked(initial(councilId))
     setChoice(null)
@@ -52,18 +54,25 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
 
   // a council picked on the Explore map arrives in the url, so bring it into view too
   useEffect(() => {
-    if (!councilId) return
-    const frame = scrollToResult(resultRef.current!)
-    return () => cancelAnimationFrame(frame)
+    locationRequest.current = null
+    const frame = councilId ? scrollToResult(resultRef.current!) : null
+    return () => {
+      locationRequest.current = null
+      if (frame !== null) cancelAnimationFrame(frame)
+    }
   }, [councilId])
 
   const pick = (council: Council, via: string | null) => {
+    locationRequest.current = null
+    setLocating(false)
     setPicked({ council, via })
     setChoice(null)
     reveal()
   }
 
   const search = (query: string) => {
+    locationRequest.current = null
+    setLocating(false)
     setError(null)
     const result = lookupCouncils(query)
 
@@ -83,22 +92,28 @@ export function CouncilsPage({ councilId }: { councilId: string | null }) {
   }
 
   const locate = () => {
+    const request = {}
+    locationRequest.current = request
     setError(null)
     setLocating(true)
 
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
+        if (request !== locationRequest.current) return
         try {
           const council = await councilAt(coords.latitude, coords.longitude)
+          if (request !== locationRequest.current) return
           if (council) return pick(council, 'Your location')
           setError('Your location is outside the Greater Melbourne councils this site covers. Try typing your suburb.')
         } catch {
+          if (request !== locationRequest.current) return
           setError('We could not match your location right now. Try typing your suburb above.')
         } finally {
-          setLocating(false)
+          if (request === locationRequest.current) setLocating(false)
         }
       },
       () => {
+        if (request !== locationRequest.current) return
         setLocating(false)
         setError('We could not read your location. Allow location access, or type your suburb above.')
       },

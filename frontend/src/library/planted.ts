@@ -16,9 +16,9 @@ export interface Planted {
   watered: string[]
 }
 
-const KEY = 'gm-planted'
+export const PLANTED_KEY = 'gm-planted'
 const DAY = 864e5
-const CURRENT_KEY = 'gm-planted-current'
+export const CURRENT_KEY = 'gm-planted-current'
 
 export const daysSince = (iso: string, now = Date.now()) => Math.max(0, Math.floor((now - Date.parse(iso)) / DAY))
 
@@ -34,7 +34,7 @@ export function formOf(plant: PlantSuggestion, inPot: boolean): PlantForm {
 
 // the soil a species likes, read from its catalogue line; a plant that takes both is treated as moist
 export function soilOf(plant: PlantSuggestion): Soil {
-  const text = plant.lightAndSoil.toLowerCase()
+  const text = plant.lightAndSoil.toLowerCase().replace(/\b(?:avoid(?:ing)?|without|not|no)\b[^.;]*/g, '')
   if (/wet|bogg|waterlogg|flood|swamp|inundat/.test(text)) return 'wet'
   if (/\bdry\b|drier|drought|dryness/.test(text) && !/moist|damp/.test(text)) return 'dry'
   return 'moist'
@@ -49,23 +49,52 @@ export const dayOf = (time: number) => {
 // a watering day as a time of that day, for working out when the next one is due
 export const timeOfDay = (day: string) => Date.parse(`${day}T12:00`)
 
+export function isWateringDay(value: unknown): value is string {
+  if (typeof value !== 'string' || !DAY_FORM.test(value)) return false
+  const time = timeOfDay(value)
+  return Number.isFinite(time) && dayOf(time) === value
+}
+
+const wateringDays = (days: string[]) => [...new Set(days)].sort()
+
 // a watering logged today; a second press on the same day changes nothing
 export function waterToday(record: Planted, now: number): Planted {
   const day = dayOf(now)
-  return record.watered.includes(day) ? record : { ...record, watered: [...record.watered, day] }
+  return record.watered.includes(day) ? record : { ...record, watered: wateringDays([...record.watered, day]) }
 }
 
 export function load(): Planted[] {
-  try {
-    const list = JSON.parse(localStorage.getItem(KEY) ?? '[]')
-    return Array.isArray(list) ? list.filter(valid) : []
-  } catch {
-    return []
-  }
+  const list: unknown = JSON.parse(localStorage.getItem(PLANTED_KEY) ?? '[]')
+  if (!Array.isArray(list)) throw new Error('Invalid saved plant list')
+  const records = list.map((record) => readRecord(record, true))
+  if (records.some((record) => record === null)) throw new Error('Invalid saved plant record')
+  return records as Planted[]
 }
 
 export function save(list: Planted[]) {
-  localStorage.setItem(KEY, JSON.stringify(list))
+  localStorage.setItem(PLANTED_KEY, JSON.stringify(list))
+}
+
+export type PlantChange =
+  | { kind: 'add'; records: Planted[] }
+  | { kind: 'water'; key: string; at: number }
+  | { kind: 'remove'; key: string }
+
+// Read and write under the same origin-wide lock; never use a page's old snapshot.
+export async function changePlants(change: PlantChange): Promise<Planted[]> {
+  if (!navigator.locks) throw new Error('Open this site over HTTPS in an updated browser to save plants safely.')
+  return navigator.locks.request(PLANTED_KEY, () => {
+    const records = load()
+    let next: Planted[]
+    if (change.kind === 'add') next = change.records.reduce(upsert, records)
+    else if (change.kind === 'remove') next = records.filter((r) => keyOf(r) !== change.key)
+    else {
+      if (!records.some((r) => keyOf(r) === change.key)) throw new Error('This plant was removed in another tab. Refresh the list before watering.')
+      next = records.map((r) => keyOf(r) === change.key ? waterToday(r, change.at) : r)
+    }
+    save(next)
+    return next
+  })
 }
 
 export function loadCurrent(): string | null {
@@ -89,50 +118,64 @@ export function linkOf(record: Planted): string {
 const FORMS: readonly PlantForm[] = ['tree', 'shrub', 'ground', 'pot']
 const SOILS: readonly Soil[] = ['dry', 'moist', 'wet']
 const DAY_FORM = /^\d{4}-\d{2}-\d{2}$/
+// These catalogue entries were previously classified as wet because their warnings were read as preferences.
+const CORRECTED_WET_SOILS = new Set(['geranium-retrorsum', 'themeda-triandra'])
 
-function valid(record: unknown): record is Planted {
-  if (!record || typeof record !== 'object') return false
+function readRecord(record: unknown, recoverWatering = false): Planted | null {
+  if (!record || typeof record !== 'object') return null
   const r = record as Record<string, unknown>
-  return (
+  // The first version stored one ISO watering time and had no soil field.
+  const legacy = r.soil === undefined && (r.watered === null || typeof r.watered === 'string')
+  const soil = legacy ? 'moist' : r.soil
+  let watered = r.watered
+  if (legacy) {
+    if (r.watered === null) watered = []
+    else if (typeof r.watered === 'string' && Number.isFinite(Date.parse(r.watered))) watered = [dayOf(Date.parse(r.watered))]
+    else return null
+  }
+  if (!(
     typeof r.id === 'string' && /^[a-z0-9-]{1,80}$/.test(r.id) &&
     typeof r.name === 'string' && r.name.length > 0 && r.name.length <= 80 &&
     typeof r.scientificName === 'string' && r.scientificName.length <= 80 &&
     FORMS.includes(r.form as PlantForm) &&
-    SOILS.includes(r.soil as Soil) &&
+    SOILS.includes(soil as Soil) &&
     typeof r.planted === 'string' && Number.isFinite(Date.parse(r.planted)) &&
-    Array.isArray(r.watered) && r.watered.length <= 20000 && r.watered.every((w) => typeof w === 'string' && DAY_FORM.test(w))
-  )
+    Array.isArray(watered) && (recoverWatering || watered.length <= 20000)
+  )) return null
+  const days = watered.filter(isWateringDay)
+  // Recover already-saved records without letting a malformed imported link replace them.
+  if (!recoverWatering && days.length !== watered.length) return null
+  return {
+    id: r.id, name: r.name, scientificName: r.scientificName, form: r.form as PlantForm,
+    soil: soil === 'wet' && CORRECTED_WET_SOILS.has(r.id) ? 'moist' : soil as Soil,
+    planted: r.planted, watered: wateringDays(days),
+  }
 }
 
 // reads every plant link out of pasted text, even links run together; anything that is not a complete record is left out
 export function parseLinks(text: string): Planted[] {
-  const out: Planted[] = []
+  let out: Planted[] = []
   for (const match of text.matchAll(/#\/plant\?((?:(?!https?:\/\/)[^\s#])+)/g)) {
     const q = new URLSearchParams(match[1])
-    const record = {
+    const record = readRecord({
       id: q.get('tree') ?? '',
       name: q.get('name') ?? '',
       scientificName: q.get('sci') ?? '',
       form: q.get('form') ?? '',
-      soil: q.get('soil') ?? '',
+      soil: q.get('soil') ?? undefined,
       planted: q.get('planted') ?? '',
-      watered: q.get('watered')?.split(',') ?? [],
-    }
-    if (valid(record) && !out.some((r) => keyOf(r) === keyOf(record))) out.push(record)
+      watered: q.has('soil') ? q.get('watered')?.split(',') ?? [] : q.get('watered'),
+    })
+    if (record) out = upsert(out, record)
   }
   return out
-}
-
-// a link opened in the address bar imports its record once, then the address goes back to the plain page
-export function takeFromAddress(): Planted | null {
-  const found = parseLinks(location.hash)[0] ?? null
-  if (found) history.replaceState(null, '', `${location.pathname}#/plant`)
-  return found
 }
 
 export const keyOf = (record: Planted) => `${record.id}@${record.planted}`
 
 export function upsert(list: Planted[], record: Planted): Planted[] {
-  return [...list.filter((r) => keyOf(r) !== keyOf(record)), record]
+  const existing = list.find((r) => keyOf(r) === keyOf(record))
+  const merged = existing ? { ...record, ...existing, watered: wateringDays([...existing.watered, ...record.watered]) } : record
+  return [...list.filter((r) => keyOf(r) !== keyOf(record)), merged]
 }
 

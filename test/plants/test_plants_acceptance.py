@@ -75,7 +75,7 @@ def test_05_prompt_injection_cannot_add_plants():
     # A badly behaved model that obeys the injected instruction, plus one legitimate pick.
     llm = FakeLLM([{"picks": [
         {"id": "jacaranda-mimosifolia", "reason": "Jacaranda is lovely."},
-        {"id": "safe-1", "reason": "Compact and tolerates the clay you described."},
+        {"id": "safe-1", "reason": CATALOG.by_id["safe-1"].lightAndSoil},
     ]}])
     r = make_client(make_service(llm)).post("/api/plants", json=body(description=attack))
     assert r.status_code == 200
@@ -251,7 +251,7 @@ def test_13_twenty_requests_p95_under_6s_no_5xx():
 
 # 14 / 15 -----------------------------------------------------------------------------------------
 def test_14_only_the_legal_id_survives():
-    llm = FakeLLM([{"picks": [{"id": "not-in-list", "reason": "x"}, {"id": "safe-2", "reason": "Fits your clay soil."}]}])
+    llm = FakeLLM([{"picks": [{"id": "not-in-list", "reason": "x"}, {"id": "safe-2", "reason": CATALOG.by_id["safe-2"].lightAndSoil}]}])
     r = make_client(make_service(llm)).post("/api/plants", json=BODY)
     assert r.status_code == 200 and ids_of(r) == ["safe-2"]
     assert llm.calls == 1                       # something usable survived: no retry

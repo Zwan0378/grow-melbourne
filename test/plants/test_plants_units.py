@@ -16,7 +16,7 @@ from plants.llm import AnthropicClient, ModelUnavailable, OpenAIClient
 from plants.store import PostgresPlantStore
 from plants.validate import validate_picks
 
-IDS = {"a", "b", "c", "d", "e", "f", "g"}
+REASONS = {pid: ["Suits a sunny bed."] for pid in "abcdefg"}
 
 
 # ---------- validate_picks ----------
@@ -25,31 +25,30 @@ def pick(i, r="Suits a sunny bed."):
 
 
 def test_validate_dedupes_keeps_first():
-    out = validate_picks({"picks": [pick("a", "first"), pick("a", "second")]}, IDS)
+    out = validate_picks({"picks": [pick("a", "first"), pick("a", "second")]}, {"a": ["first", "second"]})
     assert out == [("a", "first")]
 
 
 def test_validate_drops_unknown_ids_and_url_reasons():
     out = validate_picks({"picks": [pick("zzz"), pick("a", "see https://x.com"), pick("b", "buy at bunnings.com.au"),
-                                    pick("c", "go to www.shop.com"), pick("d")]}, IDS)
+                                    pick("c", "go to www.shop.com"), pick("d")]}, REASONS)
     assert [i for i, _ in out] == ["d"]
 
 
-def test_validate_truncates_and_collapses_whitespace():
-    out = validate_picks({"picks": [pick("a", "x" * 500), pick("b", "line one\n\nline   two\t!")]}, IDS)
-    assert len(out[0][1]) <= 200
-    assert out[1][1] == "line one line two !"
+def test_validate_rejects_overlong_reasons_and_collapses_whitespace():
+    out = validate_picks({"picks": [pick("a", "x" * 500), pick("b", "line one\n\nline   two\t!")]}, {"a": ["x" * 500], "b": ["line one line two !"]})
+    assert out == [("b", "line one line two !")]
 
 
 def test_validate_caps_at_five_and_accepts_one_or_two():
-    assert len(validate_picks({"picks": [pick(i) for i in "abcdefg"]}, IDS)) == 5
-    assert len(validate_picks({"picks": [pick("a")]}, IDS)) == 1
-    assert len(validate_picks({"picks": [pick("a"), pick("b")]}, IDS)) == 2
+    assert len(validate_picks({"picks": [pick(i) for i in "abcdefg"]}, REASONS)) == 5
+    assert len(validate_picks({"picks": [pick("a")]}, REASONS)) == 1
+    assert len(validate_picks({"picks": [pick("a"), pick("b")]}, REASONS)) == 2
 
 
 @pytest.mark.parametrize("payload", [None, [], {}, {"picks": "x"}, {"picks": [1, None, {"id": 3, "reason": "x"}, {"id": "a"}]}])
 def test_validate_junk_gives_empty(payload):
-    assert validate_picks(payload, IDS) == []
+    assert validate_picks(payload, REASONS) == []
 
 
 # ---------- provider request / response shapes ----------
@@ -276,18 +275,19 @@ def test_groq_end_to_end_through_the_api():
         from conftest import parse_candidates
         cands = parse_candidates(user)
         seen["n"] = len(cands)
-        picks = [{"id": c["id"], "reason": f"{c['commonName']} fits your clay soil."} for c in cands[:3]]
+        picks = [{"id": c["id"], "reason": c["reasonChoices"][0]} for c in cands[:3]]
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"picks": picks})}}],
                                          "usage": {"prompt_tokens": 1800, "completion_tokens": 100}})
 
     client = OpenAIClient(load_settings(groq_env()), transport=httpx.MockTransport(handler))
     c = make_client(make_service(client, catalog=fixture_catalog()))
     r = c.post("/api/plants", json=body())
-    assert r.status_code == 200 and len(r.json()) == 3 and r.json()[0]["reason"].endswith("clay soil.")
+    assert r.status_code == 200 and len(r.json()) == 3
+    assert r.json()[0]["reason"] == fixture_catalog().by_id[r.json()[0]["id"]].lightAndSoil
 
 
 def test_reason_hyphens_are_normalised():
-    out = validate_picks({"picks": [pick("a", "Full\u2011sun tolerant and well\u2010drained")]}, IDS)
+    out = validate_picks({"picks": [pick("a", "Full\u2011sun tolerant and well\u2010drained")]}, {"a": ["Full-sun tolerant and well-drained"]})
     assert out == [("a", "Full-sun tolerant and well-drained")]
 
 
@@ -391,7 +391,7 @@ def test_the_app_refuses_to_start_with_a_bad_plants_table(tmp_path):
     "This shrub is harmless to nearby drains.",
 ])
 def test_reasons_that_claim_safety_or_root_depth_are_dropped(reason):
-    assert validate_picks({"picks": [pick("a", reason), pick("b", "Tolerates clay soil and full sun.")]}, IDS) == [("b", "Tolerates clay soil and full sun.")]
+    assert validate_picks({"picks": [pick("a", reason), pick("b", "Tolerates clay soil and full sun.")]}, {"a": ["Full sun."], "b": ["Tolerates clay soil and full sun."]}) == [("b", "Tolerates clay soil and full sun.")]
 
 
 @pytest.mark.parametrize("reason", [
@@ -401,5 +401,5 @@ def test_reasons_that_claim_safety_or_root_depth_are_dropped(reason):
     "Its roots like draining soil.",
     "Safe to handle without gloves. Grows well near a fence.",
 ])
-def test_ordinary_reasons_are_not_dropped(reason):
-    assert validate_picks({"picks": [pick("a", reason)]}, IDS) == [("a", reason)]
+def test_reviewed_reason_choices_are_not_dropped(reason):
+    assert validate_picks({"picks": [pick("a", reason)]}, {"a": [reason]}) == [("a", reason)]

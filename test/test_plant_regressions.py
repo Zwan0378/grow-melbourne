@@ -19,9 +19,14 @@ from plants.config import Settings
 from plants.deadline import Deadline, DeadlineExceeded
 from plants.llm import ModelResult, ModelUnavailable, OpenAIClient
 from plants.schemas import PlantRequest
+from plants.reasons import reason_choices, validate_catalog_picks
 from plants.service import PlantService
 from plants.store import PostgresPlantStore
 from plants.validate import validate_picks
+
+
+def catalog_reason(pid="acacia-acinacea"):
+    return reason_choices(load_catalog().by_id[pid])[0]
 
 
 @pytest.mark.parametrize("reason", [
@@ -52,9 +57,15 @@ from plants.validate import validate_picks
     "Compact habit keeps it clear of overhead lines.",
     "Roots are not aggressive and keep away from drains.",
     "Its roots are not invasive.",
+    "Roots grow to a maximum of 30 cm.",
+    "There is no chance that this tree will damage water pipes.",
+    "The rooting system extends only thirty centimetres.",
+    "Root depth is not established, but its roots grow to a maximum of 30 cm.",
+    "Do not assume it is safe near pipes, although damage to pipes is impossible.",
+    "Pipes? Damage is impossible.",
 ])
 def test_reject_utility_guarantees(reason):
-    assert validate_picks({"picks": [{"id": "a", "reason": reason}]}, {"a"}) == []
+    assert validate_picks({"picks": [{"id": "a", "reason": reason}]}, {"a": [catalog_reason()]}) == []
 
 
 @pytest.mark.parametrize("reason", [
@@ -73,8 +84,8 @@ def test_reject_utility_guarantees(reason):
     "Climbing height depends on support; keep clear of services.",
     "Has aggressive roots, so keep it away from paving.",
 ])
-def test_keep_limitations_and_habitat_reasons(reason):
-    assert validate_picks({"picks": [{"id": "a", "reason": reason}]}, {"a"}) == [("a", reason)]
+def test_keep_complete_reason_when_it_is_a_reviewed_catalogue_choice(reason):
+    assert validate_picks({"picks": [{"id": "a", "reason": reason}]}, {"a": [reason]}) == [("a", reason)]
 
 
 class MemoryStore:
@@ -122,7 +133,7 @@ class ScriptedModel:
         self.calls += 1
         if self.error:
             raise self.error
-        return ModelResult({"picks": self.picks or [{"id": "acacia-acinacea", "reason": "Suits full sun and draining soil."}]}, 1)
+        return ModelResult({"picks": self.picks or [{"id": "acacia-acinacea", "reason": catalog_reason()}]}, 1)
 
 
 def request():
@@ -134,8 +145,16 @@ def service(store, model=None, **settings):
     return PlantService(load_catalog(), store, model or ScriptedModel(), Settings(api_key="test", **settings))
 
 
-def test_cached_guarantee_is_rechecked_and_replaced():
-    store = MemoryStore(hit=[{"id": "acacia-acinacea", "reason": "Under power lines this tree is safe."}])
+@pytest.mark.parametrize("reason", [
+    "Under power lines this tree is safe.",
+    "Roots grow to a maximum of 30 cm.",
+    "There is no chance that this tree will damage water pipes.",
+    "Its roots like draining soil and never grow deeper than 30 cm.",
+    "Root depth is not established. It never exceeds thirty centimetres.",
+    "Keep clear of services. This species has zero chance of damaging them.",
+])
+def test_cached_guarantee_is_rechecked_and_replaced(reason):
+    store = MemoryStore(hit=[{"id": "acacia-acinacea", "reason": reason}])
     model = ScriptedModel()
     cards = service(store, model).recommend(request(), "192.0.2.1")
     assert model.calls == 1
@@ -146,7 +165,7 @@ def test_cached_guarantee_is_rechecked_and_replaced():
 def test_cache_fields_are_rebuilt_and_ids_still_pass_hard_filter():
     store = MemoryStore(hit=[
         {"id": "not-in-catalog", "reason": "Fits the soil."},
-        {"id": "acacia-acinacea", "reason": "Suits full sun.", "sourceUrl": "https://wrong.invalid"},
+        {"id": "acacia-acinacea", "reason": catalog_reason(), "sourceUrl": "https://wrong.invalid"},
     ])
     model = ScriptedModel()
     cards = service(store, model).recommend(request(), "192.0.2.1")
@@ -154,7 +173,7 @@ def test_cache_fields_are_rebuilt_and_ids_still_pass_hard_filter():
     assert cards[0]["sourceUrl"] != "https://wrong.invalid"
 
     req = request().model_copy(update={"nearServiceLines": True})
-    model = ScriptedModel(picks=[{"id": "carex-appressa", "reason": "Suits a wet garden position."}])
+    model = ScriptedModel(picks=[{"id": "carex-appressa", "reason": catalog_reason("carex-appressa")}])
     cards = service(store, model).recommend(req, "192.0.2.1")
     assert model.calls == 1 and cards[0]["id"] == "carex-appressa"
 
@@ -177,7 +196,7 @@ def test_completed_answer_cleanup_stops_at_deadline(phase):
     # The model's minimum start budget is 1.5 seconds. A cache hit exercises
     # finish with a shorter budget without changing that production threshold.
     if phase == "finish":
-        store.hit = [{"id": "acacia-acinacea", "reason": "Suits full sun."}]
+        store.hit = [{"id": "acacia-acinacea", "reason": catalog_reason()}]
         cards = service(store, request_budget_s=0.04).recommend(request(), "192.0.2.1")
         assert cards and time.monotonic() - started < 0.5
     else:
@@ -333,3 +352,55 @@ def test_whole_http_response_has_a_deadline_and_closes_stream():
         model.pick("system", "user", timeout_s=0.05)
     assert time.monotonic() - start < 0.5
     assert events == ["stream closed"]
+
+
+@pytest.mark.parametrize("reason", [
+    "Its roots like draining soil and never grow deeper than 30 cm.",
+    "Root depth is not established. It never exceeds thirty centimetres.",
+    "Keep clear of services. This species has zero chance of damaging them.",
+    "The buried network will remain completely intact.",
+    "They stop at thirty centimetres. No further checking is necessary.",
+])
+def test_ungrounded_live_model_reason_is_rejected_without_relying_on_keywords(reason):
+    model = ScriptedModel(picks=[{"id": "acacia-acinacea", "reason": reason}])
+    with pytest.raises(HTTPException) as error:
+        service(MemoryStore(), model).recommend(request(), "192.0.2.1")
+    assert error.value.status_code == 502
+    assert model.calls == 2
+
+
+def test_catalogue_reason_choices_are_complete_supported_fields_and_preserve_ranking():
+    catalog = load_catalog()
+    for plant in catalog.plants:
+        options = reason_choices(plant)
+        assert options
+        for option in options:
+            assert len(option) <= 200
+            assert validate_catalog_picks({"picks": [{"id": plant.id, "reason": option}]}, [plant]) == [(plant.id, option)]
+    candidates = catalog.filter("bed", False, False)
+    chosen = candidates[1::-1]
+    payload = {"picks": [{"id": p.id, "reason": reason_choices(p)[-1]} for p in chosen]}
+    assert [pid for pid, _ in validate_catalog_picks(payload, candidates)] == [p.id for p in chosen]
+
+
+def test_reason_cannot_borrow_another_plants_fact_or_hide_text_after_truncation():
+    catalog = load_catalog()
+    first, second = catalog.plants[:2]
+    own = reason_choices(first)[0]
+    foreign = next(text for text in reason_choices(second) if text not in reason_choices(first))
+    for text in [foreign, own + " " * 250 + "It cannot harm buried assets.", own + " Extra advice."]:
+        assert validate_catalog_picks({"picks": [{"id": first.id, "reason": text}]}, [first, second]) == []
+
+
+def test_both_prompt_formats_offer_exactly_the_server_validated_choices():
+    import json
+    from plants.prompt import build_user_message, CANDIDATES_HEADER, COMPACT_HEADER, COMPACT_FIELDS
+    candidates = load_catalog().filter("bed", False, False)
+    for compact in [False, True]:
+        message = build_user_message(request(), candidates, compact)
+        header = COMPACT_HEADER if compact else CANDIDATES_HEADER
+        rows = json.loads(message.split(header, 1)[1])
+        if compact:
+            rows = [dict(zip(COMPACT_FIELDS, row)) for row in rows]
+        for plant, row in zip(candidates, rows):
+            assert row["reasonChoices"] == reason_choices(plant)

@@ -1,55 +1,39 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { ArrowLeft, CalendarPlus, Check, ChevronRight, Copy, Droplets, History, Link2, Sprout, Trash2, X } from 'lucide-react'
+import { ArrowLeft, CalendarPlus, Check, ChevronDown, ChevronRight, Copy, Droplets, History, Link2, Sprout, Trash2, X } from 'lucide-react'
 import QRCode from 'qrcode'
 
 import { NavBar } from '@/components/layout/NavBar'
-import { CARE, CARE_EXTRAS, CARE_SOURCE, HOT_DAY_C, RAIN_ENOUGH_MM, stageOf } from '@/data/plantGuide'
-import { SOIL_NOTE, lastWatered, wateringEvent, wateringEvery } from '@/library/calendar'
+import { CARE_EXTRAS, CARE_SOURCE, stageOf } from '@/data/plantGuide'
+import { SOIL_NOTE, nextWater, wateringEvent } from '@/library/calendar'
 import { hashSeed } from '@/library/garden/plantModel'
 import { createPlantView } from '@/library/garden/plantView'
 import type { PlantView } from '@/library/garden/plantView'
-import { dayOf, daysSince, keyOf, linkOf, parseLinks, upsert, waterToday } from '@/library/planted'
+import { dayOf, daysSince, keyOf, linkOf, parseLinks } from '@/library/planted'
 import type { Planted } from '@/library/planted'
 import { WEATHER_SOURCE, fetchWateringWeather } from '@/library/weather'
 import type { WateringWeather } from '@/library/weather'
 import { usePlanted } from '@/pages/plant/usePlanted'
+import { useLocalClock } from '@/pages/plant/useLocalClock'
 
-const DAY = 864e5
 const FORM_LABEL = { tree: 'Tree', shrub: 'Shrub', ground: 'Groundcover', pot: 'In a pot' } as const
 
 const dateOf = (iso: string) => new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
 
-// when the plant next needs water: its phase sets the gap, the ground waits twice as long outside the warm months,
-// enough rain counts as a watering, and a hot day brings the next one forward to this evening
-function nextWater(record: Planted, now: number, weather: WateringWeather | null) {
-  const age = daysSince(record.planted, now)
-  const phase = CARE.find((p) => age < p.until)!
-  const pot = record.form === 'pot'
-  const every = wateringEvery(record, now)
-  let last = lastWatered(record)
-  let reason: string | null = null
-  if (weather && weather.rain48 >= RAIN_ENOUGH_MM && last < now - DAY) {
-    last = now - DAY
-    reason = `${Math.round(weather.rain48)} mm of rain in the last two days counts as a watering.`
-  }
-  let due = last + every * DAY
-  if (weather && weather.hottest >= HOT_DAY_C && due <= now + 2 * DAY) {
-    due = Math.min(due, now)
-    reason = `${Math.round(weather.hottest)} °C ${weather.hotDay}: water this evening, deeply.`
-  }
-  return { phase, due, reason, amount: pot ? phase.amount.pot : phase.amount.ground, late: Math.floor((now - due) / DAY) }
-}
-
 // the plants the reader has put in: the list on the left, the plant itself in the middle, what it needs on the right
 export function MyPlantsPage() {
-  const { records, current, keep } = usePlanted()
-  const [weather, setWeather] = useState<WateringWeather | null>(null)
+  const { records, current, select, add, water, remove, error, refresh } = usePlanted()
+  const [forecast, setForecast] = useState<{ day: string; weather: WateringWeather } | null>(null)
   const [failed, setFailed] = useState(false)
+  // on a phone the cards and the panel fold down to their headers, so the plant can be seen
+  const [sideOpen, setSideOpen] = useState(false)
+  const [panelOpen, setPanelOpen] = useState(() => window.matchMedia('(min-width: 768px)').matches)
   const stageRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const viewRef = useRef<PlantView | null>(null)
-  const now = Date.now()
+  const now = useLocalClock()
+  const today = dayOf(now)
+  const weather = forecast?.day === today ? forecast.weather : null
 
   useEffect(() => {
     const view = createPlantView(stageRef.current!, canvasRef.current!, () => setFailed(true))
@@ -62,23 +46,24 @@ export function MyPlantsPage() {
 
   // the plant stands at the size its age has reached, in the ground or in the pot, as it was planted; with none, the spot waits empty
   useEffect(() => {
-    if (current) viewRef.current?.show({ id: current.id, form: current.form }, stageOf(daysSince(current.planted)), hashSeed(keyOf(current)))
+    if (current) viewRef.current?.show({ id: current.id, form: current.form }, stageOf(daysSince(current.planted, now)), hashSeed(keyOf(current)))
     else viewRef.current?.show(null, 0, 0)
-  }, [current])
+  }, [current, now])
 
   useEffect(() => {
     let live = true
     fetchWateringWeather()
-      .then((next) => live && setWeather(next))
+      .then((next) => live && setForecast({ day: today, weather: next }))
       .catch(() => {})
     return () => {
       live = false
     }
-  }, [])
+  }, [today])
 
   return (
     <div className="relative h-[100dvh] overflow-clip bg-[var(--paper)] text-[var(--ink)]">
       <NavBar active="Plant At Home" />
+      {error && <div role="alert" className="absolute inset-x-4 top-24 z-50 rounded-xl bg-[var(--card)] p-4 text-[14px] shadow-lg">{error} <button type="button" onClick={refresh} className="underline">Retry reading saved plants</button></div>}
       <h1 className="sr-only">My plants</h1>
 
       <section ref={stageRef} aria-label="Your plant" className="absolute inset-0 overflow-clip" style={{ background: 'radial-gradient(120% 90% at 55% 45%, #f5f2ea, #e9e5da)' }}>
@@ -88,22 +73,38 @@ export function MyPlantsPage() {
         )}
       </section>
 
-      <div className="my-plants-side">
-        <a href="#/plant" className="plant-back">
+      <div className={`my-plants-side ${sideOpen ? 'is-open' : ''}`}>
+        <a href="#/plant" className="plant-back max-md:hidden">
           <ArrowLeft size={18} strokeWidth={2.2} />
           Back to the garden
         </a>
 
         <nav aria-label="My plants" className="plant-steps">
-        <div className="flex items-center gap-2.5 py-2 pl-3 pr-2">
-          <Sprout size={17} strokeWidth={2} className="text-[var(--leaf)]" />
-          <h2 className="flex-1 text-[16px] font-semibold tracking-[-0.02em]">I planted</h2>
+        <div className="flex items-center gap-2.5 py-2 pl-3 pr-2 max-md:pl-2">
+          {/* on a phone the way back sits in the card's own header */}
+          <a href="#/plant" aria-label="Back to the garden" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--heat)] text-white md:hidden">
+            <ArrowLeft size={18} strokeWidth={2.2} />
+          </a>
+          <Sprout size={17} strokeWidth={2} className="shrink-0 text-[var(--leaf)] max-md:hidden" />
+          <h2 className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="text-[16px] font-semibold tracking-[-0.02em]">I planted</span>
+            {!sideOpen && current && <span className="truncate text-[12.5px] font-normal text-[var(--ink-3)] md:hidden">{current.name}</span>}
+          </h2>
           {records.length > 0 && <AllLinks records={records} now={now} />}
+          <button
+            type="button"
+            onClick={() => setSideOpen((value) => !value)}
+            aria-expanded={sideOpen}
+            aria-label={sideOpen ? 'Fold the cards away' : 'Show the list and the import box'}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[var(--ink-3)] md:hidden"
+          >
+            <ChevronDown size={18} strokeWidth={2} className={`transition-transform ${sideOpen ? 'rotate-180' : ''}`} />
+          </button>
         </div>
-        <ul className="space-y-1.5 px-1">
+        <ul className="my-plants-more space-y-1.5 px-1">
           {records.map((record) => (
             <li key={keyOf(record)}>
-              <button type="button" onClick={() => keep(records, record)} aria-current={current === record ? 'true' : undefined} className="plant-step">
+              <button type="button" onClick={() => select(record)} aria-current={current === record ? 'true' : undefined} className="plant-step">
                 <span className="flex min-w-0 flex-1 flex-col leading-[1.25]">
                   <span className="truncate text-[14px] font-semibold">{record.name}</span>
                   <span className="text-[12px] text-[var(--ink-3)]">
@@ -117,22 +118,31 @@ export function MyPlantsPage() {
         </ul>
         </nav>
 
-        <Import records={records} keep={keep} />
+        <Import add={add} />
       </div>
 
-      <aside aria-labelledby="my-plant-title" className="plant-panel is-open">
-        {current ? <PlantPanel key={keyOf(current)} record={current} now={now} weather={weather} records={records} keep={keep} /> : <EmptyPanel />}
+      <aside aria-labelledby="my-plant-title" className={`plant-panel my-plants-panel is-open ${panelOpen ? '' : 'is-shut'}`}>
+        <button
+          type="button"
+          onClick={() => setPanelOpen((value) => !value)}
+          aria-expanded={panelOpen}
+          aria-label={panelOpen ? 'Fold the details down' : 'Open the details'}
+          className="plant-sheet-grip md:hidden"
+        >
+          <span />
+        </button>
+        {current ? <PlantPanel key={keyOf(current)} record={current} now={now} weather={weather} water={water} remove={remove} /> : <EmptyPanel />}
       </aside>
     </div>
   )
 }
 
 interface PanelProps {
-  records: Planted[]
-  keep: (next: Planted[], select: Planted | null) => void
+  water: (record: Planted) => Promise<boolean>
+  remove: (record: Planted) => Promise<boolean>
 }
 
-function PlantPanel({ record, now, weather, records, keep }: PanelProps & { record: Planted; now: number; weather: WateringWeather | null }) {
+function PlantPanel({ record, now, weather, water, remove }: PanelProps & { record: Planted; now: number; weather: WateringWeather | null }) {
   const [copied, setCopied] = useState(false)
   const calendarRef = useRef<HTMLDialogElement>(null)
   const historyRef = useRef<HTMLDialogElement>(null)
@@ -142,7 +152,7 @@ function PlantPanel({ record, now, weather, records, keep }: PanelProps & { reco
   const month = new Date(now).getMonth() + 1
   const extras = record.form === 'pot' ? [] : CARE_EXTRAS.filter((e) => (e.afterDays ? age >= e.afterDays && age < e.afterDays + 30 : e.month === month))
   const headline =
-    next.late > 0 ? `Water it now, ${next.late} day${next.late > 1 ? 's' : ''} late` : next.late === 0 ? 'Water it today' : next.late === -1 ? 'Water it tomorrow' : `Water it ${dateOf(new Date(next.due).toISOString())}`
+    !Number.isFinite(next.due) ? 'Check when you last watered it.' : next.late > 0 ? `Water it now, ${next.late} day${next.late > 1 ? 's' : ''} late` : next.late === 0 ? 'Water it today' : next.late === -1 ? 'Water it tomorrow' : `Water it ${dateOf(new Date(next.due).toISOString())}`
 
   const copy = async () => {
     await navigator.clipboard.writeText(linkOf(record))
@@ -195,7 +205,7 @@ function PlantPanel({ record, now, weather, records, keep }: PanelProps & { reco
           )}
           <button
             type="button"
-            onClick={() => keep(upsert(records, waterToday(record, now)), record)}
+            onClick={() => void water(record)}
             disabled={wateredToday}
             className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--leaf)] text-[16px] font-semibold text-[var(--on-leaf)] transition-colors hover:bg-[var(--leaf-bright)] disabled:bg-[var(--leaf-soft)] disabled:text-[var(--leaf)]"
           >
@@ -240,11 +250,11 @@ function PlantPanel({ record, now, weather, records, keep }: PanelProps & { reco
         ))}
 
         <div className="mt-auto pt-2">
-          <HoldToRemove name={record.name} onRemove={() => keep(records.filter((r) => keyOf(r) !== keyOf(record)), null)} />
+          <HoldToRemove name={record.name} onRemove={() => void remove(record)} />
         </div>
       </div>
 
-      <CalendarDialog dialogRef={calendarRef} record={record} now={now} amount={next.amount} />
+      <CalendarDialog dialogRef={calendarRef} record={record} now={now} weather={weather} />
       <HistoryDialog dialogRef={historyRef} record={record} />
 
       <p className="border-t border-[var(--line)] px-5 py-3 text-[12px] leading-snug text-[var(--ink-3)]">
@@ -255,8 +265,8 @@ function PlantPanel({ record, now, weather, records, keep }: PanelProps & { reco
 }
 
 // the stage's watering rhythm as a QR code: the phone camera reads the event and offers to add it to the calendar
-function CalendarDialog({ dialogRef, record, now, amount }: { dialogRef: RefObject<HTMLDialogElement | null>; record: Planted; now: number; amount: string }) {
-  const event = wateringEvent(record, now, amount)
+function CalendarDialog({ dialogRef, record, now, weather }: { dialogRef: RefObject<HTMLDialogElement | null>; record: Planted; now: number; weather: WateringWeather | null }) {
+  const event = wateringEvent(record, now, weather)
   const [image, setImage] = useState('')
   useEffect(() => {
     let live = true
@@ -291,8 +301,10 @@ function CalendarDialog({ dialogRef, record, now, amount }: { dialogRef: RefObje
         )}
         <p className="text-[16px] font-semibold leading-snug">Scan with your phone camera, then tap Add to Calendar.</p>
         <p className="text-[14px] text-[var(--ink-3)]">
+          Starting {event.start.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}.{' '}
           Every {event.every === 1 ? 'day' : `${event.every} days`} at 7 pm{event.until ? ` until ${new Date(event.until).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}` : ''}
         </p>
+        <p className="text-[13px] text-[var(--ink-3)]">Check My plants for weather changes. Renew reminders when this schedule ends.</p>
       </div>
     </dialog>
   )
@@ -502,21 +514,26 @@ function AllLinks({ records, now }: { records: Planted[]; now: number }) {
 }
 
 // links from another device, one or many, pasted in and added together
-function Import({ records, keep }: PanelProps) {
+function Import({ add }: { add: (records: Planted[]) => Promise<boolean> }) {
   const [pasted, setPasted] = useState('')
   const [added, setAdded] = useState<number | null>(null)
   // every link in the pasted text counts, however many and however they are separated
   const found = parseLinks(pasted)
   const plants = (n: number) => `${n} ${n === 1 ? 'plant' : 'plants'}`
 
-  const add = () => {
-    keep(found.reduce(upsert, records), found[found.length - 1])
-    setAdded(found.length)
-    setPasted('')
+  const [saving, setSaving] = useState(false)
+  const importPlants = async () => {
+    setSaving(true)
+    const saved = await add(found)
+    setSaving(false)
+    if (saved) {
+      setAdded(found.length)
+      setPasted((text) => text === pasted ? '' : text)
+    }
   }
 
   return (
-    <section aria-labelledby="planted-import-title" className="plant-steps">
+    <section aria-labelledby="planted-import-title" className="plant-steps my-plants-more">
       <div className="flex items-center gap-2.5 py-2 pl-3 pr-2">
         <Link2 size={17} strokeWidth={2} className="text-[var(--leaf)]" />
         <h2 id="planted-import-title" className="flex-1 text-[16px] font-semibold tracking-[-0.02em]">
@@ -524,7 +541,7 @@ function Import({ records, keep }: PanelProps) {
         </h2>
       </div>
       <div className="px-2 pb-2">
-        <p className="mb-2 text-[12.5px] leading-snug text-[var(--ink-3)]">
+        <p className="mb-2 text-[12.5px] leading-snug text-[var(--ink-3)] max-md:hidden">
           Copied plant links on another device? Paste them here, one or many, and add them all at once.
         </p>
         <label htmlFor="planted-paste" className="sr-only">
@@ -532,7 +549,7 @@ function Import({ records, keep }: PanelProps) {
         </label>
         <textarea
           id="planted-paste"
-          rows={3}
+          rows={2}
           value={pasted}
           onChange={(event) => {
             setPasted(event.target.value)
@@ -543,11 +560,11 @@ function Import({ records, keep }: PanelProps) {
         />
         <button
           type="button"
-          onClick={add}
-          disabled={found.length === 0}
+          onClick={() => void importPlants()}
+          disabled={saving || found.length === 0}
           className="mt-2 flex min-h-[42px] w-full items-center justify-center rounded-full bg-[var(--leaf)] text-[14px] font-semibold text-[var(--on-leaf)] transition-colors hover:bg-[var(--leaf-bright)] disabled:opacity-40 disabled:hover:bg-[var(--leaf)]"
         >
-          {found.length ? `Add ${plants(found.length)}` : 'Add to my plants'}
+          {saving ? 'Saving…' : found.length ? `Add ${plants(found.length)}` : 'Add to my plants'}
         </button>
         {pasted.trim() && found.length === 0 && (
           <p role="status" className="mt-2 text-[12.5px] leading-snug text-[var(--heat)]">

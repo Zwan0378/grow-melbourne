@@ -94,7 +94,7 @@ class FakeLLM:
             raise step
         if isinstance(step, tuple) and step[0] == "first_n":
             cands = parse_candidates(user)
-            payload = {"picks": [{"id": c["id"], "reason": f"{c['commonName']} suits the spot you described."} for c in cands[: step[1]]]}
+            payload = {"picks": [{"id": c["id"], "reason": c["reasonChoices"][0]} for c in cands[: step[1]]]}
         else:
             payload = step
         return ModelResult(payload, ms=12, tokens_in=1500, tokens_out=120)

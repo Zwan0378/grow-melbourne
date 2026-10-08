@@ -6,13 +6,14 @@ const vm = require('node:vm')
 const ts = require('typescript')
 
 const root = path.resolve(__dirname, '../src')
+process.env.TZ = 'Australia/Sydney'
 const noop = () => {}
 const deferred = () => {
   let resolve, reject
   const promise = new Promise((yes, no) => { resolve = yes; reject = no })
   return { promise, resolve, reject }
 }
-function load(file, dependencies = {}) {
+function load(file, dependencies = {}, globals = {}) {
   const exports = {}
   const code = ts.transpileModule(fs.readFileSync(path.join(root, file), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
@@ -30,13 +31,14 @@ function load(file, dependencies = {}) {
     },
     window: { matchMedia: () => ({ matches: true }), location: {}, innerHeight: 900 },
     document: { getElementById: () => ({ focus: noop }) },
+    ...globals,
   }, { filename: file })
   return exports
 }
 
 // Runs real component functions with deterministic state/ref/effect lifecycles.
 // Child UI and map/network boundaries are stubs; no DOM, HTTP or backend is used.
-function component(file, name, props, dependencies = {}) {
+function component(file, name, props, dependencies = {}, globals = {}) {
   const slots = []
   const effects = new Map()
   let cursor = 0, dirty = false, tree
@@ -73,7 +75,7 @@ function component(file, name, props, dependencies = {}) {
     if (values?.ref && !values.ref.current) values.ref.current = { focus: noop, scrollIntoView: noop }
     return { type, props: values }
   }
-  const render = load(file, { ...dependencies, react, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' } })[name]
+  const render = load(file, { ...dependencies, react, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' } }, globals)[name]
   function flush() {
     let attempts = 0
     do {
@@ -99,6 +101,8 @@ function component(file, name, props, dependencies = {}) {
   }
   const api = {
     props, flush, nodes,
+    result: () => tree,
+    unmount() { for (const slot of slots) slot?.cleanup?.() },
     get: (type) => nodes().find((node) => node.type === type || node.type.name === type),
     button: (text) => nodes().find((node) => node.type === 'button' && JSON.stringify(node.props.children).includes(text)),
     async tick() { await Promise.resolve(); await Promise.resolve(); flush() },
@@ -289,6 +293,7 @@ test('editing plant description discards pending and completed recommendations',
   let found = 0
   const ui = component('pages/plant/StepWhat.tsx', 'StepWhat', {
     hidden: false, space: 'bed', hoverSpace: null, onSpace: noop, onHoverSpace: noop, onFound: () => found++,
+    planted: () => false, onPlanted: noop,
   }, {
     '@/data/plantGuide': { SPACES: [] }, '@/library/animation': { prefersReducedMotion: () => true },
     '@/library/api': { findPlants: (request) => { calls.push(request); const next = deferred(); pending.push(next); return next.promise } },
@@ -421,4 +426,321 @@ test('a new map pick also cancels an older pending typed-place flight', async ()
   assert.equal(ui.get('ReportPage').props.point, B)
   assert.equal(ui.get('ReportPage').props.query, 'New map point B')
   assert.equal(maps.base.flights.length, 0)
+})
+
+function locationPage(kind) {
+  const callbacks = []
+  const lookup = deferred()
+  const located = { id: 'a', name: 'Located A' }, manual = { id: 'b', name: 'Manual B' }
+  const globals = {
+    navigator: { geolocation: { getCurrentPosition: (yes, no) => callbacks.push({ yes, no }) } },
+    requestAnimationFrame: () => 1, cancelAnimationFrame: noop, setTimeout: noop,
+  }
+  const animation = { prefersReducedMotion: () => true }
+  const ui = kind === 'home'
+    ? component('pages/home/HomePage.tsx', 'HomePage', {}, {
+      gsap: { registerPlugin: noop, to: noop }, 'gsap/ScrollToPlugin': { ScrollToPlugin: {} },
+      '@/hooks/useHomeMotion': { useHomeMotion: noop }, '@/data/suburbs': { SUBURB_NAME_COUNT: 100 },
+      '@/library/animation': animation,
+      '@/library/search/suburbSearch': {
+        lookupSuburb: () => ({ kind: 'found', suburb: manual }), suburbAt: () => located, suggestSuburbs: noop,
+      },
+    }, globals)
+    : component('pages/councils/CouncilsPage.tsx', 'CouncilsPage', { councilId: null }, {
+      '@/data/councilContacts': { channelsFor: () => [] }, '@/data/councils': { COUNCILS: [] },
+      '@/library/animation': animation,
+      '@/library/search/councilSearch': {
+        findCouncil: (id) => id === manual.id ? manual : undefined,
+        lookupCouncils: () => ({ kind: 'found', place: manual.name, councils: [manual] }),
+        councilAt: () => lookup.promise, suggestLocalities: noop,
+      },
+    }, globals)
+  return {
+    ui, callbacks, lookup, located,
+    locate() { ui.button('Use My Location').props.onClick(); ui.flush() },
+    search() { ui.get('SearchBox').props.onSearch(manual.name); ui.flush() },
+    result() { return kind === 'home' ? ui.nodes().find((node) => node.props.suburb)?.props.suburb.name : ui.get('CouncilCard')?.props.council.name },
+  }
+}
+
+for (const kind of ['home', 'councils']) {
+  test(`${kind}: manual search supersedes old geolocation success and failure`, async () => {
+    for (const outcome of ['yes', 'no']) {
+      const page = locationPage(kind)
+      page.locate()
+      page.search()
+      const pending = page.callbacks[0][outcome]({ coords: { latitude: 0, longitude: 0 } })
+      page.lookup.resolve(page.located)
+      await pending
+      page.ui.flush()
+      assert.equal(page.result(), 'Manual B')
+      assert.equal(page.ui.get('SearchBox').props.invalid, false)
+      assert.equal(page.ui.button('Use My Location').props.disabled, false)
+    }
+  })
+
+  test(`${kind}: active geolocation still selects its result`, async () => {
+    const page = locationPage(kind)
+    page.locate()
+    const pending = page.callbacks[0].yes({ coords: { latitude: 0, longitude: 0 } })
+    page.lookup.resolve(page.located)
+    await pending
+    page.ui.flush()
+    assert.equal(page.result(), 'Located A')
+    assert.equal(page.ui.button('Use My Location').props.disabled, false)
+  })
+
+  test(`${kind}: unmount invalidates an outstanding geolocation callback`, async () => {
+    const page = locationPage(kind)
+    page.locate()
+    page.ui.unmount()
+    page.lookup.resolve(page.located)
+    await page.callbacks[0].yes({ coords: { latitude: 0, longitude: 0 } })
+    page.ui.flush()
+    assert.equal(page.result(), undefined)
+  })
+}
+
+test('councils: manual search supersedes an in-flight boundary lookup', async () => {
+  const page = locationPage('councils')
+  page.locate()
+  const pending = page.callbacks[0].yes({ coords: { latitude: 0, longitude: 0 } })
+  page.search()
+  page.lookup.resolve(page.located)
+  await pending
+  page.ui.flush()
+  assert.equal(page.result(), 'Manual B')
+  assert.equal(page.ui.button('Use My Location').props.disabled, false)
+})
+
+test('councils: a council supplied by navigation supersedes an in-flight lookup', async () => {
+  const page = locationPage('councils')
+  page.locate()
+  const pending = page.callbacks[0].yes({ coords: { latitude: 0, longitude: 0 } })
+  page.ui.props.councilId = 'b'
+  page.ui.flush()
+  page.lookup.resolve(page.located)
+  await pending
+  page.ui.flush()
+  assert.equal(page.result(), 'Manual B')
+})
+
+
+// Separate hook instances represent tabs; real storage operations share a serial
+// lock queue. Browser events are delivered explicitly so stale renders are tested.
+function eventTarget() {
+  const handlers = new Map()
+  return {
+    addEventListener(type, fn) { if (!handlers.has(type)) handlers.set(type, new Set()); handlers.get(type).add(fn) },
+    removeEventListener(type, fn) { handlers.get(type)?.delete(fn) },
+    emit(type, event = {}) { return Promise.all([...(handlers.get(type) ?? [])].map((fn) => fn(event))) },
+    dispatchEvent(event) { for (const fn of handlers.get(event.type) ?? []) fn(event); return true },
+    count(type) { return handlers.get(type)?.size ?? 0 },
+  }
+}
+const plantedRecord = (id = 'correa-alba') => ({
+  id, name: id, scientificName: id, form: 'shrub', soil: 'moist',
+  planted: '2026-09-25T00:00:00.000Z', watered: [],
+})
+const json = (value) => JSON.parse(JSON.stringify(value))
+function plantTabs(records = [plantedRecord()]) {
+  const memory = new Map([['gm-planted', JSON.stringify(records)]])
+  let writes = 0, denyRead = false, denyWrite = false, tail = Promise.resolve()
+  const storage = {
+    getItem(key) { if (denyRead) throw Object.assign(new Error('blocked'), { name: 'SecurityError' }); return memory.get(key) ?? null },
+    setItem(key, value) { if (denyWrite) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); writes++; memory.set(key, value) },
+    removeItem(key) { if (denyWrite) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); memory.delete(key) },
+  }
+  const navigator = { locks: { request(_key, fn) { const next = tail.then(fn); tail = next.catch(noop); return next } } }
+  const globals = { localStorage: storage, navigator, URLSearchParams, Date, Error, Event }
+  const planted = load('library/planted.ts', {}, globals)
+  return {
+    memory, planted, navigator,
+    denyRead(value) { denyRead = value }, denyWrite(value) { denyWrite = value },
+    writes: () => writes,
+    tab(window = eventTarget()) {
+      const hook = component('pages/plant/usePlanted.ts', 'usePlanted', {}, { '@/library/planted': planted }, { ...globals, window })
+      return { window, hook, state: () => { hook.flush(); return hook.result() } }
+    },
+  }
+}
+
+test('stale selection never rewrites plants; concurrent additions retain both tabs changes', async () => {
+  const shared = plantTabs()
+  const a = shared.tab(), b = shared.tab()
+  await a.state().add([plantedRecord('new-a')])
+  const before = shared.memory.get('gm-planted')
+  b.state().select(plantedRecord())
+  assert.equal(shared.memory.get('gm-planted'), before)
+  await Promise.all([a.state().add([plantedRecord('new-b')]), b.state().add([plantedRecord('new-c')])])
+  assert.deepEqual(JSON.parse(shared.memory.get('gm-planted')).map((r) => r.id).sort(), ['correa-alba', 'new-a', 'new-b', 'new-c'])
+  await b.window.emit('storage', { key: 'gm-planted' })
+  assert.equal(b.state().records.length, 4)
+  a.hook.unmount(); b.hook.unmount()
+  assert.equal(b.window.count('storage'), 0)
+})
+
+test('stale watering cannot restore a removed plant or erase another plant', async () => {
+  const shared = plantTabs()
+  const a = shared.tab(), b = shared.tab()
+  await a.state().remove(plantedRecord())
+  await a.state().add([plantedRecord('new-plant')])
+  assert.equal(await b.state().water(plantedRecord()), false)
+  assert.match(b.state().error, /removed/)
+  assert.deepEqual(JSON.parse(shared.memory.get('gm-planted')).map((r) => r.id), ['new-plant'])
+  a.hook.unmount(); b.hook.unmount()
+})
+
+test('blocked reads do not crash mounting and cannot overwrite existing records', async () => {
+  const shared = plantTabs()
+  const before = shared.memory.get('gm-planted')
+  shared.denyRead(true)
+  const a = shared.tab()
+  assert.match(a.state().error, /could not be read/)
+  assert.equal(await a.state().add([plantedRecord('new-plant')]), false)
+  assert.equal(shared.memory.get('gm-planted'), before)
+  shared.denyRead(false)
+  a.state().refresh()
+  assert.equal(a.state().records.length, 1)
+  assert.equal(a.state().error, '')
+  a.hook.unmount()
+})
+
+test('quota failure leaves both the visible and stored records unchanged', async () => {
+  const shared = plantTabs()
+  const a = shared.tab()
+  const before = shared.memory.get('gm-planted')
+  shared.denyWrite(true)
+  assert.equal(await a.state().add([plantedRecord('new-plant')]), false)
+  assert.match(a.state().error, /could not be saved/)
+  assert.equal(a.state().records.length, 1)
+  assert.equal(shared.memory.get('gm-planted'), before)
+  shared.denyWrite(false)
+  assert.equal(await a.state().add([plantedRecord('new-plant')]), true)
+  assert.equal(a.state().records.length, 2)
+  a.hook.unmount()
+})
+
+test('invalid saved lists remain intact and unsupported locking refuses an unsafe write', async () => {
+  const shared = plantTabs()
+  for (const bad of ['{broken', '{}', '[{"bad":true}]']) {
+    shared.memory.set('gm-planted', bad)
+    await assert.rejects(shared.planted.changePlants({ kind: 'add', records: [plantedRecord()] }))
+    assert.equal(shared.memory.get('gm-planted'), bad)
+  }
+  shared.memory.set('gm-planted', '[]')
+  shared.navigator.locks = undefined
+  await assert.rejects(shared.planted.changePlants({ kind: 'add', records: [plantedRecord()] }), /HTTPS/)
+  assert.equal(shared.memory.get('gm-planted'), '[]')
+})
+
+test('watering uses click time after midnight, even with a stale render', async () => {
+  const shared = plantTabs()
+  const originalNow = Date.now
+  try {
+    Date.now = () => new Date(2026, 9, 8, 23, 59).getTime()
+    const a = shared.tab()
+    const water = a.state().water
+    Date.now = () => new Date(2026, 9, 9, 0, 1).getTime()
+    await water(plantedRecord())
+    assert.deepEqual(json(a.state().records[0].watered), ['2026-10-09'])
+    a.hook.unmount()
+  } finally { Date.now = originalNow }
+})
+
+test('local clock refreshes at midnight and on foreground; timers and listeners are released', async () => {
+  let now = new Date(2026, 9, 8, 23, 59).getTime(), id = 0
+  class Clock extends Date { static now() { return now } }
+  const timers = new Map()
+  const window = {
+    ...eventTarget(),
+    setTimeout(fn, delay) { timers.set(++id, { fn, delay }); return id },
+    clearTimeout(key) { timers.delete(key) },
+  }
+  const document = { ...eventTarget(), visibilityState: 'visible' }
+  const hook = component('pages/plant/useLocalClock.ts', 'useLocalClock', {}, {}, { window, document, Date: Clock })
+  assert.equal([...timers.values()][0].delay, 60010)
+  now = new Date(2026, 9, 9, 0, 0, 0, 10).getTime()
+  ;[...timers.values()][0].fn()
+  hook.flush()
+  assert.equal(hook.result(), now)
+  now = new Date(2026, 9, 10, 9).getTime()
+  await document.emit('visibilitychange')
+  hook.flush()
+  assert.equal(hook.result(), now)
+  hook.unmount()
+  assert.equal(timers.size, 0)
+  assert.equal(document.count('visibilitychange'), 0)
+  assert.equal(window.count('focus'), 0)
+})
+
+test('address imports follow hash changes and only consume the successfully saved link', async () => {
+  const window = eventTarget()
+  const location = { hash: '#/plant', pathname: '/garden', search: '?lang=en' }
+  const history = { replaceState(_state, _unused, url) { location.hash = url.slice(url.indexOf('#')) } }
+  const calls = []
+  const add = (records) => { const job = deferred(); calls.push({ records, job }); return job.promise }
+  const parseLinks = (hash) => hash.includes('?tree=') ? [plantedRecord(hash.split('=')[1])] : []
+  const hook = component('pages/plant/usePlantLink.ts', 'usePlantLink', add, { '@/library/planted': { parseLinks } }, { window, location, history })
+  location.hash = '#/plant?tree=first'
+  const first = window.emit('hashchange')
+  location.hash = '#/plant?tree=second'
+  const second = window.emit('hashchange')
+  calls[0].job.resolve(true)
+  await first
+  assert.equal(location.hash, '#/plant?tree=second')
+  calls[1].job.resolve(false)
+  await second
+  assert.equal(location.hash, '#/plant?tree=second')
+  const retry = window.emit('focus')
+  calls[2].job.resolve(true)
+  await retry
+  assert.equal(location.hash, '#/plant')
+  assert.deepEqual(calls.map((c) => c.records[0].id), ['first', 'second', 'second'])
+  hook.unmount()
+  assert.equal(window.count('hashchange'), 0)
+})
+
+
+test('a save finishing after navigation refreshes the new route in the same document', async () => {
+  const shared = plantTabs()
+  const window = eventTarget()
+  const first = shared.tab(window)
+  const saving = first.state().add([plantedRecord('new-plant')])
+  first.hook.unmount()
+  const second = shared.tab(window)
+  assert.equal(second.state().records.length, 1)
+  await saving
+  assert.equal(second.state().records.length, 2)
+  second.hook.unmount()
+})
+
+test('My plants discards yesterday weather and fetches again when the local date changes', async () => {
+  const shared = plantTabs()
+  let now = new Date(2026, 9, 8, 23, 59).getTime()
+  const forecasts = []
+  const page = component('pages/plant/MyPlantsPage.tsx', 'MyPlantsPage', {}, {
+    qrcode: {},
+    '@/data/plantGuide': { stageOf: () => 0 },
+    '@/library/calendar': {},
+    '@/library/planted': shared.planted,
+    '@/library/garden/plantModel': { hashSeed: () => 0 },
+    '@/library/garden/plantView': { createPlantView: () => ({ show: noop, dispose: noop }) },
+    '@/library/weather': { fetchWateringWeather: () => { const job = deferred(); forecasts.push(job); return job.promise } },
+    '@/pages/plant/useLocalClock': { useLocalClock: () => now },
+    '@/pages/plant/usePlanted': { usePlanted: () => ({ records: [plantedRecord()], current: plantedRecord(), add: noop, select: noop, water: noop, remove: noop, refresh: noop, error: '' }) },
+  })
+  const oldWeather = { rain48: 20, hottest: 20, hotDay: 'today' }
+  forecasts[0].resolve(oldWeather)
+  await page.tick()
+  assert.equal(page.get('PlantPanel').props.weather, oldWeather)
+  now = new Date(2026, 9, 9, 0, 1).getTime()
+  page.flush()
+  assert.equal(page.get('PlantPanel').props.weather, null)
+  assert.equal(page.get('PlantPanel').props.now, now)
+  assert.equal(forecasts.length, 2)
+  forecasts[1].resolve({ rain48: 0, hottest: 35, hotDay: 'today' })
+  await page.tick()
+  assert.equal(page.get('PlantPanel').props.weather.hottest, 35)
+  page.unmount()
 })

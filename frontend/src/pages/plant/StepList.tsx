@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react'
-import { ChevronUp, ListOrdered } from 'lucide-react'
+import { ChevronUp, ListOrdered, Sprout } from 'lucide-react'
 
 import { EXTRAS, STEPS } from '@/data/plantGuide'
 import type { PlantStep } from '@/data/plantGuide'
@@ -56,6 +56,18 @@ export function StepList({ ref, expanded, open, onToggle, onOpen }: StepListProp
           </ol>
           <ul className="mt-2 space-y-1.5 border-t border-[var(--line)] pt-2">
             {EXTRAS.map((extra) => row(extra.id, <ExtraIcon id={extra.id} />, extra.title, extra.sub))}
+            {/* on a phone the card at the foot of the garden is not shown, so the list carries the way to the reader's plants */}
+            <li className="md:hidden">
+              <a href="#/plant/mine" className="plant-step">
+                <span className="garden-chip-icon">
+                  <Sprout size={17} strokeWidth={1.8} />
+                </span>
+                <span className="flex min-w-0 flex-col leading-[1.25]">
+                  <span className="text-[14px] font-semibold">I planted</span>
+                  <span className="text-balance text-[12px] text-[var(--ink-3)]">Your plants and when to water them</span>
+                </span>
+              </a>
+            </li>
           </ul>
         </div>
       </div>

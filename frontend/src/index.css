@@ -335,6 +335,27 @@
     pointer-events: none;
   }
 
+  /* on a phone the pinned button shares the navbar's row: the navbar moves left and the button keeps only its icon */
+  @media (max-width: 639px) {
+    body:has(.swap-pinned) .navbar-zone {
+      margin-right: auto;
+    }
+
+    body:has(.swap-pinned) .navbar-zone.is-compact {
+      max-width: 268px;
+    }
+
+    button.swap-pinned {
+      width: var(--swap-size);
+      justify-content: center;
+      padding: 0;
+    }
+
+    button.swap-pinned .swap-label {
+      display: none;
+    }
+  }
+
   .report-card {
     top: 88px;
     right: 12px;
@@ -1145,12 +1166,31 @@
       width: 176px;
     }
 
+    /* on a phone the panel is a bottom sheet, so the column of cards takes the top of the screen, folded to its headers until opened */
     .my-plants-side {
-      top: auto;
-      bottom: 12px;
+      top: 88px;
       left: 12px;
       width: calc(100% - 24px);
-      max-height: 60dvh;
+      max-height: 40dvh;
+      gap: 0;
+    }
+
+    .my-plants-side:not(.is-open) .my-plants-more {
+      display: none;
+    }
+
+    /* open, the list card and the import card read as one: the join between them is a single line */
+    .my-plants-side.is-open > nav.plant-steps {
+      border-bottom: 0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .my-plants-side.is-open > .my-plants-more {
+      border-top: 1px solid var(--line);
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+      box-shadow: none;
     }
 
     /* at the bottom of the screen the list opens upwards */
@@ -1165,6 +1205,7 @@
 
   /* below the lg breakpoint the panel becomes a bottom sheet, as on the Explore page */
   @media (max-width: 1023px) {
+
     .is-panel-open > .garden-hot,
     .plant-steps.is-panel-open {
       display: none;
@@ -1179,6 +1220,32 @@
       border-radius: 24px 24px 0 0;
       padding-bottom: env(safe-area-inset-bottom, 0px);
       transform: translateY(105%);
+    }
+
+    /* the My plants page keeps its cards above the sheet, so the sheet stays shorter there, and folds down to its header on a tap of the grip */
+    .plant-panel.my-plants-panel {
+      max-height: 54dvh;
+      transition: max-height 0.4s var(--ease-out);
+    }
+
+    .plant-panel.my-plants-panel.is-shut {
+      max-height: 112px;
+      overflow: hidden;
+    }
+
+    .plant-sheet-grip {
+      display: grid;
+      place-items: center;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .plant-sheet-grip > span {
+      display: block;
+      width: 40px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--line);
     }
   }
 }
