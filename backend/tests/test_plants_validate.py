@@ -1,11 +1,10 @@
 """Extra cases for backend/plants/validate.py: reason cleaning, the 'no guarantees' filter, and validate_picks edge cases."""
-# ==================== 文件头注释（Epic 7 中文注释）====================
-# 作用：补充 validate.py 的单元测试 —— clean_reason 的字符归一化；assures_a_service 对「管线/电线安全担保、根系深度断言、
-#   审批已完成」类 reason 的拦截，以及对「限制说明 / 野生动物栖息」类正常 reason 的放行；validate_picks 的畸形输入与顺序/上限。
-# 数据流提示：这是 PlantService.recommend 第 5 步（validate.validate_picks），模型返回的 picks 必须全部通过这里才会变成卡片。
-#   现有 test_plants_units.py 已测基础用例，这里只加不重复的边界。
-# 相关文件：backend/plants/validate.py、backend/plants/service.py、backend/tests/test_plants_units.py。
-# ====================================================================
+# ------------------------------------------------------------
+# Extra cases for validate.py: reason cleaning, the 'no guarantees' filter, and validate_picks edge cases.
+# Data flow: this is step 5 of PlantService.recommend; every pick the model returns must pass here to become a card.
+# test_plants_units.py already covers the basics; this file only adds boundaries that are not repeated there.
+# Related: backend/plants/validate.py, backend/plants/service.py, backend/tests/test_plants_units.py.
+# ------------------------------------------------------------
 from __future__ import annotations
 
 import pytest
@@ -15,18 +14,18 @@ from plants.validate import MAX_PICKS, MAX_REASON, assures_a_service, clean_reas
 IDS = set("abcdefg")
 
 
-# 验证：clean_reason 把不换行空格、零宽字符、非连字符 (U+2011)、弯引号统一成普通字符，并折叠空白。
+# clean_reason normalises non-breaking spaces, zero-width characters, U+2011 hyphens and curly quotes, and collapses whitespace.
 def test_clean_reason_normalises_unicode_and_whitespace():
-    assert clean_reason("Full‑sun  ​plant here\n") == "Full-sun plant here"
-    assert clean_reason("It’s fine") == "It's fine"
+    assert clean_reason("Full\u2011sun  \u200bplant\u00a0here\n") == "Full-sun plant here"
+    assert clean_reason("It\u2019s fine") == "It's fine"
 
 
-# 验证：纯空白的 reason 清洗后为空串。
+# A reason that is only whitespace cleans to an empty string.
 def test_clean_reason_of_blank_text_is_empty():
-    assert clean_reason(" \n\t  ") == ""
+    assert clean_reason(" \n\t \u00a0") == ""
 
 
-# 验证：这些「担保管线/电线安全、根系浅、已获批准、无需审批」的说法都应被判定为担保。
+# Utility guarantees (safe for pipes or lines, shallow roots, approved, no approval needed) are all flagged.
 @pytest.mark.parametrize("reason", [
     "Safe for pipes and power lines.",
     "Roots are shallow so fine near pipes.",
@@ -41,7 +40,7 @@ def test_utility_guarantees_are_detected(reason):
     assert assures_a_service(reason)
 
 
-# 验证：这些普通说明、明确写出「未确认」的限制、野生动物栖息用语都不应被误伤。
+# Ordinary descriptions, explicit 'not confirmed' limitations and wildlife-habitat wording are not flagged.
 @pytest.mark.parametrize("reason", [
     "Tolerates clay and part shade.",
     "Good for small birds and a sunny bed.",
@@ -53,7 +52,7 @@ def test_ordinary_and_limitation_reasons_are_not_flagged(reason):
     assert not assures_a_service(reason)
 
 
-# 验证：被拦截的 reason 对应的 pick 整条被丢弃，不影响同批里正常的 pick。
+# A flagged reason drops only its own pick; other picks in the same reply survive.
 def test_guarantee_reasons_drop_only_their_own_pick():
     out = validate_picks({"picks": [
         {"id": "a", "reason": "Safe for pipes and power lines."},
@@ -62,33 +61,33 @@ def test_guarantee_reasons_drop_only_their_own_pick():
     assert out == [("b", "Tolerates clay and part shade.")]
 
 
-# 验证：被丢弃（非法 id / 重复）的 pick 不占用 5 个名额；返回顺序保持模型的顺序。
+# Dropped picks (unknown id or duplicate) do not use up the five slots, and the model's order is kept.
 def test_cap_counts_only_accepted_picks_and_order_is_kept():
     picks = [{"id": "zzz", "reason": "no such plant"}] + [{"id": c, "reason": f"ok {c}"} for c in "gfedcba"]
     out = validate_picks({"picks": picks}, IDS)
     assert [i for i, _ in out] == list("gfedc") and len(out) == MAX_PICKS
 
 
-# 验证：超长 reason 截断到 200 字符以内，且截断后不留尾随空格。
+# Over-long reasons are cut to at most 200 characters without a trailing space.
 def test_truncation_leaves_no_trailing_space():
     out = validate_picks({"picks": [{"id": "a", "reason": "x" * 198 + " y y"}]}, IDS)
     reason = out[0][1]
     assert len(reason) <= MAX_REASON and reason == reason.rstrip()
 
 
-# 验证：畸形条目（空白 reason、reason 非字符串、id 非字符串、非 dict、缺字段）全部被忽略而不是抛异常。
+# Malformed items (blank reason, non-string reason or id, non-dict, missing fields) are ignored, never raised.
 def test_malformed_items_are_ignored_not_raised():
     payload = {"picks": [{"id": "a", "reason": "   "}, {"id": "b", "reason": 5}, {"id": 3, "reason": "x"},
                          "junk", None, {"id": "c"}, {"reason": "no id"}]}
     assert validate_picks(payload, IDS) == []
 
 
-# 验证：payload 顶层不是 dict、picks 不是 list、或为空列表时，都返回空。
+# A non-dict payload, a non-list picks, or an empty list all give an empty result.
 @pytest.mark.parametrize("payload", [None, [], "picks", {"picks": "a"}, {"picks": {}}, {"picks": []}, {"other": 1}])
 def test_non_conforming_payloads_give_empty(payload):
     assert validate_picks(payload, IDS) == []
 
 
-# 验证：候选集为空时（硬过滤后无植物）没有任何 pick 能通过。
+# With an empty candidate set (nothing survived the hard filter) no pick can pass.
 def test_empty_candidate_set_accepts_nothing():
     assert validate_picks({"picks": [{"id": "a", "reason": "fine"}]}, set()) == []
