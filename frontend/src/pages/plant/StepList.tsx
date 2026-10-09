@@ -7,6 +7,7 @@ import { ExtraIcon, StepNumber } from '@/pages/plant/GardenChips'
 
 interface StepListProps {
   ref: Ref<HTMLElement>
+  count: number
   expanded: boolean
   open: PlantStep | null
   onToggle: () => void
@@ -14,7 +15,7 @@ interface StepListProps {
 }
 
 // every hotspot in the garden as a card: the three steps in order, then the guides and the council
-export function StepList({ ref, expanded, open, onToggle, onOpen }: StepListProps) {
+export function StepList({ ref, count, expanded, open, onToggle, onOpen }: StepListProps) {
   const row = (id: PlantStep, icon: ReactNode, title: string, sub: string) => (
     <li key={id}>
       <button
@@ -62,10 +63,11 @@ export function StepList({ ref, expanded, open, onToggle, onOpen }: StepListProp
                 <span className="garden-chip-icon">
                   <Sprout size={17} strokeWidth={1.8} />
                 </span>
-                <span className="flex min-w-0 flex-col leading-[1.25]">
+                <span className="flex min-w-0 flex-1 flex-col leading-[1.25]">
                   <span className="text-[14px] font-semibold">I planted</span>
                   <span className="text-balance text-[12px] text-[var(--ink-3)]">Your plants and when to water them</span>
                 </span>
+                {count > 0 && <span className="planted-count">{count}</span>}
               </a>
             </li>
           </ul>

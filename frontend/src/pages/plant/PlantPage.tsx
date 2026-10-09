@@ -67,6 +67,8 @@ export function PlantPage() {
   const [month, setMonth] = useState(NOW)
   const [listOpen, setListOpen] = useState(() => window.matchMedia(ROOMY).matches)
   const [nudge, setNudge] = useState(0)
+  // goes up with each plant put in, so the I planted card can pop its count
+  const [bump, setBump] = useState(0)
   // the plants the reader has put in; the current one stands in the garden
   const { records, current, add, error, refresh } = usePlanted()
   const now = useLocalClock()
@@ -120,7 +122,7 @@ export function PlantPage() {
       watered: [],
     }
     try {
-      await add([record])
+      if (await add([record])) setBump((value) => value + 1)
     } finally {
       planting.current.delete(plant.id)
     }
@@ -276,17 +278,20 @@ export function PlantPage() {
           </p>
         )}
 
-        <a href="#/plant/mine" className="planted-entry">
+        {/* remounting on each bump replays the pop, and the first render stays still */}
+        <a key={bump} href="#/plant/mine" className={`planted-entry ${bump ? 'is-bumped' : ''}`}>
           <span className="garden-chip-icon">
             <Sprout size={16} strokeWidth={2} />
           </span>
           <span className="flex-1 text-[15px] font-semibold">I planted</span>
+          {records.length > 0 && <span className="planted-count">{records.length}</span>}
           <ChevronRight size={18} strokeWidth={2} className="shrink-0 text-[var(--ink-3)]" />
         </a>
       </section>
 
       <StepList
         ref={listRef}
+        count={records.length}
         expanded={listOpen}
         open={open ? step : null}
         onToggle={() => setListOpen((value) => !value)}
