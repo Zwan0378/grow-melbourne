@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Check as CheckIcon, ChevronDown, CircleAlert, Info, Loader2, TriangleAlert, X } from 'lucide-react'
+import { Check as CheckIcon, ChevronDown, ChevronRight, CircleAlert, Info, Loader2, TriangleAlert, X } from 'lucide-react'
 
 import { SPACES } from '@/data/plantGuide'
 import { prefersReducedMotion } from '@/library/animation'
@@ -311,21 +311,27 @@ function PlantCard({ plant, rank, planted, onPlanted }: { plant: PlantSuggestion
           </Row>
         </dl>
       )}
-      <button
-        type="button"
-        onClick={onPlanted}
-        disabled={planted}
-        className="mt-3 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full border border-[var(--leaf-line)] bg-[var(--card)] text-[14px] font-semibold text-[var(--leaf)] transition-colors hover:border-[var(--leaf)] disabled:border-[var(--leaf-line)] disabled:bg-[var(--leaf-soft)]"
-      >
-        {planted ? (
-          <>
+      {planted ? (
+        // once on the list the button becomes a status with the way to the list beside it
+        <div className="mt-3 flex min-h-[40px] overflow-hidden rounded-full border border-[var(--leaf-line)] bg-[var(--leaf-soft)] text-[14px] font-semibold text-[var(--leaf)]">
+          <span className="flex flex-1 items-center justify-center gap-2">
             <CheckIcon size={15} strokeWidth={2.2} />
             On your list
-          </>
-        ) : (
-          'I planted this'
-        )}
-      </button>
+          </span>
+          <a href="#/plant/mine" className="flex items-center gap-0.5 border-l border-[var(--leaf-line)] pl-3.5 pr-3 transition-colors hover:bg-[var(--card)]">
+            Open
+            <ChevronRight size={15} strokeWidth={2.2} />
+          </a>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={onPlanted}
+          className="mt-3 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full border border-[var(--leaf-line)] bg-[var(--card)] text-[14px] font-semibold text-[var(--leaf)] transition-colors hover:border-[var(--leaf)]"
+        >
+          I planted this
+        </button>
+      )}
     </article>
   )
 }
