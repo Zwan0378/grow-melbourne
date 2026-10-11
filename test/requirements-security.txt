@@ -1,0 +1,2 @@
+-r ../backend/requirements-dev.txt
+bandit==1.9.4
