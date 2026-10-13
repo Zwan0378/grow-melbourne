@@ -167,6 +167,20 @@
       transform 0.9s var(--ease-nav);
   }
 
+  /* paper-coloured pool behind the hero copy: solid at the centre, fading out past the search box */
+  .hero-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: 1100px;
+    height: 760px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--paper) 46%, rgba(247, 244, 237, 0.72) 68%, rgba(247, 244, 237, 0) 100%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
   .hero-anim {
     opacity: 0;
     animation-fill-mode: forwards;

@@ -15,7 +15,7 @@ import {
   SUBURB_BOUNDARIES,
   VEGETATION_2018,
   councilNote,
-  hotterThan,
+  coolerThan,
   measured,
   note,
   type Dataset,
@@ -127,7 +127,7 @@ export function DataPage({ suburbSlug, noteNumber }: DataPageProps) {
                 suburbs with their own figure from coolest to hottest. The four bands on the card are the four
                 quarters of that line: Low is the coolest quarter, Very high the hottest.
                 <Example>
-                  {place} was hotter than {hotterThan(suburb)}% of the {MEASURED_COUNT} suburbs, which puts it in{' '}
+                  {place} was cooler than {coolerThan(suburb)}% of the {MEASURED_COUNT} suburbs, which puts it in{' '}
                   {QUARTER[suburb.band]}: {suburb.band}.{councilNote(suburb)}
                 </Example>
               </Part>
