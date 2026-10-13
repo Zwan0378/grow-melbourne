@@ -8,7 +8,7 @@ import { Ref } from '@/components/ui/Ref'
 import { SectionLabel } from '@/components/ui/SectionLabel'
 import { SearchBox } from '@/components/ui/SearchBox'
 import { bandColour, HEAT_BANDS } from '@/data/councils'
-import { coolerThan } from '@/data/notes'
+import { heatComparison } from '@/data/notes'
 import { useCountUp } from '@/hooks/useCountUp'
 import { useReveal } from '@/hooks/useReveal'
 import { trackCardPointer, type StyleWithVars } from '@/library/animation'
@@ -188,8 +188,8 @@ export function SuburbSummary({ suburb, onSwap }: SuburbSummaryProps) {
                 <>
                   <HeatScale band={suburb.band} />
                   <p className="mt-3">
-                    {suburb.canopyLevel === 'suburb' ? suburb.name : `The City of ${council.name}`} was cooler than{' '}
-                    {coolerThan(suburb)}% of Melbourne suburbs in 2018
+                    {suburb.canopyLevel === 'suburb' ? suburb.name : `The City of ${council.name}`} was{' '}
+                    {heatComparison(suburb)} of Melbourne suburbs in 2018
                   </p>
                 </>
               }

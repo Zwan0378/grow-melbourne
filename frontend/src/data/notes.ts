@@ -86,7 +86,7 @@ const NOTES: readonly Note[] = [
     n: 2,
     title: 'Heat exposure',
     short: (s) =>
-      `How hot the surfaces of ${measured(s)} were on a summer day in 2018 compared with other Melbourne suburbs, from thermal imagery. It was cooler than ${coolerThan(s)}% of the ${MEASURED_COUNT} suburbs measured.${councilNote(s)}`,
+      `How hot the surfaces of ${measured(s)} were on a summer day in 2018 compared with other Melbourne suburbs, from thermal imagery. It was ${heatComparison(s)} of the ${MEASURED_COUNT} suburbs measured.${councilNote(s)}`,
   },
   {
     n: 3,
@@ -134,9 +134,10 @@ export function note(n: number): Note {
   return NOTES[n - 1]
 }
 
-// the share of measured suburbs that were hotter, so the figure reads as a positive
-export function coolerThan(suburb: Suburb): number {
-  return 100 - Math.round(suburb.hotterThan * 100)
+// a cooler suburb is compared with the ones hotter than it, a hot suburb with the ones cooler, so the figure matches its band
+export function heatComparison(suburb: Suburb): string {
+  const hotter = Math.round(suburb.hotterThan * 100)
+  return suburb.band === 'Low' || suburb.band === 'Moderate' ? `cooler than ${100 - hotter}%` : `hotter than ${hotter}%`
 }
 
 // whose figure it is: the suburb's own, or the whole council's when the mapping has none for the suburb

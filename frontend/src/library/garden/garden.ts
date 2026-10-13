@@ -83,6 +83,8 @@ export interface Garden {
 
 type Triple = readonly [number, number, number]
 
+// labels keep at least this far from the stage's left and right edges
+const LABEL_MARGIN = 8
 const MODEL_URL = `${import.meta.env.BASE_URL}garden/garden.glb`
 const LEAF = new Color('#3e9a63')
 // the wash and outline over a planting zone
@@ -366,6 +368,8 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
   }
   const zones = new Map<GardenSpace, { ribbon: MeshBasicMaterial; area: MeshBasicMaterial }>()
   let labels = new Map<GardenTarget, HTMLElement>()
+  // each label's chip, where its anchor sits along it (the CSS --ax, as a fraction) and how far it has been slid inside
+  const chips = new Map<GardenTarget, { el: HTMLElement; ax: number; shift: number }>()
   let zonesOn = false
   let hoverUI: GardenTarget | null = null
   let hover3D: GardenTarget | null = null
@@ -416,6 +420,7 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
   function resize() {
     width = Math.max(1, stage.clientWidth)
     height = Math.max(1, stage.clientHeight)
+    measureChips()
     renderer.setSize(width, height, false)
     skyRenderer.setSize(width, height, false)
     composer.setSize(width, height)
@@ -426,14 +431,41 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
     invalidate()
   }
 
+  // the chips are read once per layout, since their --ax changes with the screen's orientation
+  function measureChips() {
+    chips.clear()
+    for (const [id, el] of labels) {
+      const chip = el.querySelector<HTMLElement>('.garden-chip')
+      if (chip) chips.set(id, { el: chip, ax: parseFloat(getComputedStyle(chip).getPropertyValue('--ax')) / 100 || 0.5, shift: 0 })
+    }
+  }
+
   function updateLabels() {
     camera.updateMatrixWorld()
     const v = new Vector3()
+    // all reads first, then all writes, so the browser lays the page out once
+    const placed = []
     for (const [id, el] of labels) {
       v.copy(hots.get(id)!.anchor).project(camera)
-      el.style.transform = `translate3d(${((v.x + 1) / 2) * width}px, ${((1 - v.y) / 2) * height}px, 0)`
+      const x = ((v.x + 1) / 2) * width
+      const chip = chips.get(id)
+      let shift = 0
+      if (chip) {
+        // a label whose anchor sits near the edge of the stage (the street tree on a phone) slides back inside
+        const chipWidth = chip.el.offsetWidth
+        const left = x - chip.ax * chipWidth
+        shift = Math.min(Math.max(left, LABEL_MARGIN), width - LABEL_MARGIN - chipWidth) - left
+      }
+      placed.push({ el, x, y: ((1 - v.y) / 2) * height, behind: v.z > 1, chip, shift })
+    }
+    for (const { el, x, y, behind, chip, shift } of placed) {
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`
       // a point behind the camera would project mirrored
-      el.style.visibility = v.z > 1 ? 'hidden' : ''
+      el.style.visibility = behind ? 'hidden' : ''
+      if (chip && chip.shift !== shift) {
+        chip.shift = shift
+        chip.el.style.setProperty('--shift', `${shift}px`)
+      }
     }
   }
 
@@ -839,6 +871,7 @@ export function createGarden(stage: HTMLElement, canvas: HTMLCanvasElement, sky:
   return {
     setLabels(next) {
       labels = next
+      measureChips()
       if (ready) updateLabels()
     },
     setView(next, nextInsets) {
