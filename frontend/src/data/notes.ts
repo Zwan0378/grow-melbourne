@@ -75,7 +75,7 @@ export const PUBLIC_LAND_TARGETS: Record<string, { goal: number; href: string }>
   },
 }
 
-export const NOTES: readonly Note[] = [
+const NOTES: readonly Note[] = [
   {
     n: 1,
     title: 'Tree canopy',
@@ -86,7 +86,7 @@ export const NOTES: readonly Note[] = [
     n: 2,
     title: 'Heat exposure',
     short: (s) =>
-      `How hot the surfaces of ${measured(s)} were on a summer day in 2018 compared with other Melbourne suburbs, from thermal imagery. It was hotter than ${hotterThan(s)}% of the ${MEASURED_COUNT} suburbs measured.${councilNote(s)}`,
+      `How hot the surfaces of ${measured(s)} were on a summer day in 2018 compared with other Melbourne suburbs, from thermal imagery. It was cooler than ${coolerThan(s)}% of the ${MEASURED_COUNT} suburbs measured.${councilNote(s)}`,
   },
   {
     n: 3,
@@ -134,8 +134,9 @@ export function note(n: number): Note {
   return NOTES[n - 1]
 }
 
-export function hotterThan(suburb: Suburb): number {
-  return Math.round(suburb.hotterThan * 100)
+// the share of measured suburbs that were hotter, so the figure reads as a positive
+export function coolerThan(suburb: Suburb): number {
+  return 100 - Math.round(suburb.hotterThan * 100)
 }
 
 // whose figure it is: the suburb's own, or the whole council's when the mapping has none for the suburb

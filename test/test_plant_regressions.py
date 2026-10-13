@@ -25,9 +25,6 @@ from plants.store import PostgresPlantStore
 from plants.validate import validate_picks
 
 
-def catalog_reason(pid="acacia-acinacea"):
-    return reason_choices(load_catalog().by_id[pid])[0]
-
 
 @pytest.mark.parametrize("reason", [
     "Safe for pipes and power lines.",
@@ -65,27 +62,7 @@ def catalog_reason(pid="acacia-acinacea"):
     "Pipes? Damage is impossible.",
 ])
 def test_reject_utility_guarantees(reason):
-    assert validate_picks({"picks": [{"id": "a", "reason": reason}]}, {"a": [catalog_reason()]}) == []
-
-
-@pytest.mark.parametrize("reason", [
-    "Root depth is not established.",
-    "This is not site approval; confirm local planting setbacks.",
-    "Safety near underground services has not been assessed.",
-    "Do not assume it is safe near pipes.",
-    "Provides safe nesting for small birds.",
-    "Provides safe nesting for small birds. Confirm local clearance near pipes.",
-    "A lower-risk candidate near water or sewer pipes; confirm local requirements.",
-    "Low-height screen only; confirm site clearance with the distributor.",
-    "Its roots like draining soil.",
-    "Safe to handle without gloves. Grows well near a fence.",
-    "Suitable for full sun. Confirm local clearances near pipes.",
-    "No approval has been given for planting here.",
-    "Climbing height depends on support; keep clear of services.",
-    "Has aggressive roots, so keep it away from paving.",
-])
-def test_keep_complete_reason_when_it_is_a_reviewed_catalogue_choice(reason):
-    assert validate_picks({"picks": [{"id": "a", "reason": reason}]}, {"a": [reason]}) == [("a", reason)]
+    assert validate_picks({"picks": [{"id": "a", "reason": reason}]}, {"a": {"light": "Full sun."}}) == []
 
 
 class MemoryStore:
@@ -133,7 +110,7 @@ class ScriptedModel:
         self.calls += 1
         if self.error:
             raise self.error
-        return ModelResult({"picks": self.picks or [{"id": "acacia-acinacea", "reason": catalog_reason()}]}, 1)
+        return ModelResult({"picks": self.picks or [{"id": "acacia-acinacea", "reason": "light"}]}, 1)
 
 
 def request():
@@ -158,14 +135,14 @@ def test_cached_guarantee_is_rechecked_and_replaced(reason):
     model = ScriptedModel()
     cards = service(store, model).recommend(request(), "192.0.2.1")
     assert model.calls == 1
-    assert cards == store.cached
+    assert store.cached == [{"id": "acacia-acinacea", "reason": "light"}]
     assert "safe" not in cards[0]["reason"]
 
 
 def test_cache_fields_are_rebuilt_and_ids_still_pass_hard_filter():
     store = MemoryStore(hit=[
         {"id": "not-in-catalog", "reason": "Fits the soil."},
-        {"id": "acacia-acinacea", "reason": catalog_reason(), "sourceUrl": "https://wrong.invalid"},
+        {"id": "acacia-acinacea", "reason": "light", "sourceUrl": "https://wrong.invalid"},
     ])
     model = ScriptedModel()
     cards = service(store, model).recommend(request(), "192.0.2.1")
@@ -173,7 +150,7 @@ def test_cache_fields_are_rebuilt_and_ids_still_pass_hard_filter():
     assert cards[0]["sourceUrl"] != "https://wrong.invalid"
 
     req = request().model_copy(update={"nearServiceLines": True})
-    model = ScriptedModel(picks=[{"id": "carex-appressa", "reason": catalog_reason("carex-appressa")}])
+    model = ScriptedModel(picks=[{"id": "carex-appressa", "reason": "light"}])
     cards = service(store, model).recommend(req, "192.0.2.1")
     assert model.calls == 1 and cards[0]["id"] == "carex-appressa"
 
@@ -196,7 +173,7 @@ def test_completed_answer_cleanup_stops_at_deadline(phase):
     # The model's minimum start budget is 1.5 seconds. A cache hit exercises
     # finish with a shorter budget without changing that production threshold.
     if phase == "finish":
-        store.hit = [{"id": "acacia-acinacea", "reason": catalog_reason()}]
+        store.hit = [{"id": "acacia-acinacea", "reason": "light"}]
         cards = service(store, request_budget_s=0.04).recommend(request(), "192.0.2.1")
         assert cards and time.monotonic() - started < 0.5
     else:
@@ -373,34 +350,31 @@ def test_catalogue_reason_choices_are_complete_supported_fields_and_preserve_ran
     catalog = load_catalog()
     for plant in catalog.plants:
         options = reason_choices(plant)
-        assert options
-        for option in options:
-            assert len(option) <= 200
-            assert validate_catalog_picks({"picks": [{"id": plant.id, "reason": option}]}, [plant]) == [(plant.id, option)]
+        assert options and set(options) <= {"light", "wildlife", "size"}
+        for key, text in options.items():
+            assert len(text) <= 200
+            assert validate_catalog_picks({"picks": [{"id": plant.id, "reason": key}]}, [plant]) == [(plant.id, key)]
     candidates = catalog.filter("bed", False, False)
     chosen = candidates[1::-1]
-    payload = {"picks": [{"id": p.id, "reason": reason_choices(p)[-1]} for p in chosen]}
+    payload = {"picks": [{"id": p.id, "reason": list(reason_choices(p))[-1]} for p in chosen]}
     assert [pid for pid, _ in validate_catalog_picks(payload, candidates)] == [p.id for p in chosen]
 
 
-def test_reason_cannot_borrow_another_plants_fact_or_hide_text_after_truncation():
+def test_reason_text_is_never_accepted_even_when_it_matches_the_catalogue():
     catalog = load_catalog()
     first, second = catalog.plants[:2]
-    own = reason_choices(first)[0]
-    foreign = next(text for text in reason_choices(second) if text not in reason_choices(first))
-    for text in [foreign, own + " " * 250 + "It cannot harm buried assets.", own + " Extra advice."]:
+    own, foreign = reason_choices(first)["light"], reason_choices(second)["light"]
+    for text in [own, foreign, own + " Extra advice.", "Light", " light"]:
         assert validate_catalog_picks({"picks": [{"id": first.id, "reason": text}]}, [first, second]) == []
 
 
-def test_both_prompt_formats_offer_exactly_the_server_validated_choices():
-    import json
-    from plants.prompt import build_user_message, CANDIDATES_HEADER, COMPACT_HEADER, COMPACT_FIELDS
+def test_prompt_offers_exactly_the_fields_the_server_validates_against():
+    from plants.prompt import build_user_message, CANDIDATES_HEADER, MODEL_FIELDS
+    from plants.validate import clean_reason
     candidates = load_catalog().filter("bed", False, False)
-    for compact in [False, True]:
-        message = build_user_message(request(), candidates, compact)
-        header = COMPACT_HEADER if compact else CANDIDATES_HEADER
-        rows = json.loads(message.split(header, 1)[1])
-        if compact:
-            rows = [dict(zip(COMPACT_FIELDS, row)) for row in rows]
-        for plant, row in zip(candidates, rows):
-            assert row["reasonChoices"] == reason_choices(plant)
+    message = build_user_message(request(), candidates)
+    block = message.split(CANDIDATES_HEADER, 1)[1].split("\n\nSpace: ", 1)[0]
+    rows = [dict(zip(MODEL_FIELDS, line.split(" | "))) for line in block.splitlines()]
+    for plant, row in zip(candidates, rows):
+        offered = [clean_reason(row[f]) for f in ("lightAndSoil", "wildlife", "matureSize")]
+        assert all(choice in offered for choice in reason_choices(plant).values())

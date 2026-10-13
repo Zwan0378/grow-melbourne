@@ -12,7 +12,6 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
   const council = suburb.council
   const { ref, state } = useReveal()
   const canopyGap = suburb.canopy - METRO.canopy
-  const tallGap = suburb.tall - METRO.tall
   const below = canopyGap < 0
   const canopyMax = Math.max(32, suburb.canopy)
   const tallMax = Math.max(16, suburb.tall)
@@ -48,14 +47,14 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
                 <Bar
                   name={shown}
                   value={suburb.canopy}
-                  colour={below ? 'var(--heat)' : 'var(--leaf-bright)'}
+                  colour={gapColour(suburb.canopy, METRO.canopy)}
                   i={0}
                   max={canopyMax}
                 />
                 <Bar
                   name={`City of ${council.name}`}
                   value={council.canopy}
-                  colour="var(--leaf)"
+                  colour={gapColour(council.canopy, METRO.canopy)}
                   i={1}
                   max={canopyMax}
                 />
@@ -79,14 +78,14 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
                   <Bar
                     name={shown}
                     value={suburb.tall}
-                    colour={tallGap < 0 ? 'var(--heat)' : 'var(--leaf-bright)'}
+                    colour={gapColour(suburb.tall, METRO.tall)}
                     i={3}
                     max={tallMax}
                   />
                   <Bar
                     name={`City of ${council.name}`}
                     value={council.tall}
-                    colour="var(--leaf)"
+                    colour={gapColour(council.tall, METRO.tall)}
                     i={4}
                     max={tallMax}
                   />
@@ -146,6 +145,11 @@ export function CityComparison({ suburb }: { suburb: Suburb }) {
       </div>
     </section>
   )
+}
+
+// every bar is judged the same way, so the legend holds for the council too
+function gapColour(value: number, metro: number) {
+  return value < metro ? 'var(--heat)' : 'var(--leaf-bright)'
 }
 
 function BarLegend() {

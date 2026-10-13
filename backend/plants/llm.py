@@ -1,7 +1,7 @@
 """One call to a small hosted model that returns {"picks": [{"id", "reason"}]}.
 
-The key lives only in the backend environment. Providers (PLANTS_LLM_PROVIDER): anthropic, openai, and
-groq (OpenAI-compatible; PLANTS_LLM_BASE_URL points the openai client at any compatible host). Anything that stops a call from completing (no key, network, timeout, HTTP
+The key lives only in the backend environment. Providers (PLANTS_LLM_PROVIDER): anthropic, openai and
+deepseek (OpenAI-compatible; PLANTS_LLM_BASE_URL points the openai client at any compatible host). Anything that stops a call from completing (no key, network, timeout, HTTP
 error, quota) raises ModelUnavailable, which the API turns into 503. A reply that arrives but is
 not usable JSON comes back with payload=None and is handled as invalid output (502 after one retry).
 """
@@ -111,12 +111,12 @@ class AnthropicClient(_Base):
 
 JSON_OBJECT_HINT = (
     '\n\nReturn a single JSON object of exactly this shape and nothing else: '
-    '{"picks": [{"id": "<candidate id>", "reason": "<copy exactly one of this candidate\'s reasonChoices>"}]}'
+    '{"picks": [{"id": "<candidate id>", "reason": "<light | wildlife | size>"}]}'
 )
 
 
 class OpenAIClient(_Base):
-    """OpenAI-style chat completions: OpenAI itself, Groq, or another compatible host (settings.base_url)."""
+    """OpenAI-style chat completions: OpenAI itself, DeepSeek, or another compatible host (settings.base_url)."""
 
     def pick(self, system: str, user: str, *, timeout_s: float) -> ModelResult:
         if self.s.json_mode == "json_object":
@@ -139,6 +139,10 @@ class OpenAIClient(_Base):
             body["temperature"] = self.s.temperature
         if self.s.reasoning_effort:
             body["reasoning_effort"] = self.s.reasoning_effort
+        if self.s.provider == "deepseek":
+            # DeepSeek names the cap max_tokens, and thinks by default: that is slow and ignores temperature
+            body["max_tokens"] = body.pop("max_completion_tokens")
+            body["thinking"] = {"type": "disabled"}
         headers = {"authorization": f"Bearer {self.s.api_key or ''}", "content-type": "application/json"}
         t0 = time.monotonic()
         data = self._post(self.s.base_url or OPENAI_URL, headers, body, timeout_s)
@@ -170,6 +174,6 @@ def build_client(settings: Settings) -> ModelClient:
         return UnconfiguredClient("PLANTS_LLM_MODEL is not set")
     if settings.provider == "anthropic":
         return AnthropicClient(settings)
-    if settings.provider in {"openai", "groq"}:
+    if settings.provider in {"openai", "deepseek"}:
         return OpenAIClient(settings)
     return UnconfiguredClient(f"unknown PLANTS_LLM_PROVIDER {settings.provider!r}")

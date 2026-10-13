@@ -5,7 +5,6 @@
 """
 from __future__ import annotations
 
-import json
 import os
 import re
 import sys
@@ -94,19 +93,17 @@ class FakeLLM:
             raise step
         if isinstance(step, tuple) and step[0] == "first_n":
             cands = parse_candidates(user)
-            payload = {"picks": [{"id": c["id"], "reason": c["reasonChoices"][0]} for c in cands[: step[1]]]}
+            payload = {"picks": [{"id": c["id"], "reason": "light"} for c in cands[: step[1]]]}
         else:
             payload = step
         return ModelResult(payload, ms=12, tokens_in=1500, tokens_out=120)
 
 
 def parse_candidates(user_message: str) -> list[dict]:
-    """The candidate rows the model was sent, as dicts keyed by the header's field names."""
-    from plants.prompt import CANDIDATES_HEADER, COMPACT_FIELDS, COMPACT_HEADER
-    if COMPACT_HEADER in user_message:
-        rows = json.loads(user_message.split(COMPACT_HEADER, 1)[1])
-        return [dict(zip(COMPACT_FIELDS, row)) for row in rows]
-    return json.loads(user_message.split(CANDIDATES_HEADER, 1)[1])
+    """The candidate rows the model was sent, as dicts keyed by MODEL_FIELDS."""
+    from plants.prompt import CANDIDATES_HEADER, MODEL_FIELDS
+    block = user_message.split(CANDIDATES_HEADER, 1)[1].split("\n\nSpace: ", 1)[0]
+    return [dict(zip(MODEL_FIELDS, line.split(" | "))) for line in block.splitlines() if line]
 
 
 def make_service(llm=None, catalog=None, **settings):

@@ -9,7 +9,7 @@ How it is tested
     Playwright drives the locally installed Chrome against the built site on
     http://localhost:4173. Every /api/* call is answered by the Api class below, so:
       - no test writes to the production database,
-      - no test spends Groq credit or waits on the real model, and
+      - no test spends model credit or waits on the real model, and
       - a failure (503, 429, empty answer) can be produced on demand.
     Each case ends with a screenshot and a row in results.json. Both are written outside the
     repository, under %TEMP%/grow-melbourne-tests (set GM_TEST_OUT to put them somewhere else);

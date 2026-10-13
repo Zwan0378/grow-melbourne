@@ -23,7 +23,7 @@ export const SOIL_NOTE = {
 } as const
 
 // days between waterings in the current stage: the ground waits twice as long outside the warm months, and the species' soil tells the rest
-export function wateringEvery(record: Planted, now: number): number {
+function wateringEvery(record: Planted, now: number): number {
   const age = daysSince(record.planted, now)
   const phase = CARE.find((p) => age < p.until)!
   const pot = record.form === 'pot'

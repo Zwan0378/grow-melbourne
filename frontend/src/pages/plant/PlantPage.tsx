@@ -33,7 +33,7 @@ const SIDE_GAP = 40
 const PANEL: Record<PlantStep, { title: string; next: string; go: PlantStep | null }> = {
   what: { title: 'What to plant', next: 'Next: When to plant', go: 'when' },
   when: { title: 'When to plant', next: 'Next: How to plant', go: 'how' },
-  how: { title: 'How to plant', next: 'Back to the garden', go: null },
+  how: { title: 'How to plant', next: 'Go to what I planted', go: null },
   council: { title: 'Ask for a street tree', next: 'Back to the garden', go: null },
   guide: { title: 'Planting guides', next: 'Back to the garden', go: null },
 }
@@ -368,17 +368,26 @@ export function PlantPage() {
         </div>
 
         <div className="border-t border-[var(--line)] px-3.5 pb-3.5 pt-3">
-          <button
-            type="button"
-            onClick={() => (panel.go ? show(panel.go, openerRef.current) : hide())}
-            className={`min-h-[48px] w-full rounded-full border text-[15px] font-semibold transition-colors ${
-              step !== 'what' || found
-                ? 'border-[var(--leaf)] bg-[var(--leaf)] text-[var(--on-leaf)] hover:bg-[var(--leaf-bright)]'
-                : 'border-[var(--leaf-line)] bg-[var(--card)] text-[var(--leaf)] hover:border-[var(--leaf)]'
-            }`}
-          >
-            {panel.next}
-          </button>
+          {step === 'how' ? (
+            <a
+              href="#/plant/mine"
+              className="grid min-h-[48px] w-full place-items-center rounded-full border border-[var(--leaf)] bg-[var(--leaf)] text-[15px] font-semibold text-[var(--on-leaf)] transition-colors hover:bg-[var(--leaf-bright)]"
+            >
+              {panel.next}
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => (panel.go ? show(panel.go, openerRef.current) : hide())}
+              className={`min-h-[48px] w-full rounded-full border text-[15px] font-semibold transition-colors ${
+                step !== 'what' || found
+                  ? 'border-[var(--leaf)] bg-[var(--leaf)] text-[var(--on-leaf)] hover:bg-[var(--leaf-bright)]'
+                  : 'border-[var(--leaf-line)] bg-[var(--card)] text-[var(--leaf)] hover:border-[var(--leaf)]'
+              }`}
+            >
+              {panel.next}
+            </button>
+          )}
         </div>
       </aside>
     </div>

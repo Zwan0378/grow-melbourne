@@ -104,6 +104,8 @@ export function HomePage() {
         />
 
         <div className="relative z-50 flex min-h-[100dvh] flex-col items-center justify-center px-5 pb-[calc(6vh_-_37px)] pt-4 text-center">
+          {/* a soft pool of paper behind the copy keeps it readable when trees grow under it */}
+          <span aria-hidden="true" className="hero-glow" />
           <h1 className="text-[13vw] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-[8vw] md:text-[76px]">
             <span className="hero-anim hero-reveal block" style={{ animationDelay: '0.28s' }}>
               Shade is not

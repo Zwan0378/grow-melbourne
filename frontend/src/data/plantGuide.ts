@@ -37,7 +37,7 @@ export const SPACES: readonly { id: GardenSpace; title: string; sub: string }[] 
 ]
 
 
-export type Season = 'summer' | 'autumn' | 'winter' | 'spring'
+type Season = 'summer' | 'autumn' | 'winter' | 'spring'
 
 // December to February is summer; the planting window runs from autumn to the end of spring
 export const seasonOf = (month: number): Season =>
@@ -92,7 +92,7 @@ export const SEASONS: Record<Season, { title: string; months: string; verdict: s
   },
 }
 
-export interface HowStep {
+interface HowStep {
   title: string
   text: string
   source?: string
@@ -166,7 +166,7 @@ export const DISCLAIMER: readonly string[] = [
 ]
 
 // how often a new plant is watered while it settles in, by days since planting; pots dry out faster than the ground
-export interface CarePhase {
+interface CarePhase {
   until: number
   title: string
   every: { ground: number; pot: number }
