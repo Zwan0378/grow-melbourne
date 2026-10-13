@@ -4,6 +4,7 @@
 
 Only the "reason" on each card comes from the model; every other field is copied from plants.json.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -19,6 +20,7 @@ from .deadline import Deadline, DeadlineExceeded
 from .llm import ModelClient, ModelUnavailable
 from .prompt import SYSTEM_PROMPT, build_user_message
 from .schemas import PlantRequest
+from .shortlist import shortlist
 from .store import PlantStore
 from .validate import validate_picks
 
@@ -88,7 +90,11 @@ class PlantService:
                 raise HTTPException(503, "Plant suggestions are at capacity for today. Please try again tomorrow.")
 
             # 4 + 5. one model call; if nothing usable comes back, one more
-            user_message = build_user_message(req, candidates, self.s.compact_candidates)
+            # Send only the best matches for the description, so a large candidate list cannot exceed the
+            # provider's request size limit. Picks must come from what was sent, not from the whole filtered list.
+            offered = shortlist(candidates, req.description, self.s.max_candidates)
+            offered_ids = {p.id for p in offered}
+            user_message = build_user_message(req, offered, self.s.compact_candidates)
             picks: list[tuple[str, str]] = []
             for attempt in (1, 2):
                 remaining = deadline.remaining() - SAFETY_MARGIN_S
@@ -110,7 +116,7 @@ class PlantService:
                     tin = (tin or 0) + result.tokens_in
                 if result.tokens_out is not None:
                     tout = (tout or 0) + result.tokens_out
-                picks = validate_picks(result.payload, ids)
+                picks = validate_picks(result.payload, offered_ids)
                 if picks:
                     break
             if not picks:

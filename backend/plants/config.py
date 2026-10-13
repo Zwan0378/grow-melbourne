@@ -1,4 +1,5 @@
 """Settings for POST /api/plants, all from environment variables so they can be tuned before a demo."""
+
 from __future__ import annotations
 
 import os
@@ -42,6 +43,9 @@ class Settings:
     # candidates as one array per plant under a header line (no scientificName) instead of one object per plant;
     # roughly 30% fewer tokens, for providers with a small tokens-per-minute limit (e.g. Groq's free tier)
     compact_candidates: bool = False     # load_settings() turns it on by default for Groq
+    # most candidates sent to the model per request; the best matches for the description are kept (see shortlist.py).
+    # Keeps the prompt under small tokens-per-minute limits (a 413 from Groq). 0 or less sends every candidate.
+    max_candidates: int = 24
 
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -82,4 +86,5 @@ def load_settings(env=os.environ) -> Settings:
         cache_ttl_hours=_int(env, "PLANTS_CACHE_TTL_HOURS", 24),
         hash_salt=env.get("PLANTS_HASH_SALT", "grow-melbourne-plants"),
         compact_candidates=_bool(env, "PLANTS_COMPACT_CANDIDATES", provider == "groq"),  # Groq: small per-minute token limits
+        max_candidates=_int(env, "PLANTS_MAX_CANDIDATES", 24),
     )
