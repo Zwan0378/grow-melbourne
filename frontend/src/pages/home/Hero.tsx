@@ -96,6 +96,8 @@ export function Hero() {
     let width = 0
     let height = 0
     let dpr = 1
+    // the width the forest was planted for; a height-only change (a phone's address bar) keeps the trees
+    let forestWidth = 0
     let trees: Tree[] = []
     let particles: Particle[] = []
     let frame = 0
@@ -295,8 +297,11 @@ export function Hero() {
       backdropCtx.fillStyle = sky
       backdropCtx.fillRect(0, 0, width, height)
 
-      buildForest()
-      sortIntoBuckets()
+      if (width !== forestWidth) {
+        forestWidth = width
+        buildForest()
+        sortIntoBuckets()
+      }
     }
 
     function draw(now: number) {
@@ -410,6 +415,8 @@ export function Hero() {
     }
 
     const onPointerMove = (event: PointerEvent) => {
+      // a finger is not a hover: on touch screens the tour below moves the point of interest
+      if (event.pointerType === 'touch') return
       const bounds = canvas.getBoundingClientRect()
       const x = event.clientX - bounds.left
       const y = event.clientY - bounds.top

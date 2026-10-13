@@ -535,7 +535,7 @@
     position: absolute;
     left: 0;
     bottom: var(--stem, 30px);
-    transform: translateX(calc(-1 * var(--ax, 50%)));
+    transform: translateX(calc(var(--shift, 0px) - var(--ax, 50%)));
     display: flex;
     align-items: center;
     gap: 10px;
