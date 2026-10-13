@@ -76,18 +76,19 @@ def test_bad_number_in_the_environment_fails_loudly():
 
 
 # ---------- prompt ----------
-# model_notes removes only the maintainer sentence (plant_evidence.json) and strips the rest.
-def test_model_notes_removes_only_the_maintainer_sentence():
+# model_notes removes only the maintainer sentence (plant_evidence.json) and the repeated power-line caveat, and strips the rest.
+def test_model_notes_removes_only_the_two_repeated_sentences():
     assert model_notes("Tolerates clay. Supplementary field sources are listed in plant_evidence.json.") == "Tolerates clay."
+    assert model_notes("Tolerates clay. Low-height powerline screening only; confirm site clearance. Prune yearly.") == "Tolerates clay. Prune yearly."
     assert model_notes("  plain note ") == "plain note"
     assert model_notes("") == ""
 
 
-# Candidates are objects keyed by MODEL_FIELDS plus reasonChoices, and never leak internal fields.
+# Candidates are rows keyed by MODEL_FIELDS and never leak internal fields or the scientific name (the id carries it).
 def test_candidate_payload_shape_does_not_leak_internal_fields():
     plants = fixture_catalog().plants[:2]
     full = candidate_payload(plants)
-    assert list(full[0]) == [*MODEL_FIELDS, "reasonChoices"] and "sourceUrl" not in full[0] and "near_services_ok" not in full[0]
+    assert list(full[0]) == list(MODEL_FIELDS) and "sourceUrl" not in full[0] and "scientificName" not in full[0]
 
 
 # The user message has the space, both yes/no flags, the description in triple quotes, and candidate JSON that parses back.

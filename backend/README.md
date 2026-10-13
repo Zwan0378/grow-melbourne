@@ -108,11 +108,11 @@ PLANTS_LLM_PROVIDER=deepseek
 PLANTS_LLM_API_KEY=<DeepSeek key>
 ```
 
-Defaults to `deepseek-flash` with thinking mode off, so a call answers in a few seconds. A `bed` request with no safety ticks is about 11,200 input tokens; every candidate that passes the safety filter is sent, and DeepSeek has no per-minute token ceiling that refuses it.
+Defaults to `deepseek-flash` with thinking mode off, so a call answers in a few seconds. Every candidate that passes the safety filter is sent, one plain-text line each (≈ 6,700 input tokens for a `bed` request with no safety ticks, system prompt included). The candidates come before the description in the message, so DeepSeek's prefix cache serves them at the cache-hit price and only the description is billed in full.
 
 ### Cost
 
-Estimated, not measured (3.5 characters per token). Worst case per request is one retry, two calls: ≈ 22,400 in + 800 out; per day at the 1,000 cap: ≈ 22.4 M in + 0.8 M out. Run `python -m plants.estimateCost --in-price <USD per M> --out-price <USD per M>` with your provider's prices; once there is traffic, use the real `tokens_in` / `tokens_out` columns of `plant_requests`.
+Estimated, not measured (3.5 characters per token). Worst case per request is one retry, two calls: ≈ 13,400 in + 800 out; per day at the 1,000 cap: ≈ 13.4 M in + 0.8 M out (most of the input at the cache-hit price on DeepSeek). Run `python -m plants.estimateCost --in-price <USD per M> --out-price <USD per M>` with your provider's prices; once there is traffic, use the real `tokens_in` / `tokens_out` columns of `plant_requests`.
 
 ### Tests
 

@@ -115,8 +115,7 @@ def test_TC32_hard_filter_decides_what_the_model_may_choose():
     excluded = [p for p in catalog.plants if p not in allowed]
     assert allowed and excluded, "the table needs both kinds of plant for this test to mean anything"
 
-    reason = reason_choices(allowed[0])[0]
-    model = RecordingModel({"picks": [{"id": allowed[0].id, "reason": reason}]})
+    model = RecordingModel({"picks": [{"id": allowed[0].id, "reason": "light"}]})
     cards = service(model).recommend(ask(nearServiceLines=True), "198.51.100.7")
 
     offered = model.prompts[0]
@@ -128,7 +127,7 @@ def test_TC32_hard_filter_decides_what_the_model_may_choose():
     assert cards[0]["scientificName"] == entry.scientificName
     assert cards[0]["matureSize"] == entry.matureSize
     assert cards[0]["sourceUrl"] == entry.sourceUrl
-    assert cards[0]["reason"] == reason
+    assert cards[0]["reason"] == reason_choices(entry)["light"]
 
 
 def test_TC33_plant_outside_the_table_is_dropped():
@@ -141,7 +140,7 @@ def test_TC33_plant_outside_the_table_is_dropped():
     valid = catalog.filter("bed", False, False)[0].id
     model = RecordingModel({"picks": [
         {"id": "golden-wattle-deluxe-9000", "reason": "Invented by the model."},
-        {"id": valid, "reason": reason_choices(catalog.by_id[valid])[0]},
+        {"id": valid, "reason": "light"},
     ]})
 
     cards = service(model).recommend(ask(), "198.51.100.7")
@@ -181,7 +180,7 @@ def test_TC35_link_in_the_reason_is_dropped():
     first, second = [p.id for p in catalog.filter("bed", False, False)[:2]]
     model = RecordingModel({"picks": [
         {"id": first, "reason": "Buy it from www.bunnings.com.au this weekend."},
-        {"id": second, "reason": reason_choices(catalog.by_id[second])[0]},
+        {"id": second, "reason": "light"},
     ]})
 
     cards = service(model).recommend(ask(), "198.51.100.7")

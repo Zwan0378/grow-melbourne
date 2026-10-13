@@ -21,7 +21,7 @@ from .llm import ModelClient, ModelUnavailable
 from .prompt import SYSTEM_PROMPT, build_user_message
 from .schemas import PlantRequest
 from .store import PlantStore
-from .reasons import validate_catalog_picks
+from .reasons import reason_choices, validate_catalog_picks
 
 log = logging.getLogger("plants")
 
@@ -121,7 +121,8 @@ class PlantService:
             cards = self._cards(picks)
             if self.s.cache_enabled:
                 try:
-                    self.store.cache_set(key, cards, deadline=deadline)
+                    # the cache keeps the picks (id + reason key), so a hit is re-checked against today's catalogue
+                    self.store.cache_set(key, [{"id": pid, "reason": key_} for pid, key_ in picks], deadline=deadline)
                 except DeadlineExceeded as exc:
                     # A completed answer need not wait beyond its deadline for the
                     # optional cache write. Other database failures retain the 500 path.
@@ -152,12 +153,12 @@ class PlantService:
 
     def _cards(self, picks: list[tuple[str, str]]) -> list[dict]:
         cards = []
-        for pid, reason in picks:
+        for pid, key in picks:
             p = self.catalog.by_id[pid]
             cards.append({
                 "id": p.id, "commonName": p.commonName, "scientificName": p.scientificName,
                 "matureSize": p.matureSize, "lightAndSoil": p.lightAndSoil, "wildlife": p.wildlife,
-                "reason": reason, "plantingWindow": p.plantingWindow,
+                "reason": reason_choices(p)[key], "plantingWindow": p.plantingWindow,
                 "source": p.source, "sourceUrl": p.sourceUrl,
             })
         return cards

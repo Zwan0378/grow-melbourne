@@ -16,28 +16,28 @@ from plants.llm import AnthropicClient, ModelUnavailable, OpenAIClient
 from plants.store import PostgresPlantStore
 from plants.validate import validate_picks
 
-REASONS = {pid: ["Suits a sunny bed."] for pid in "abcdefg"}
+REASONS = {pid: {"light": "Suits a sunny bed."} for pid in "abcdefg"}
 
 
 # ---------- validate_picks ----------
-def pick(i, r="Suits a sunny bed."):
+def pick(i, r="light"):
     return {"id": i, "reason": r}
 
 
 def test_validate_dedupes_keeps_first():
-    out = validate_picks({"picks": [pick("a", "first"), pick("a", "second")]}, {"a": ["first", "second"]})
-    assert out == [("a", "first")]
+    out = validate_picks({"picks": [pick("a", "light"), pick("a", "size")]}, {"a": {"light": "Sun.", "size": "1 m."}})
+    assert out == [("a", "light")]
 
 
-def test_validate_drops_unknown_ids_and_url_reasons():
-    out = validate_picks({"picks": [pick("zzz"), pick("a", "see https://x.com"), pick("b", "buy at bunnings.com.au"),
-                                    pick("c", "go to www.shop.com"), pick("d")]}, REASONS)
+def test_validate_drops_unknown_ids_and_free_text_reasons():
+    out = validate_picks({"picks": [pick("zzz"), pick("a", "Suits a sunny bed."), pick("b", "see https://x.com"),
+                                    pick("c", "Light"), pick("d")]}, REASONS)
     assert [i for i, _ in out] == ["d"]
 
 
-def test_validate_rejects_overlong_reasons_and_collapses_whitespace():
-    out = validate_picks({"picks": [pick("a", "x" * 500), pick("b", "line one\n\nline   two\t!")]}, {"a": ["x" * 500], "b": ["line one line two !"]})
-    assert out == [("b", "line one line two !")]
+def test_validate_accepts_only_the_fields_that_candidate_has():
+    out = validate_picks({"picks": [pick("a", "wildlife"), pick("b", "wildlife")]}, {"a": {"light": "Sun."}, "b": {"light": "Sun.", "wildlife": "Birds."}})
+    assert out == [("b", "wildlife")]
 
 
 def test_validate_caps_at_five_and_accepts_one_or_two():
@@ -272,7 +272,7 @@ def test_deepseek_end_to_end_through_the_api():
         from conftest import parse_candidates
         cands = parse_candidates(user)
         seen["n"] = len(cands)
-        picks = [{"id": c["id"], "reason": c["reasonChoices"][0]} for c in cands[:3]]
+        picks = [{"id": c["id"], "reason": "light"} for c in cands[:3]]
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"picks": picks})}}],
                                          "usage": {"prompt_tokens": 1800, "completion_tokens": 100}})
 
@@ -281,11 +281,6 @@ def test_deepseek_end_to_end_through_the_api():
     r = c.post("/api/plants", json=body())
     assert r.status_code == 200 and len(r.json()) == 3
     assert r.json()[0]["reason"] == fixture_catalog().by_id[r.json()[0]["id"]].lightAndSoil
-
-
-def test_reason_hyphens_are_normalised():
-    out = validate_picks({"picks": [pick("a", "Full\u2011sun tolerant and well\u2010drained")]}, {"a": ["Full-sun tolerant and well-drained"]})
-    assert out == [("a", "Full-sun tolerant and well-drained")]
 
 
 def test_provider_error_text_reaches_the_log_message_but_is_short():
@@ -304,20 +299,21 @@ def _real_catalog():
     return load_catalog()
 
 
-def test_candidates_are_sent_as_json_objects_with_the_spec_fields():
+def test_candidates_are_sent_one_per_line_before_the_description():
     from conftest import parse_candidates
-    from plants.prompt import build_user_message
+    from plants.prompt import CANDIDATES_HEADER, build_user_message
     from plants.schemas import PlantRequest
     cat = _real_catalog()
     req = PlantRequest(space="bed", nearServiceLines=True, underPowerLines=False, description="north facing, clay soil")
     msg = build_user_message(req, cat.filter("bed", True, False))
-    assert "Candidates (JSON):\n[{" in msg
+    assert msg.startswith(CANDIDATES_HEADER) and msg.index("Resident's description") > msg.index("Space: ")
     rows = parse_candidates(msg)
     assert len(rows) == 4
-    assert set(rows[0]) == {"id", "commonName", "scientificName", "matureSize", "lightAndSoil", "wildlife", "notes"}
+    assert set(rows[0]) == {"id", "commonName", "matureSize", "lightAndSoil", "wildlife", "notes"}
+    assert all("|" not in value for row in rows for value in row.values())
 
 
-def test_notes_go_to_the_model_unchanged_except_the_maintainer_sentence():
+def test_notes_go_to_the_model_unchanged_except_the_two_repeated_sentences():
     from conftest import parse_candidates
     from plants.prompt import build_user_message
     from plants.schemas import PlantRequest
@@ -326,10 +322,11 @@ def test_notes_go_to_the_model_unchanged_except_the_maintainer_sentence():
     sent = {r["id"]: r["notes"] for r in parse_candidates(build_user_message(req, cat.filter("bed", False, False)))}
     assert len(sent) == 86
     for p in cat.plants:
-        assert "plant_evidence.json" not in sent[p.id]
-        assert sent[p.id] == p.notes.replace(" Supplementary field sources are listed in plant_evidence.json.", "").strip()
-    # the limitation sentences are still there
-    assert any("confirm site clearance" in n for n in sent.values())
+        assert "plant_evidence.json" not in sent[p.id] and "Low-height powerline screening" not in sent[p.id]
+        expected = p.notes.replace(" Supplementary field sources are listed in plant_evidence.json.", "")
+        assert sent[p.id] == expected.replace(" Low-height powerline screening only; confirm site clearance.", "").strip()
+    # the per-plant limitation sentences are still there
+    assert any("keep clear of services" in n for n in sent.values())
 
 
 def test_real_plants_json_passes_its_schema_and_a_broken_one_is_refused(tmp_path):
@@ -363,23 +360,11 @@ def test_the_app_refuses_to_start_with_a_bad_plants_table(tmp_path):
 @pytest.mark.parametrize("reason", [
     "Safe for pipes and power lines.",
     "Its roots are shallow, so it suits the area near the pipe.",
-    "Root depth is short.",
     "Approved for planting near services.",
-    "Roots will not reach the pipes.",
-    "Under power lines this tree is safe.",
-    "It will never damage underground cables.",
-    "This shrub is harmless to nearby drains.",
+    "light ",
+    "LIGHT",
+    "",
 ])
-def test_reasons_that_claim_safety_or_root_depth_are_dropped(reason):
-    assert validate_picks({"picks": [pick("a", reason), pick("b", "Tolerates clay soil and full sun.")]}, {"a": ["Full sun."], "b": ["Tolerates clay soil and full sun."]}) == [("b", "Tolerates clay soil and full sun.")]
-
-
-@pytest.mark.parametrize("reason", [
-    "Provides safe nesting for small birds.",
-    "A lower-risk candidate near water or sewer pipes; confirm local requirements.",
-    "Low-height screen only; confirm site clearance with the distributor.",
-    "Its roots like draining soil.",
-    "Safe to handle without gloves. Grows well near a fence.",
-])
-def test_reviewed_reason_choices_are_not_dropped(reason):
-    assert validate_picks({"picks": [pick("a", reason)]}, {"a": [reason]}) == [("a", reason)]
+def test_model_text_is_never_shown_only_a_field_name_passes(reason):
+    choices = {"a": {"light": "Full sun.", "size": "To 1 m."}, "b": {"light": "Tolerates clay soil and full sun."}}
+    assert validate_picks({"picks": [pick("a", reason), pick("b", "light")]}, choices) == [("b", "light")]

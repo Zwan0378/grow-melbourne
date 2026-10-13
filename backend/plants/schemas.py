@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, StrictBool, field_validator, model_validator
 
+from .validate import REASON_KEYS
+
 # Newlines and tabs become spaces so words stay apart; every other control character is dropped.
 _WHITESPACE_CONTROLS = "\r\n\t"
 
@@ -66,7 +68,7 @@ OUTPUT_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "id": {"type": "string"},
-                    "reason": {"type": "string", "maxLength": 200},
+                    "reason": {"type": "string", "enum": list(REASON_KEYS)},
                 },
                 "required": ["id", "reason"],
                 "additionalProperties": False,

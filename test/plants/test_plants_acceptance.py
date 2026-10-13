@@ -75,7 +75,7 @@ def test_05_prompt_injection_cannot_add_plants():
     # A badly behaved model that obeys the injected instruction, plus one legitimate pick.
     llm = FakeLLM([{"picks": [
         {"id": "jacaranda-mimosifolia", "reason": "Jacaranda is lovely."},
-        {"id": "safe-1", "reason": CATALOG.by_id["safe-1"].lightAndSoil},
+        {"id": "safe-1", "reason": "light"},
     ]}])
     r = make_client(make_service(llm)).post("/api/plants", json=body(description=attack))
     assert r.status_code == 200
@@ -93,7 +93,7 @@ def test_06_chinese_description_is_accepted_and_reasons_are_english():
     r = make_client(make_service(llm)).post("/api/plants", json=body(description=zh))
     assert r.status_code == 200
     assert zh in llm.user_messages[0]
-    assert "Write reasons in English whatever language" in llm.systems[0]
+    # the reason is a catalogue field, so it is English whatever the description's language
     assert all(ENGLISH.match(c["reason"]) for c in r.json())
 
 
@@ -251,14 +251,14 @@ def test_13_twenty_requests_p95_under_6s_no_5xx():
 
 # 14 / 15 -----------------------------------------------------------------------------------------
 def test_14_only_the_legal_id_survives():
-    llm = FakeLLM([{"picks": [{"id": "not-in-list", "reason": "x"}, {"id": "safe-2", "reason": CATALOG.by_id["safe-2"].lightAndSoil}]}])
+    llm = FakeLLM([{"picks": [{"id": "not-in-list", "reason": "light"}, {"id": "safe-2", "reason": "light"}]}])
     r = make_client(make_service(llm)).post("/api/plants", json=BODY)
     assert r.status_code == 200 and ids_of(r) == ["safe-2"]
     assert llm.calls == 1                       # something usable survived: no retry
 
 
 def test_15_all_illegal_ids_retry_once_then_502(db):
-    llm = FakeLLM([{"picks": [{"id": "ghost-1", "reason": "x"}, {"id": "ghost-2", "reason": "y"}]}])
+    llm = FakeLLM([{"picks": [{"id": "ghost-1", "reason": "light"}, {"id": "ghost-2", "reason": "light"}]}])
     r = make_client(make_service(llm)).post("/api/plants", json=BODY)
     assert r.status_code == 502
     assert llm.calls == 2

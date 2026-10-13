@@ -5,6 +5,7 @@ the static files under frontend/public/canopy, so nothing for it lives here.
 """
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -26,6 +27,9 @@ from plants.catalog import get_catalog as get_plant_catalog
 from plants.router import router as plants_router
 
 from .store import PostgresReportStore, ReportStore
+
+# the plant picker logs one line per request (outcome, model time, tokens); without this INFO is dropped
+logging.basicConfig(level=logging.INFO)
 
 TTL_DAYS = 60
 SALT = "grow-melbourne"
