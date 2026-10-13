@@ -102,10 +102,7 @@ class FakeLLM:
 
 def parse_candidates(user_message: str) -> list[dict]:
     """The candidate rows the model was sent, as dicts keyed by the header's field names."""
-    from plants.prompt import CANDIDATES_HEADER, COMPACT_FIELDS, COMPACT_HEADER
-    if COMPACT_HEADER in user_message:
-        rows = json.loads(user_message.split(COMPACT_HEADER, 1)[1])
-        return [dict(zip(COMPACT_FIELDS, row)) for row in rows]
+    from plants.prompt import CANDIDATES_HEADER
     return json.loads(user_message.split(CANDIDATES_HEADER, 1)[1])
 
 

@@ -200,32 +200,27 @@ def test_real_catalog_loads_and_every_space_has_options():
         assert p.sourceUrl.startswith("http") and p.matureSize and p.lightAndSoil
 
 
-# ---------- Groq (OpenAI-compatible) ----------
-from plants.config import GROQ_URL, load_settings  # noqa: E402
+# ---------- DeepSeek (OpenAI-compatible) ----------
+from plants.config import DEEPSEEK_URL, load_settings  # noqa: E402
 
 
-def groq_env(**kw):
-    return {"PLANTS_LLM_PROVIDER": "groq", "GROQ_API_KEY": "gsk-test", **kw}
+def deepseek_env(**kw):
+    return {"PLANTS_LLM_PROVIDER": "deepseek", "DEEPSEEK_API_KEY": "sk-test", **kw}
 
 
-def test_groq_defaults():
-    s = load_settings(groq_env())
+def test_deepseek_defaults():
+    s = load_settings(deepseek_env())
     assert (s.model, s.base_url, s.reasoning_effort, s.max_tokens, s.json_mode) == (
-        "openai/gpt-oss-20b", GROQ_URL, "low", 800, "json_schema")
-    assert s.api_key == "gsk-test"
+        "deepseek-flash", DEEPSEEK_URL, None, 400, "json_object")
+    assert s.api_key == "sk-test"
 
 
-def test_groq_non_strict_model_falls_back_to_json_object_without_reasoning_effort():
-    s = load_settings(groq_env(PLANTS_LLM_MODEL="llama-3.1-8b-instant"))
-    assert (s.json_mode, s.reasoning_effort, s.max_tokens) == ("json_object", None, 400)
+def test_deepseek_env_overrides_and_generic_base_url():
+    s = load_settings(deepseek_env(PLANTS_LLM_REASONING_EFFORT="low", PLANTS_LLM_MAX_TOKENS="500", PLANTS_LLM_BASE_URL="https://x.test/v1/chat/completions"))
+    assert (s.reasoning_effort, s.max_tokens, s.base_url) == ("low", 500, "https://x.test/v1/chat/completions")
 
 
-def test_groq_env_overrides_and_generic_base_url():
-    s = load_settings(groq_env(PLANTS_LLM_REASONING_EFFORT="none", PLANTS_LLM_MAX_TOKENS="500", PLANTS_LLM_BASE_URL="https://x.test/v1/chat/completions"))
-    assert (s.reasoning_effort, s.max_tokens, s.base_url) == (None, 500, "https://x.test/v1/chat/completions")
-
-
-def groq_transport(seen, content=None, finish="stop"):
+def openai_transport(seen, content=None, finish="stop"):
     def handler(req):
         seen["url"] = str(req.url)
         seen["auth"] = req.headers["authorization"]
@@ -236,37 +231,39 @@ def groq_transport(seen, content=None, finish="stop"):
     return httpx.MockTransport(handler)
 
 
-def test_groq_strict_request_shape():
+def test_deepseek_request_shape_json_object_no_thinking():
     seen = {}
-    s = load_settings(groq_env())
-    r = OpenAIClient(s, transport=groq_transport(seen)).pick("SYS", "USER", timeout_s=5)
-    assert seen["url"] == GROQ_URL and seen["auth"] == "Bearer gsk-test"
+    s = load_settings(deepseek_env())
+    r = OpenAIClient(s, transport=openai_transport(seen)).pick("SYS", "USER", timeout_s=5)
+    assert seen["url"] == DEEPSEEK_URL and seen["auth"] == "Bearer sk-test"
     b = seen["body"]
-    assert b["model"] == "openai/gpt-oss-20b" and b["reasoning_effort"] == "low" and b["max_completion_tokens"] == 800
-    assert b["response_format"]["type"] == "json_schema" and b["response_format"]["json_schema"]["strict"] is True
-    assert b["messages"][0]["content"] == "SYS"          # spec prompt untouched in strict mode
+    assert b["model"] == "deepseek-flash" and b["max_tokens"] == 400 and "max_completion_tokens" not in b
+    assert b["thinking"] == {"type": "disabled"} and "reasoning_effort" not in b
+    assert b["response_format"] == {"type": "json_object"}
+    assert b["messages"][0]["content"].startswith("SYS") and '"picks"' in b["messages"][0]["content"]
     assert r.payload == {"picks": [pick("a")]} and (r.tokens_in, r.tokens_out) == (2100, 90)
 
 
-def test_groq_json_object_mode_describes_the_shape_in_the_prompt():
+def test_openai_strict_request_keeps_the_prompt_untouched():
     seen = {}
-    s = load_settings(groq_env(PLANTS_LLM_MODEL="llama-3.1-8b-instant"))
-    OpenAIClient(s, transport=groq_transport(seen)).pick("SYS", "USER", timeout_s=5)
+    s = load_settings({"PLANTS_LLM_PROVIDER": "openai", "OPENAI_API_KEY": "sk-o", "PLANTS_LLM_MODEL": "gpt-4.1-mini"})
+    OpenAIClient(s, transport=openai_transport(seen)).pick("SYS", "USER", timeout_s=5)
     b = seen["body"]
-    assert b["response_format"] == {"type": "json_object"} and "reasoning_effort" not in b
-    assert b["messages"][0]["content"].startswith("SYS") and '"picks"' in b["messages"][0]["content"]
+    assert b["max_completion_tokens"] == 400 and "thinking" not in b
+    assert b["response_format"]["type"] == "json_schema" and b["response_format"]["json_schema"]["strict"] is True
+    assert b["messages"][0]["content"] == "SYS"          # spec prompt untouched in strict mode
 
 
 def test_cut_off_reply_counts_as_invalid_output_not_unavailable():
     seen = {}
-    s = load_settings(groq_env())
-    r = OpenAIClient(s, transport=groq_transport(seen, content="", finish="length")).pick("S", "U", timeout_s=5)
+    s = load_settings(deepseek_env())
+    r = OpenAIClient(s, transport=openai_transport(seen, content="", finish="length")).pick("S", "U", timeout_s=5)
     assert r.payload is None
-    r = OpenAIClient(s, transport=groq_transport(seen, content='{"picks": [', finish="length")).pick("S", "U", timeout_s=5)
+    r = OpenAIClient(s, transport=openai_transport(seen, content='{"picks": [', finish="length")).pick("S", "U", timeout_s=5)
     assert r.payload is None
 
 
-def test_groq_end_to_end_through_the_api():
+def test_deepseek_end_to_end_through_the_api():
     from conftest import fixture_catalog
     seen = {}
 
@@ -279,7 +276,7 @@ def test_groq_end_to_end_through_the_api():
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"picks": picks})}}],
                                          "usage": {"prompt_tokens": 1800, "completion_tokens": 100}})
 
-    client = OpenAIClient(load_settings(groq_env()), transport=httpx.MockTransport(handler))
+    client = OpenAIClient(load_settings(deepseek_env()), transport=httpx.MockTransport(handler))
     c = make_client(make_service(client, catalog=fixture_catalog()))
     r = c.post("/api/plants", json=body())
     assert r.status_code == 200 and len(r.json()) == 3
@@ -333,23 +330,6 @@ def test_notes_go_to_the_model_unchanged_except_the_maintainer_sentence():
         assert sent[p.id] == p.notes.replace(" Supplementary field sources are listed in plant_evidence.json.", "").strip()
     # the limitation sentences are still there
     assert any("confirm site clearance" in n for n in sent.values())
-
-
-def test_compact_candidates_are_smaller_and_keep_the_notes():
-    from conftest import parse_candidates
-    from plants.prompt import build_user_message
-    from plants.schemas import PlantRequest
-    cat = _real_catalog()
-    req = PlantRequest(space="bed", nearServiceLines=False, underPowerLines=False, description="north facing, clay soil")
-    full = build_user_message(req, cat.filter("bed", False, False))
-    compact = build_user_message(req, cat.filter("bed", False, False), compact=True)
-    assert len(compact) < len(full) * 0.8
-    a, b = parse_candidates(full), parse_candidates(compact)
-    assert [x["id"] for x in a] == [x["id"] for x in b] and [x["notes"] for x in a] == [x["notes"] for x in b]
-    assert load_settings({"PLANTS_COMPACT_CANDIDATES": "1"}).compact_candidates is True
-    assert load_settings({}).compact_candidates is False                       # anthropic default
-    assert load_settings({"PLANTS_LLM_PROVIDER": "groq"}).compact_candidates is True   # Groq: small token limits
-    assert load_settings({"PLANTS_LLM_PROVIDER": "groq", "PLANTS_COMPACT_CANDIDATES": "false"}).compact_candidates is False
 
 
 def test_real_plants_json_passes_its_schema_and_a_broken_one_is_refused(tmp_path):

@@ -19,7 +19,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from plants.catalog import load_catalog  # noqa: E402
-from plants.config import load_settings  # noqa: E402
 from plants.prompt import SYSTEM_PROMPT, build_user_message  # noqa: E402
 from plants.schemas import OUTPUT_SCHEMA, PlantRequest  # noqa: E402
 
@@ -31,7 +30,7 @@ def worst_case_input_tokens() -> int:
     worst = 0
     for space in ("bed", "plot", "pots"):
         req = PlantRequest(space=space, nearServiceLines=False, underPowerLines=False, description="x" * 500)
-        chars = len(SYSTEM_PROMPT) + len(build_user_message(req, cat.filter(space, False, False), load_settings().compact_candidates)) + len(json.dumps(OUTPUT_SCHEMA))
+        chars = len(SYSTEM_PROMPT) + len(build_user_message(req, cat.filter(space, False, False))) + len(json.dumps(OUTPUT_SCHEMA))
         worst = max(worst, chars)
     return round(worst / CHARS_PER_TOKEN)
 

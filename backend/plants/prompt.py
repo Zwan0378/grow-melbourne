@@ -47,11 +47,6 @@ SPACE_LABEL = {"bed": "garden bed", "plot": "small or narrow plot", "pots": "pot
 MODEL_FIELDS = ("id", "commonName", "scientificName", "matureSize", "lightAndSoil", "wildlife", "notes")
 CANDIDATES_HEADER = "Candidates (JSON):\n"
 
-# Compact form: one array per plant under a header that names the columns, and no scientificName (the id already
-# carries it). Same facts and the same notes, without repeating every key name 86 times.
-COMPACT_FIELDS = ("id", "commonName", "matureSize", "lightAndSoil", "wildlife", "notes", "reasonChoices")
-COMPACT_HEADER = "Candidates (JSON, one array per plant: " + ", ".join(COMPACT_FIELDS) + "):\n"
-
 # This sentence is for whoever maintains the data, not for the model. Every other sentence in notes (the
 # limitations such as "confirm site clearance") goes to the model unchanged, because it must preserve them.
 _MAINTAINER_NOTE = re.compile(r"\s*Supplementary field sources are listed in plant_evidence\.json\.?")
@@ -61,9 +56,7 @@ def model_notes(notes: str) -> str:
     return _MAINTAINER_NOTE.sub("", notes).strip()
 
 
-def candidate_payload(candidates: list[Plant], compact: bool = False) -> list:
-    if compact:
-        return [[reason_choices(p) if f == "reasonChoices" else model_notes(getattr(p, f)) if f == "notes" else getattr(p, f) for f in COMPACT_FIELDS] for p in candidates]
+def candidate_payload(candidates: list[Plant]) -> list:
     return [{**{f: model_notes(getattr(p, f)) if f == "notes" else getattr(p, f) for f in MODEL_FIELDS}, "reasonChoices": reason_choices(p)} for p in candidates]
 
 
@@ -71,7 +64,7 @@ def yes_no(flag: bool) -> str:
     return "yes" if flag else "no"
 
 
-def build_user_message(req: PlantRequest, candidates: list[Plant], compact: bool = False) -> str:
+def build_user_message(req: PlantRequest, candidates: list[Plant]) -> str:
     return (
         f"Space: {SPACE_LABEL[req.space]}\n"
         f"Near underground services: {yes_no(req.nearServiceLines)}\n"
@@ -82,6 +75,6 @@ def build_user_message(req: PlantRequest, candidates: list[Plant], compact: bool
         f"{req.description}\n"
         '"""\n'
         "\n"
-        f"{COMPACT_HEADER if compact else CANDIDATES_HEADER}"
-        f"{json.dumps(candidate_payload(candidates, compact), ensure_ascii=False, separators=(',', ':'))}"
+        f"{CANDIDATES_HEADER}"
+        f"{json.dumps(candidate_payload(candidates), ensure_ascii=False, separators=(',', ':'))}"
     )

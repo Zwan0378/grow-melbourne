@@ -1,7 +1,7 @@
 """One call to a small hosted model that returns {"picks": [{"id", "reason"}]}.
 
-The key lives only in the backend environment. Providers (PLANTS_LLM_PROVIDER): anthropic, openai, groq and
-deepseek (the last three are OpenAI-compatible; PLANTS_LLM_BASE_URL points the openai client at any compatible host). Anything that stops a call from completing (no key, network, timeout, HTTP
+The key lives only in the backend environment. Providers (PLANTS_LLM_PROVIDER): anthropic, openai and
+deepseek (OpenAI-compatible; PLANTS_LLM_BASE_URL points the openai client at any compatible host). Anything that stops a call from completing (no key, network, timeout, HTTP
 error, quota) raises ModelUnavailable, which the API turns into 503. A reply that arrives but is
 not usable JSON comes back with payload=None and is handled as invalid output (502 after one retry).
 """
@@ -116,7 +116,7 @@ JSON_OBJECT_HINT = (
 
 
 class OpenAIClient(_Base):
-    """OpenAI-style chat completions: OpenAI itself, Groq, DeepSeek, or another compatible host (settings.base_url)."""
+    """OpenAI-style chat completions: OpenAI itself, DeepSeek, or another compatible host (settings.base_url)."""
 
     def pick(self, system: str, user: str, *, timeout_s: float) -> ModelResult:
         if self.s.json_mode == "json_object":
@@ -174,6 +174,6 @@ def build_client(settings: Settings) -> ModelClient:
         return UnconfiguredClient("PLANTS_LLM_MODEL is not set")
     if settings.provider == "anthropic":
         return AnthropicClient(settings)
-    if settings.provider in {"openai", "groq", "deepseek"}:
+    if settings.provider in {"openai", "deepseek"}:
         return OpenAIClient(settings)
     return UnconfiguredClient(f"unknown PLANTS_LLM_PROVIDER {settings.provider!r}")

@@ -2,7 +2,7 @@
 # ------------------------------------------------------------
 # Unit tests for the small pieces around the model call:
 #   1) config.load_settings: environment variables -> Settings defaults, keys, booleans, temperature;
-#   2) prompt: build_user_message structure, model_notes, full vs compact candidate payloads;
+#   2) prompt: build_user_message structure, model_notes, candidate payloads;
 #   3) router.client_ip: header order used for rate limiting.
 # Data flow: load_settings is read in router.get_service; the prompt text is built in step 5 of PlantService.recommend;
 # the client_ip value is salted and hashed into client_hash for rate limiting (step 1).
@@ -16,7 +16,7 @@ import pytest
 
 from conftest import fixture_catalog, parse_candidates
 from plants.config import load_settings
-from plants.prompt import COMPACT_FIELDS, MODEL_FIELDS, build_user_message, candidate_payload, model_notes
+from plants.prompt import MODEL_FIELDS, build_user_message, candidate_payload, model_notes
 from plants.router import client_ip
 from plants.schemas import PlantRequest
 
@@ -27,12 +27,12 @@ def req(**kw):
 
 
 # ---------- config.load_settings ----------
-# Defaults from an empty environment: Anthropic, 10/min, 60/day, 1000/day site cap, cache on for 24 h, not compact.
+# Defaults from an empty environment: Anthropic, 10/min, 60/day, 1000/day site cap, cache on for 24 h.
 def test_default_settings_from_an_empty_environment():
     s = load_settings({})
     assert (s.provider, s.model, s.api_key) == ("anthropic", "claude-haiku-4-5", None)
     assert (s.rate_per_minute, s.rate_per_day, s.daily_cap) == (10, 60, 1000)
-    assert s.cache_enabled and s.cache_ttl_hours == 24 and not s.compact_candidates
+    assert s.cache_enabled and s.cache_ttl_hours == 24
     assert s.temperature == 0.25 and s.max_tokens == 400
 
 
@@ -40,13 +40,13 @@ def test_default_settings_from_an_empty_environment():
 def test_api_key_precedence():
     assert load_settings({"PLANTS_LLM_API_KEY": "own", "ANTHROPIC_API_KEY": "other"}).api_key == "own"
     assert load_settings({"ANTHROPIC_API_KEY": "fallback"}).api_key == "fallback"
-    assert load_settings({"PLANTS_LLM_PROVIDER": "groq", "GROQ_API_KEY": "g"}).api_key == "g"
+    assert load_settings({"PLANTS_LLM_PROVIDER": "deepseek", "DEEPSEEK_API_KEY": "d"}).api_key == "d"
     assert load_settings({"PLANTS_LLM_PROVIDER": "openai", "OPENAI_API_KEY": "o"}).api_key == "o"
 
 
 # Provider names are case- and whitespace-insensitive.
 def test_provider_is_normalised():
-    assert load_settings({"PLANTS_LLM_PROVIDER": "  GROQ "}).provider == "groq"
+    assert load_settings({"PLANTS_LLM_PROVIDER": "  DEEPSEEK "}).provider == "deepseek"
 
 
 # Temperature can be none/empty (omit the parameter) or a number.
@@ -83,13 +83,11 @@ def test_model_notes_removes_only_the_maintainer_sentence():
     assert model_notes("") == ""
 
 
-# Full candidates are objects keyed by MODEL_FIELDS; compact ones are arrays in COMPACT_FIELDS order; neither leaks internal fields.
-def test_candidate_payload_shapes_do_not_leak_internal_fields():
+# Candidates are objects keyed by MODEL_FIELDS plus reasonChoices, and never leak internal fields.
+def test_candidate_payload_shape_does_not_leak_internal_fields():
     plants = fixture_catalog().plants[:2]
     full = candidate_payload(plants)
-    assert list(full[0]) == list(MODEL_FIELDS) and "sourceUrl" not in full[0] and "near_services_ok" not in full[0]
-    compact = candidate_payload(plants, compact=True)
-    assert len(compact[0]) == len(COMPACT_FIELDS) and compact[0][0] == plants[0].id
+    assert list(full[0]) == [*MODEL_FIELDS, "reasonChoices"] and "sourceUrl" not in full[0] and "near_services_ok" not in full[0]
 
 
 # The user message has the space, both yes/no flags, the description in triple quotes, and candidate JSON that parses back.
@@ -105,14 +103,6 @@ def test_user_message_structure_round_trips():
 def test_pots_message_label_and_cleared_flags():
     msg = build_user_message(req(space="pots", nearServiceLines=True, underPowerLines=True), fixture_catalog().plants[:1])
     assert "Space: pots only" in msg and "Near underground services: no" in msg and "Under power lines: no" in msg
-
-
-# The compact message is shorter and still parses to the same ids in the same order.
-def test_compact_message_is_shorter_with_the_same_ids():
-    plants = fixture_catalog().plants
-    full, compact = build_user_message(req(), plants), build_user_message(req(), plants, compact=True)
-    assert len(compact) < len(full)
-    assert [c["id"] for c in parse_candidates(compact)] == [p.id for p in plants]
 
 
 # Non-ASCII descriptions go into the message verbatim (ensure_ascii=False), not as \uXXXX escapes.

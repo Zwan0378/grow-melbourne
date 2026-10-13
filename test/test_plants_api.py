@@ -40,7 +40,7 @@ from plants.reasons import reason_choices  # noqa: E402
 
 
 class RecordingModel:
-    """Stands in for the Groq/Anthropic client.
+    """Stands in for the model client.
 
     `payload` is what pick() hands back as the model's parsed JSON; `prompts` keeps every user
     message it was sent, which is how a test sees the candidate list the model was given.

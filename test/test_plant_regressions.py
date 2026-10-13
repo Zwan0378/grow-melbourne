@@ -392,15 +392,11 @@ def test_reason_cannot_borrow_another_plants_fact_or_hide_text_after_truncation(
         assert validate_catalog_picks({"picks": [{"id": first.id, "reason": text}]}, [first, second]) == []
 
 
-def test_both_prompt_formats_offer_exactly_the_server_validated_choices():
+def test_prompt_offers_exactly_the_server_validated_choices():
     import json
-    from plants.prompt import build_user_message, CANDIDATES_HEADER, COMPACT_HEADER, COMPACT_FIELDS
+    from plants.prompt import build_user_message, CANDIDATES_HEADER
     candidates = load_catalog().filter("bed", False, False)
-    for compact in [False, True]:
-        message = build_user_message(request(), candidates, compact)
-        header = COMPACT_HEADER if compact else CANDIDATES_HEADER
-        rows = json.loads(message.split(header, 1)[1])
-        if compact:
-            rows = [dict(zip(COMPACT_FIELDS, row)) for row in rows]
-        for plant, row in zip(candidates, rows):
-            assert row["reasonChoices"] == reason_choices(plant)
+    message = build_user_message(request(), candidates)
+    rows = json.loads(message.split(CANDIDATES_HEADER, 1)[1])
+    for plant, row in zip(candidates, rows):
+        assert row["reasonChoices"] == reason_choices(plant)

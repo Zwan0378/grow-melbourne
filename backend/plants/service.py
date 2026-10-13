@@ -88,7 +88,7 @@ class PlantService:
                 raise HTTPException(503, "Plant suggestions are at capacity for today. Please try again tomorrow.")
 
             # 4 + 5. one model call; if nothing usable comes back, one more
-            user_message = build_user_message(req, candidates, self.s.compact_candidates)
+            user_message = build_user_message(req, candidates)
             picks: list[tuple[str, str]] = []
             for attempt in (1, 2):
                 remaining = deadline.remaining() - SAFETY_MARGIN_S
