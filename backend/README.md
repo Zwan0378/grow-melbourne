@@ -78,14 +78,14 @@ Set on Vercel, never in the repo.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PLANTS_LLM_API_KEY` | required | Model key; falls back to `ANTHROPIC_API_KEY` / `GROQ_API_KEY` / `OPENAI_API_KEY` by provider. Without it the endpoint answers 503 |
-| `PLANTS_LLM_PROVIDER` | `anthropic` | `anthropic`, `groq` or `openai` |
-| `PLANTS_LLM_MODEL` | `claude-haiku-4-5` (anthropic), `openai/gpt-oss-20b` (groq) | Set a model id your account can call |
+| `PLANTS_LLM_API_KEY` | required | Model key; falls back to `ANTHROPIC_API_KEY` / `GROQ_API_KEY` / `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` by provider. Without it the endpoint answers 503 |
+| `PLANTS_LLM_PROVIDER` | `anthropic` | `anthropic`, `groq`, `deepseek` or `openai` |
+| `PLANTS_LLM_MODEL` | `claude-haiku-4-5` (anthropic), `openai/gpt-oss-20b` (groq), `deepseek-flash` (deepseek) | Set a model id your account can call |
 | `PLANTS_LLM_TEMPERATURE` | `0.25` | `none` omits the parameter |
 | `PLANTS_LLM_MAX_TOKENS` | `400` (`800` for Groq gpt-oss, which spends part on hidden reasoning) | Output cap |
 | `PLANTS_LLM_BASE_URL` | provider's URL | Chat-completions URL of any OpenAI-compatible host |
 | `PLANTS_LLM_REASONING_EFFORT` | `low` for Groq gpt-oss, else unset | `low` / `medium` / `high`; `none` omits it. Models without it reject the call |
-| `PLANTS_LLM_JSON_MODE` | `json_schema`; `json_object` for Groq models without strict support | `json_object` only guarantees valid JSON; the code-side checks decide what is accepted |
+| `PLANTS_LLM_JSON_MODE` | `json_schema`; `json_object` for DeepSeek and Groq models without strict support | `json_object` only guarantees valid JSON; the code-side checks decide what is accepted |
 | `PLANTS_MODEL_TIMEOUT_S` | `8` | Per model call |
 | `PLANTS_REQUEST_BUDGET_S` | `9` | Whole request incl. retry; a retry only starts if ≥ 2 s remain |
 | `PLANTS_RATE_PER_MINUTE` / `PLANTS_RATE_PER_DAY` | `10` / `60` | Per client (hashed IP), rolling |

@@ -4,6 +4,7 @@
 
 The model ranks candidates and selects a catalogue-backed reason; card facts come from plants.json.
 """
+
 from __future__ import annotations
 
 import hashlib

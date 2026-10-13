@@ -1,4 +1,5 @@
 """Settings for POST /api/plants, all from environment variables so they can be tuned before a demo."""
+
 from __future__ import annotations
 
 import os
@@ -21,7 +22,7 @@ def _bool(env, name: str, default: bool) -> bool:
 @dataclass(frozen=True)
 class Settings:
     # model
-    provider: str = "anthropic"          # anthropic | openai | groq
+    provider: str = "anthropic"          # anthropic | openai | groq | deepseek
     model: str = "claude-haiku-4-5"      # smallest/cheapest tier of the chosen provider
     api_key: str | None = None
     temperature: float | None = 0.25     # spec: 0.2-0.3; None omits it (some models reject it)
@@ -48,13 +49,16 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 # Groq models that accept response_format json_schema with strict=true (Groq structured-outputs docs).
 GROQ_STRICT_MODELS = {"openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"}
 GROQ_DEFAULT_MODEL = "openai/gpt-oss-20b"
+# DeepSeek is OpenAI-compatible; it offers json_object but not json_schema, and thinks by default (see llm.py).
+DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
+DEEPSEEK_DEFAULT_MODEL = "deepseek-flash"
 
 
 def load_settings(env=os.environ) -> Settings:
     provider = env.get("PLANTS_LLM_PROVIDER", "anthropic").strip().lower()
-    default_model = {"anthropic": "claude-haiku-4-5", "groq": GROQ_DEFAULT_MODEL}.get(provider, "")
+    default_model = {"anthropic": "claude-haiku-4-5", "groq": GROQ_DEFAULT_MODEL, "deepseek": DEEPSEEK_DEFAULT_MODEL}.get(provider, "")
     key = env.get("PLANTS_LLM_API_KEY") or env.get(
-        {"anthropic": "ANTHROPIC_API_KEY", "groq": "GROQ_API_KEY"}.get(provider, "OPENAI_API_KEY")
+        {"anthropic": "ANTHROPIC_API_KEY", "groq": "GROQ_API_KEY", "deepseek": "DEEPSEEK_API_KEY"}.get(provider, "OPENAI_API_KEY")
     )
     model = env.get("PLANTS_LLM_MODEL", default_model)
     temp_raw = env.get("PLANTS_LLM_TEMPERATURE", "0.25").strip().lower()
@@ -63,14 +67,14 @@ def load_settings(env=os.environ) -> Settings:
     # and ask for low effort; otherwise a 400-token cap can be eaten before the JSON is written.
     reasoning_model = provider == "groq" and model.startswith("openai/gpt-oss")
     effort_raw = env.get("PLANTS_LLM_REASONING_EFFORT", "low" if reasoning_model else "").strip().lower()
-    json_default = "json_object" if provider == "groq" and model not in GROQ_STRICT_MODELS else "json_schema"
+    json_default = "json_object" if provider == "deepseek" or (provider == "groq" and model not in GROQ_STRICT_MODELS) else "json_schema"
     return Settings(
         provider=provider,
         model=model,
         api_key=key or None,
         temperature=None if temp_raw in {"", "none"} else float(temp_raw),
         max_tokens=_int(env, "PLANTS_LLM_MAX_TOKENS", 800 if reasoning_model else 400),
-        base_url=env.get("PLANTS_LLM_BASE_URL") or (GROQ_URL if provider == "groq" else None),
+        base_url=env.get("PLANTS_LLM_BASE_URL") or {"groq": GROQ_URL, "deepseek": DEEPSEEK_URL}.get(provider),
         reasoning_effort=None if effort_raw in {"", "none"} else effort_raw,
         json_mode=env.get("PLANTS_LLM_JSON_MODE", json_default).strip().lower(),
         model_timeout_s=_float(env, "PLANTS_MODEL_TIMEOUT_S", 8.0),
