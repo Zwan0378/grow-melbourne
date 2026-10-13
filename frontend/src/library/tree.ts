@@ -1,6 +1,6 @@
 import { Euler, Quaternion, Vector3 } from 'three'
 
-export interface TreePoints {
+interface TreePoints {
   positions: Float32Array
   kinds: Float32Array
   minY: number

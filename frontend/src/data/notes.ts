@@ -75,7 +75,7 @@ export const PUBLIC_LAND_TARGETS: Record<string, { goal: number; href: string }>
   },
 }
 
-export const NOTES: readonly Note[] = [
+const NOTES: readonly Note[] = [
   {
     n: 1,
     title: 'Tree canopy',

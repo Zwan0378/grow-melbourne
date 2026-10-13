@@ -5,13 +5,13 @@ import { MELBOURNE_CENTRE, fitBounds, flyTo, withinMelbourne } from '@/library/m
 import { photon } from '@/library/search/addressSearch'
 import { lookupSuburb } from '@/library/search/suburbSearch'
 
-export type Bounds = [[number, number], [number, number]]
+type Bounds = [[number, number], [number, number]]
 
-export type PlaceTarget =
+type PlaceTarget =
   | { kind: 'area'; bounds: Bounds }
   | { kind: 'point'; lat: number; lng: number; zoom: number }
 
-export type PlaceLookup =
+type PlaceLookup =
   | { kind: 'empty' }
   | { kind: 'found'; target: PlaceTarget }
   | { kind: 'outside'; query: string }

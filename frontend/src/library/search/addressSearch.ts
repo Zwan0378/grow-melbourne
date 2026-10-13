@@ -7,7 +7,7 @@ const SUGGESTION_LIMIT = 5
 // a street lookup that hangs must not hold up a report; past this the report goes out without a street
 const REVERSE_TIMEOUT_MS = 5000
 
-export interface PhotonFeature {
+interface PhotonFeature {
   geometry: { coordinates: [number, number] }
   properties: {
     name?: string
@@ -28,7 +28,7 @@ export async function photon(params: Record<string, string>, signal?: AbortSigna
   return features
 }
 
-export function addressLine({ name, housenumber, street, district, city, postcode }: PhotonFeature['properties']) {
+function addressLine({ name, housenumber, street, district, city, postcode }: PhotonFeature['properties']) {
   const parts = [name, [housenumber, street].filter(Boolean).join(' '), district, city, postcode]
   return parts.filter((part, index) => part && parts.indexOf(part) === index).join(', ')
 }

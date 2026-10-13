@@ -43,24 +43,24 @@ import type { HowState } from '@/library/garden/walkthrough'
 import type { PlantForm } from '@/library/planted'
 import type { GardenSpace } from '@/types'
 
-export type GardenSpot = 'what' | 'when' | 'how' | 'council' | 'guide'
+type GardenSpot = 'what' | 'when' | 'how' | 'council' | 'guide'
 export type GardenTarget = GardenSpot | GardenSpace
 export type GardenView = 'what' | 'what-bed' | 'what-plot' | 'what-pots' | 'when' | 'how-ground' | 'how-pot' | 'council' | 'guide'
 
 // a plant the reader has put in, drawn at its stage of growth without any animation
-export interface PlantedView {
+interface PlantedView {
   form: PlantForm
   stage: number
 }
 
-export interface GardenInsets {
+interface GardenInsets {
   top: number
   left: number
   right: number
   bottom: number
 }
 
-export interface GardenEvents {
+interface GardenEvents {
   onProgress: (share: number) => void
   onReady: () => void
   onFail: () => void

@@ -58,7 +58,7 @@ export type SuburbLookup =
   | { kind: 'outside'; query: string }
   | { kind: 'unknown'; query: string }
 
-export interface SpotScoreParts {
+interface SpotScoreParts {
   canopyGap: number
   heat: number
   density: number | null
@@ -66,7 +66,7 @@ export interface SpotScoreParts {
   demand: number
 }
 
-export interface SpotContext {
+interface SpotContext {
   canopy: number
   councilTarget: number
   targetYear: number
@@ -97,7 +97,7 @@ export interface Spot {
   context: SpotContext
 }
 
-export type RequestChannel = 'dedicated_form' | 'general_enquiry_form' | 'phone_email_only'
+type RequestChannel = 'dedicated_form' | 'general_enquiry_form' | 'phone_email_only'
 
 export interface CouncilChannels {
   councilId: string
@@ -128,7 +128,7 @@ export interface GeocodeResult {
   displayName: string
 }
 
-export interface CanopyBlock {
+interface CanopyBlock {
   mb: string
   canopy: number
   cat: string
