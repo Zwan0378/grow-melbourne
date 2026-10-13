@@ -121,16 +121,19 @@ export function MyPlantsPage() {
         <Import add={add} />
       </div>
 
-      <aside aria-labelledby="my-plant-title" className={`plant-panel my-plants-panel is-open ${panelOpen ? '' : 'is-shut'}`}>
-        <button
-          type="button"
-          onClick={() => setPanelOpen((value) => !value)}
-          aria-expanded={panelOpen}
-          aria-label={panelOpen ? 'Fold the details down' : 'Open the details'}
-          className="plant-sheet-grip md:hidden"
-        >
-          <span />
-        </button>
+      {/* with nothing planted the sheet has only the empty state to show, so it stays open and has no grip to fold */}
+      <aside aria-labelledby="my-plant-title" className={`plant-panel my-plants-panel is-open ${current && !panelOpen ? 'is-shut' : ''}`}>
+        {current && (
+          <button
+            type="button"
+            onClick={() => setPanelOpen((value) => !value)}
+            aria-expanded={panelOpen}
+            aria-label={panelOpen ? 'Fold the details down' : 'Open the details'}
+            className="plant-sheet-grip md:hidden"
+          >
+            <span />
+          </button>
+        )}
         {current ? <PlantPanel key={keyOf(current)} record={current} now={now} weather={weather} water={water} remove={remove} /> : <EmptyPanel />}
       </aside>
     </div>
@@ -421,11 +424,11 @@ function Tile({ label, children }: { label: string; children: ReactNode }) {
 
 function EmptyPanel() {
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8 text-center">
-      <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-[var(--leaf-soft)] text-[var(--leaf)]">
+    <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8 text-center max-md:gap-4 max-md:py-6">
+      <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-[var(--leaf-soft)] text-[var(--leaf)] max-md:h-16 max-md:w-16 max-md:[&>svg]:h-8 max-md:[&>svg]:w-8">
         <Sprout size={44} strokeWidth={1.7} />
       </span>
-      <h2 id="my-plant-title" className="text-[28px] font-semibold leading-tight tracking-[-0.02em]">
+      <h2 id="my-plant-title" className="text-[28px] font-semibold leading-tight tracking-[-0.02em] max-md:text-[24px]">
         Nothing planted yet
       </h2>
       <p className="max-w-[34ch] text-[15px] leading-relaxed text-[var(--ink-2)]">
