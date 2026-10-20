@@ -24,7 +24,7 @@ from pathlib import Path
 
 LIBERTY = "https://tiles.openfreemap.org/styles/liberty"
 POSITRON = "https://tiles.openfreemap.org/styles/positron"
-OVERTURE = "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-08-19.0/buildings.pmtiles"
+OVERTURE = "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/2026-09-23.1/buildings.pmtiles"
 OUT_DIR = Path(__file__).resolve().parents[1] / "public" / "map"
 
 PAPER = "#f8f6f0"
