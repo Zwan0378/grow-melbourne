@@ -191,7 +191,7 @@ export async function downloadPetition(spot: Spot) {
     doc.setFontSize(7.5)
     doc.setTextColor(130)
     const disclaimer = doc.splitTextToSize(
-      'Prepared from public data and anonymous resident reports. Grow Melbourne is a student project, not affiliated with any council, and does not verify individual reports. The resident submits this document; Grow Melbourne sends nothing on anyone\'s behalf.',
+      'Prepared from public data and anonymous resident reports. Grow Melbourne is an independent project, not affiliated with any council, and does not verify individual reports. The resident submits this document; Grow Melbourne sends nothing on anyone\'s behalf.',
       BODY,
     ) as string[]
     disclaimer.forEach((row, index) => doc.text(row, MARGIN, 825 + index * 9))

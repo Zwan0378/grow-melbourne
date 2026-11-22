@@ -68,9 +68,8 @@ export function Footer() {
         </div>
 
         <p className={`mt-8 ${BODY}`}>
-          &copy; 2026 Grow Melbourne, Team TP38. A student project for FIT5120 Industry Experience
-          Studio Project, Monash University. Not affiliated with, or endorsed by, any council or
-          government department.
+          &copy; 2026 Grow Melbourne. Not affiliated with, or endorsed by, any council or government
+          department.
         </p>
       </div>
     </footer>
